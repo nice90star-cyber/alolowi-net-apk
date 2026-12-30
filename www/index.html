@@ -379,29 +379,47 @@
             <label class="block text-slate-600 font-medium mb-1">عنوان الراوتر (IP / DDNS)</label>
             <input id="mt-host" type="text" placeholder="192.168.88.1" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
           </div>
-          <div>
-            <label class="block text-slate-600 font-medium mb-1">منفذ REST / API</label>
-            <input id="mt-port" type="text" placeholder="80 / 8728" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">البروتوكول</label>
+              <select id="mt-proto" class="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr">
+                <option value="http">http</option>
+                <option value="https">https</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">المنفذ</label>
+              <input id="mt-port" type="text" placeholder="80" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
+            </div>
           </div>
           <div>
             <label class="block text-slate-600 font-medium mb-1">اسم المستخدم</label>
             <input id="mt-user" type="text" placeholder="admin" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
           </div>
           <div>
+            <label class="block text-slate-600 font-medium mb-1">كلمة المرور (تُحفظ محلياً)</label>
+            <input id="mt-pass" type="password" placeholder="••••••" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
+          </div>
+          <div class="sm:col-span-2">
             <label class="block text-slate-600 font-medium mb-1">الوضع</label>
             <select id="mt-mode" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
-              <option value="rest">REST API (RouterOS v7)</option>
+              <option value="rest">REST API (RouterOS v7) — موصى به للاستيراد المباشر</option>
               <option value="api">Binary API (8728)</option>
             </select>
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="btn-save-mt" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl transition">حفظ بيانات الراوتر</button>
+          <button id="btn-save-mt" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition">حفظ بيانات الراوتر</button>
+          <button id="btn-direct-sync-settings" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            استيراد مباشر من الراوتر
+          </button>
           <button id="btn-gen-mt-script" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition">
             <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
             توليد سكربت فصل غير المسددين
           </button>
         </div>
+        <div id="mt-sync-status" class="hidden text-[11px] rounded-xl px-3 py-2 border"></div>
       </div>
 
       <!-- PPPoE Profiles Manager -->
@@ -416,29 +434,45 @@
         <div id="profiles-manager-list" class="space-y-2"></div>
       </div>
 
-      <!-- Backup & Restore -->
+      <!-- Backup & Restore (Android APK / WebView Safe) -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <i data-lucide="database-backup" class="w-4 h-4 text-indigo-600"></i>
-          النسخ الاحتياطي وتصدير البيانات (Google Drive / محلي)
-        </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="database-backup" class="w-4 h-4 text-indigo-600"></i>
+            النسخ الاحتياطي والاستعادة (متوافق مع APK)
+          </h3>
+          <span id="backup-stats-badge" class="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">0 مشترك</span>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          إذا لم يظهر تنزيل الملف داخل تطبيق الأندرويد، استخدم زر <strong>نسخ / لصق JSON</strong> أو <strong>مشاركة (Drive / واتساب)</strong> — تعمل بنسبة 100% داخل الـ APK.
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button id="btn-export-json" class="px-3 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            تصدير نسخة JSON
+            تنزيل JSON
+          </button>
+          <button id="btn-share-json" class="px-3 py-2.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            مشاركة / Drive
+          </button>
+          <button id="btn-open-backup-text" class="px-3 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="copy-check" class="w-3.5 h-3.5"></i>
+            نسخ / لصق JSON
           </button>
           <label class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition">
             <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            استعادة نسخة JSON
-            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+            استعادة ملف
+            <input id="input-import-json" type="file" accept=".json,application/json,text/plain,*/*" class="hidden" />
           </label>
-          <button id="btn-export-full-csv" class="px-3 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-export-full-csv" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
             <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
             تصدير تقرير المشتركين CSV
           </button>
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-          <span>تتضمن الواجهة حالياً بيانات تجريبية جاهزة للتجربة.</span>
+          <span id="backup-last-date">آخر نسخة احتياطية: لم يتم الحفظ بعد</span>
           <button id="btn-reset-demo" class="text-rose-600 font-semibold hover:underline">إعادة تعيين البيانات</button>
         </div>
       </div>
@@ -525,9 +559,9 @@
 
   <!-- MODAL: Record Payment / Multi-month Distribution / Charge -->
   <div id="modal-payment" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-3.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">تحصيل / حركة مالية</h3>
+        <h3 class="text-base font-bold text-slate-900">تحصيل / تجديد متعدد الأشهر</h3>
         <button data-close-modal="modal-payment" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -539,48 +573,70 @@
           <div>
             <label class="block text-slate-600 font-medium mb-1">نوع الحركة</label>
             <select id="pay-type" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
-              <option value="payment">دفعة / قبض (له)</option>
+              <option value="payment">دفعة / تجديد (له)</option>
               <option value="charge">قيد دين / رسم (عليه)</option>
             </select>
           </div>
           <div>
-            <label class="block text-slate-600 font-medium mb-1">المبلغ</label>
-            <input id="pay-amount" required type="number" step="0.01" min="0.1" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3" id="pay-multi-row">
-          <div>
             <label class="block text-slate-600 font-medium mb-1">بدءاً من شهر</label>
-            <select id="pay-start-month" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
-              <option value="2026-10">أكتوبر 2026</option>
-              <option value="2026-11">نوفمبر 2026</option>
-              <option value="2026-12">ديسمبر 2026</option>
-              <option value="2027-01">يناير 2027</option>
-              <option value="2027-02">فبراير 2027</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-600 font-medium mb-1">توزيع على (أشهر)</label>
-            <input id="pay-months-count" type="number" min="1" max="12" value="1" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+            <select id="pay-start-month" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"></select>
           </div>
         </div>
+
+        <!-- Quick Duration Presets -->
+        <div id="pay-multi-row" class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-slate-600 font-medium">مدة التجديد (توزيع تلقائي على الأشهر القادمة)</label>
+            <span class="text-[11px] font-bold text-sky-700" id="pay-months-badge">شهر واحد</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="pay-preset-chips">
+            <button type="button" data-months="1" class="chip active px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700">شهر</button>
+            <button type="button" data-months="2" class="chip px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700">شهرين</button>
+            <button type="button" data-months="3" class="chip px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700">3 أشهر</button>
+            <button type="button" data-months="6" class="chip px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700">6 أشهر</button>
+            <button type="button" data-months="12" class="chip px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700">12 شهر</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-slate-500 text-[11px] mb-1">عدد الأشهر</label>
+              <input id="pay-months-count" type="number" min="1" max="24" value="1" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center" />
+            </div>
+            <div>
+              <label class="block text-slate-500 text-[11px] mb-1">سعر الشهر الواحد</label>
+              <input id="pay-unit-price" type="number" step="0.01" min="0" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center" />
+            </div>
+            <div>
+              <label class="block text-slate-500 text-[11px] mb-1">خصم (اختياري)</label>
+              <input id="pay-discount" type="number" step="0.01" min="0" value="0" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center text-amber-700" />
+            </div>
+          </div>
+          <div id="pay-distribution-preview" class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-[11px] text-sky-900 space-y-1"></div>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">المبلغ الإجمالي المقبوض *</label>
+            <input id="pay-amount" required type="number" step="0.01" min="0.1" class="w-full px-3 py-2.5 bg-emerald-50 border border-emerald-300 rounded-xl font-bold text-emerald-900 text-sm" />
+          </div>
           <div>
             <label class="block text-slate-600 font-medium mb-1">التاريخ والوقت (دقيق)</label>
             <input id="pay-datetime" type="datetime-local" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
           </div>
-          <div class="flex items-end pb-1">
-            <label class="inline-flex items-center gap-2 cursor-pointer">
-              <input id="pay-auto-enable" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
-              <span class="text-slate-700 font-medium">تفعيل الحساب تلقائياً</span>
-            </label>
-          </div>
         </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="pay-auto-enable" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+            <span class="text-slate-700 font-medium">تفعيل الحساب تلقائياً</span>
+          </label>
+          <span class="text-[10px] text-slate-400">يمكنك تعديل المبلغ الإجمالي بحرية (دفع جزئي أو مسبق).</span>
+        </div>
+
         <div>
           <label class="block text-slate-600 font-medium mb-1">ملاحظة</label>
-          <input id="pay-note" type="text" placeholder="مثال: تجديد شهري نقداً / دفعة مقدمة" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+          <input id="pay-note" type="text" placeholder="مثال: تجديد لشهرين نقداً مع خصم" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
         </div>
-        <div class="flex gap-2 pt-2">
+        <div class="flex gap-2 pt-1">
           <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition">تأكيد وتسجيل الحركة</button>
           <button type="button" data-close-modal="modal-payment" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl">إلغاء</button>
         </div>
@@ -669,6 +725,18 @@
         </button>
       </div>
 
+      <!-- Direct RouterOS v7 REST API Sync Button -->
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div>
+          <div class="font-bold text-emerald-900">استيراد مباشر من راوتر MikroTik (REST API)</div>
+          <div class="text-[11px] text-emerald-700">يسحب جميع الباقات وحسابات البروباند مباشرة عبر الشبكة الداخلية داخل الـ APK.</div>
+        </div>
+        <button type="button" id="btn-direct-sync-modal" class="shrink-0 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          مزامنة مباشرة الآن
+        </button>
+      </div>
+
       <!-- Copyable RouterOS Commands -->
       <div class="bg-slate-900 text-slate-100 rounded-xl p-3 space-y-2 text-[11px]">
         <div class="font-bold text-sky-300">أوامر التصدير من WinBox / Terminal (RouterOS v7):</div>
@@ -734,21 +802,64 @@
     </div>
   </div>
 
+  <!-- MODAL: Backup Copy/Paste JSON (100% Android WebView Safe) -->
+  <div id="modal-backup-text" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">نسخ أو لصق النسخة الاحتياطية (JSON)</h3>
+        <button data-close-modal="modal-backup-text" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-600">اضغط <strong>نسخ الكل</strong> لحفظ النسخة في ملاحظاتك أو Google Drive، أو الصق نسخة قديمة ثم اضغط <strong>استعادة من النص</strong>.</p>
+      <textarea id="backup-json-textarea" rows="8" dir="ltr" class="w-full p-3 text-[11px] bg-slate-900 text-emerald-300 rounded-xl font-mono"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-copy-backup-json" class="py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl">نسخ الكل</button>
+        <button id="btn-restore-backup-text" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl">استعادة من النص</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
 
   <script>
     const STORAGE_KEY = 'alolowi_net_pro_v1';
 
-    const MONTH_NAMES = {
-      '2026-10': 'أكتوبر 2026',
-      '2026-11': 'نوفمبر 2026',
-      '2026-12': 'ديسمبر 2026',
-      '2027-01': 'يناير 2027',
-      '2027-02': 'فبراير 2027'
-    };
+    const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    const MONTH_NAMES = {};
+    const MONTH_ORDER = [];
+    (function buildMonths() {
+      let y = 2026, m = 10;
+      for (let i = 0; i < 27; i++) {
+        const key = `${y}-${String(m).padStart(2, '0')}`;
+        MONTH_ORDER.push(key);
+        MONTH_NAMES[key] = `${AR_MONTHS[m - 1]} ${y}`;
+        m++;
+        if (m > 12) { m = 1; y++; }
+      }
+    })();
 
-    const MONTH_ORDER = ['2026-10', '2026-11', '2026-12', '2027-01', '2027-02'];
+    function getMonthLabel(key) {
+      if (MONTH_NAMES[key]) return MONTH_NAMES[key];
+      const parts = String(key || '').split('-');
+      if (parts.length === 2) {
+        const idx = Number(parts[1]) - 1;
+        if (AR_MONTHS[idx]) return `${AR_MONTHS[idx]} ${parts[0]}`;
+      }
+      return key;
+    }
+
+    function populateMonthSelects() {
+      const ids = ['global-month-select', 'pay-start-month', 'sch-month'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value || currentMonth;
+        el.innerHTML = MONTH_ORDER.map(k => `<option value="${k}">${MONTH_NAMES[k]}</option>`).join('');
+        el.value = MONTH_ORDER.includes(prev) ? prev : currentMonth;
+      });
+    }
 
     function defaultState() {
       return {
@@ -1327,9 +1438,12 @@
                 ${item.note ? `<div class="text-[11px] text-slate-400 truncate mt-0.5">${item.note}</div>` : ''}
               </div>
             </div>
-            <div class="text-left shrink-0">
+            <div class="text-left shrink-0 space-y-1">
               <div class="text-sm font-bold ${isPay ? 'text-emerald-600' : 'text-rose-600'}">${isPay ? '+' : '-'}${fmtMoney(item.amount)}</div>
-              <div class="text-[10px] text-slate-400">${isPay ? 'دفعة (له)' : 'قيد (عليه)'}</div>
+              <div class="flex items-center justify-end gap-2">
+                <span class="text-[10px] text-slate-400">${isPay ? 'دفعة (له)' : 'قيد (عليه)'}</span>
+                <button data-action="del-ledger" data-ledger-id="${item.id}" class="text-[10px] text-rose-500 font-bold hover:underline">حذف</button>
+              </div>
             </div>
           </div>
         `;
@@ -1344,10 +1458,16 @@
       document.getElementById('set-win-end').value = state.settings.winEnd;
       document.getElementById('set-wa-template').value = state.settings.waTemplate;
 
-      document.getElementById('mt-host').value = state.mikrotik.host;
-      document.getElementById('mt-port').value = state.mikrotik.port;
-      document.getElementById('mt-user').value = state.mikrotik.user;
-      document.getElementById('mt-mode').value = state.mikrotik.mode;
+      document.getElementById('mt-host').value = state.mikrotik.host || '';
+      document.getElementById('mt-proto').value = state.mikrotik.proto || 'http';
+      document.getElementById('mt-port').value = state.mikrotik.port || '80';
+      document.getElementById('mt-user').value = state.mikrotik.user || 'admin';
+      document.getElementById('mt-pass').value = state.mikrotik.pass || '';
+      document.getElementById('mt-mode').value = state.mikrotik.mode || 'rest';
+      const bs = document.getElementById('backup-stats-badge');
+      if (bs) bs.textContent = `${state.subscribers.length} مشترك • ${state.invoices.length} فاتورة`;
+      const bl = document.getElementById('backup-last-date');
+      if (bl) bl.textContent = `آخر نسخة احتياطية: ${state.lastBackupAt || 'لم يتم الحفظ بعد'}`;
 
       const profEl = document.getElementById('profiles-manager-list');
       profEl.innerHTML = state.profiles.map(p => `
@@ -1395,25 +1515,66 @@
       openModal('modal-subscriber');
     }
 
+    function updatePayPreview(recalcAmount = true) {
+      const subId = document.getElementById('pay-sub-id').value;
+      const startMonth = document.getElementById('pay-start-month').value || currentMonth;
+      const monthsCount = Math.max(1, Math.min(24, Number(document.getElementById('pay-months-count').value || 1)));
+      const unitPrice = Math.max(0, Number(document.getElementById('pay-unit-price').value || 0));
+      const discount = Math.max(0, Number(document.getElementById('pay-discount').value || 0));
+      const type = document.getElementById('pay-type').value;
+
+      document.getElementById('pay-multi-row').style.display = type === 'payment' ? 'block' : 'none';
+      document.getElementById('pay-months-badge').textContent = monthsCount === 1 ? 'شهر واحد' : monthsCount === 2 ? 'شهرين' : `${monthsCount} أشهر`;
+      document.querySelectorAll('#pay-preset-chips .chip').forEach(c => {
+        c.classList.toggle('active', Number(c.dataset.months) === monthsCount);
+      });
+
+      const rawTotal = Math.max(0, (unitPrice * monthsCount) - discount);
+      if (recalcAmount) {
+        document.getElementById('pay-amount').value = Number.isInteger(rawTotal) ? rawTotal : rawTotal.toFixed(2);
+      }
+
+      const previewEl = document.getElementById('pay-distribution-preview');
+      if (type !== 'payment') { previewEl.innerHTML = ''; return; }
+      const startIdx = Math.max(0, MONTH_ORDER.indexOf(startMonth));
+      const lines = [];
+      let left = Number(document.getElementById('pay-amount').value || 0);
+      for (let i = 0; i < monthsCount; i++) {
+        const m = MONTH_ORDER[startIdx + i] || startMonth;
+        const inv = getMonthInvoiceForSub(subId, m);
+        const alreadyPaid = inv ? Number(inv.paid) : 0;
+        const target = inv ? Number(inv.amount) : unitPrice;
+        const need = Math.max(0, target - alreadyPaid);
+        const alloc = Math.min(left, need);
+        left = Math.max(0, left - alloc);
+        lines.push(`<div class="flex justify-between"><span>• ${getMonthLabel(m)}</span><span class="font-bold">${alloc > 0 ? 'تسديد ' + fmtMoney(alloc) : alreadyPaid >= target && target > 0 ? 'مسدد مسبقاً' : '0'}</span></div>`);
+      }
+      if (left > 0) {
+        lines.push(`<div class="flex justify-between text-emerald-700 font-bold border-t border-sky-200 pt-1"><span>رصيد إضافي مسبق (له):</span><span>+${fmtMoney(left)}</span></div>`);
+      }
+      previewEl.innerHTML = lines.join('');
+    }
+
     function openPayModal(subId) {
       const sub = getSubscriber(subId);
       if (!sub) return;
+      populateMonthSelects();
       const prof = getProfile(sub.profileId);
       const bal = getSubBalance(sub.id);
-      const inv = getMonthInvoiceForSub(sub.id, currentMonth);
-      const suggested = inv && Number(inv.paid) < Number(inv.amount) ? (Number(inv.amount) - Number(inv.paid)) : prof.price;
 
       document.getElementById('pay-sub-id').value = sub.id;
       document.getElementById('pay-type').value = 'payment';
-      document.getElementById('pay-amount').value = suggested;
       document.getElementById('pay-start-month').value = currentMonth;
       document.getElementById('pay-months-count').value = 1;
+      document.getElementById('pay-unit-price').value = prof.price;
+      document.getElementById('pay-discount').value = 0;
       document.getElementById('pay-datetime').value = nowDatetimeLocal();
       document.getElementById('pay-note').value = '';
       document.getElementById('pay-sub-banner').innerHTML = `
         <div class="font-bold text-slate-900">${sub.name} <span class="font-mono font-normal text-slate-500">(${sub.username})</span></div>
         <div class="text-slate-600">الباقة: ${prof.name} (${fmtMoney(prof.price)}/شهر) • الرصيد الحالي: <strong class="${bal < 0 ? 'text-rose-600' : bal > 0 ? 'text-sky-600' : 'text-emerald-600'}">${bal < 0 ? 'عليه ' + fmtMoney(Math.abs(bal)) : bal > 0 ? 'له ' + fmtMoney(bal) : 'خالص'}</strong></div>
       `;
+      updatePayPreview(true);
       openModal('modal-payment');
     }
 
@@ -1596,6 +1757,13 @@
         renderLedger();
         showToast('تم حذف الجدولة');
       }
+      if (action === 'del-ledger') {
+        const lid = btn.dataset.ledgerId;
+        state.ledger = state.ledger.filter(x => x.id !== lid);
+        saveState();
+        renderLedger();
+        showToast('تم حذف الحركة من السجل', 'info');
+      }
       if (action === 'edit-profile-price') {
         const prof = state.profiles.find(p => p.id === btn.dataset.profileId);
         if (prof) {
@@ -1642,10 +1810,11 @@
       renderAll();
     });
 
-    function applyPayment(subId, amount, startMonth, monthsCount, dt, note, autoEnable) {
+    function applyPayment(subId, amount, startMonth, monthsCount, dt, note, autoEnable, customUnitPrice = null) {
       const sub = getSubscriber(subId);
       if (!sub) return;
       const prof = getProfile(sub.profileId);
+      const unitPrice = customUnitPrice !== null && customUnitPrice > 0 ? Number(customUnitPrice) : Number(prof.price);
       let left = Number(amount);
 
       const startIdx = Math.max(0, MONTH_ORDER.indexOf(startMonth));
@@ -1653,7 +1822,7 @@
         const m = MONTH_ORDER[startIdx + i] || startMonth;
         let inv = getMonthInvoiceForSub(subId, m);
         if (!inv) {
-          inv = { id: `inv-${m.replace('-', '').slice(2)}${Math.floor(100 + Math.random() * 899)}`, subId, month: m, amount: prof.price, paid: 0, createdAt: dt };
+          inv = { id: `inv-${m.replace('-', '').slice(2)}${Math.floor(100 + Math.random() * 899)}`, subId, month: m, amount: unitPrice, paid: 0, createdAt: dt };
           state.invoices.push(inv);
         }
         const need = Math.max(0, Number(inv.amount) - Number(inv.paid));
@@ -1675,7 +1844,7 @@
         month: startMonth,
         monthsCount,
         datetime: dt,
-        note: note || `تحصيل ${monthsCount > 1 ? monthsCount + ' أشهر' : 'شهري'}`
+        note: note || `تجديد ${monthsCount === 1 ? 'شهر واحد' : monthsCount === 2 ? 'شهرين' : monthsCount + ' أشهر'}`
       });
     }
 
@@ -1691,9 +1860,10 @@
       const autoEnable = document.getElementById('pay-auto-enable').checked;
       const note = document.getElementById('pay-note').value.trim();
 
+      const unitPrice = Number(document.getElementById('pay-unit-price').value || 0);
       if (type === 'payment') {
-        applyPayment(subId, amount, startMonth, monthsCount, dt, note, autoEnable);
-        showToast('تم تسجيل الدفعة وتحديث الرصيد');
+        applyPayment(subId, amount, startMonth, monthsCount, dt, note, autoEnable, unitPrice > 0 ? unitPrice : null);
+        showToast(`تم تسجيل تجديد ${monthsCount === 1 ? 'شهر' : monthsCount === 2 ? 'شهرين' : monthsCount + ' أشهر'} وتوزيع المبلغ`);
       } else {
         let inv = getMonthInvoiceForSub(subId, startMonth);
         if (!inv) {
@@ -1952,13 +2122,123 @@
     document.getElementById('btn-save-mt').addEventListener('click', () => {
       state.mikrotik = {
         host: document.getElementById('mt-host').value.trim(),
-        port: document.getElementById('mt-port').value.trim(),
-        user: document.getElementById('mt-user').value.trim(),
+        proto: document.getElementById('mt-proto').value || 'http',
+        port: document.getElementById('mt-port').value.trim() || '80',
+        user: document.getElementById('mt-user').value.trim() || 'admin',
+        pass: document.getElementById('mt-pass').value,
         mode: document.getElementById('mt-mode').value
       };
       saveState();
       showToast('تم حفظ بيانات راوتر ميكروتك');
     });
+
+    // Direct RouterOS v7 REST API Sync (for Android APK / LAN)
+    async function syncDirectFromMikrotik(statusElId = null) {
+      const host = (document.getElementById('mt-host').value || state.mikrotik.host || '').trim();
+      const proto = document.getElementById('mt-proto').value || state.mikrotik.proto || 'http';
+      const port = (document.getElementById('mt-port').value || state.mikrotik.port || '80').trim();
+      const user = (document.getElementById('mt-user').value || state.mikrotik.user || 'admin').trim();
+      const pass = document.getElementById('mt-pass').value || state.mikrotik.pass || '';
+      const defaultPrice = Number((document.getElementById('import-default-price') && document.getElementById('import-default-price').value) || 10);
+
+      const statusEl = statusElId ? document.getElementById(statusElId) : null;
+      const setStatus = (msg, ok = true) => {
+        if (!statusEl) return;
+        statusEl.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+        statusEl.classList.add(...(ok ? ['bg-emerald-50', 'text-emerald-800', 'border-emerald-200'] : ['bg-rose-50', 'text-rose-800', 'border-rose-200']));
+        statusEl.textContent = msg;
+      };
+
+      if (!host) {
+        showToast('أدخل عنوان الراوتر IP في الإعدادات أولاً', 'error');
+        setStatus('أدخل عنوان الراوتر IP أو DDNS في الأعلى ثم احفظ البيانات.', false);
+        return;
+      }
+
+      const headers = { 'Authorization': 'Basic ' + btoa(`${user}:${pass}`) };
+      const base = `${proto}://${host}:${port}/rest`;
+      showToast('جاري الاتصال براوتر ميكروتك...', 'info');
+      try {
+        const [pRes, sRes] = await Promise.all([
+          fetch(`${base}/ppp/profile`, { headers }),
+          fetch(`${base}/ppp/secret`, { headers })
+        ]);
+        if (!pRes.ok || !sRes.ok) throw new Error(`HTTP ${pRes.status}/${sRes.status}`);
+        const profilesData = await pRes.json();
+        const secretsData = await sRes.json();
+
+        let addedP = 0, addedS = 0, updatedS = 0;
+        const ensureP = (name, speed = 'غير محدد') => {
+          let ex = state.profiles.find(x => x.name.toLowerCase() === String(name).toLowerCase());
+          if (!ex) {
+            ex = { id: 'p' + Date.now() + Math.floor(Math.random() * 9999), name, speed, price: defaultPrice };
+            state.profiles.push(ex);
+            addedP++;
+          } else if (speed && speed !== 'غير محدد') {
+            ex.speed = speed;
+          }
+          return ex;
+        };
+
+        (Array.isArray(profilesData) ? profilesData : []).forEach(p => {
+          if (p.name) ensureP(p.name, p['rate-limit'] || 'غير محدد');
+        });
+
+        (Array.isArray(secretsData) ? secretsData : []).forEach(s => {
+          if (!s.name) return;
+          const prof = ensureP(s.profile || 'default');
+          const comment = s.comment || '';
+          const phone = extractPhone(comment);
+          const cleanName = comment ? comment.replace(phone, '').replace(/[()\-–—]/g, ' ').trim() : s.name;
+          const disabled = s.disabled === 'true' || s.disabled === true;
+          const ex = state.subscribers.find(x => x.username.toLowerCase() === String(s.name).toLowerCase());
+          if (ex) {
+            ex.profileId = prof.id;
+            ex.status = disabled ? 'disabled' : 'active';
+            if (phone && !ex.phone) ex.phone = phone;
+            if (comment && !ex.notes) ex.notes = comment;
+            updatedS++;
+          } else {
+            state.subscribers.unshift({
+              id: 's' + Date.now() + Math.floor(Math.random() * 9999),
+              name: cleanName || s.name,
+              username: s.name,
+              phone,
+              profileId: prof.id,
+              status: disabled ? 'disabled' : 'active',
+              notes: comment || 'مستورد مباشرة من MikroTik REST API'
+            });
+            addedS++;
+          }
+        });
+
+        saveState();
+        renderAll();
+        const msg = `تمت المزامنة المباشرة بنجاح: +${addedP} باقة • +${addedS} مشترك جديد • تحديث ${updatedS}`;
+        showToast(msg);
+        setStatus(msg, true);
+      } catch (err) {
+        const msg = 'تعذّر الاتصال المباشر بالراوتر من هذه البيئة. داخل الـ APK تأكد من الاتصال بنفس شبكة الواي فاي وتفعيل خدمة www/rest على الميكروتك، أو استخدم الاستيراد عبر .rsc / CSV.';
+        showToast('تعذّر الاتصال المباشر بالراوتر', 'error');
+        setStatus(msg, false);
+      }
+    }
+
+    document.getElementById('btn-direct-sync-settings').addEventListener('click', () => syncDirectFromMikrotik('mt-sync-status'));
+    document.getElementById('btn-direct-sync-modal').addEventListener('click', () => syncDirectFromMikrotik(null));
+
+    // Payment modal dynamic listeners
+    document.querySelectorAll('#pay-preset-chips .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.getElementById('pay-months-count').value = ch.dataset.months;
+        updatePayPreview(true);
+      });
+    });
+    ['pay-months-count', 'pay-unit-price', 'pay-discount', 'pay-start-month', 'pay-type'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => updatePayPreview(true));
+      document.getElementById(id).addEventListener('change', () => updatePayPreview(true));
+    });
+    document.getElementById('pay-amount').addEventListener('input', () => updatePayPreview(false));
 
     document.getElementById('btn-gen-mt-script').addEventListener('click', () => {
       const unpaidInvs = state.invoices.filter(i => i.month === currentMonth && Number(i.paid) < Number(i.amount));
@@ -1987,10 +2267,73 @@
       showToast('تمت إضافة باقة جديدة');
     });
 
-    // Exports & Backup
+    // Exports & Backup (APK / WebView Safe)
+    function getBackupJsonString() {
+      state.lastBackupAt = nowDatetimeLocal().replace('T', ' ');
+      saveState();
+      return JSON.stringify(state, null, 2);
+    }
+
+    function applyRestoredJson(rawText) {
+      const parsed = JSON.parse(rawText);
+      if (!parsed.subscribers || !parsed.profiles) throw new Error('invalid');
+      state = parsed;
+      saveState();
+      populateMonthSelects();
+      renderAll();
+      showToast(`تمت استعادة النسخة بنجاح (${state.subscribers.length} مشترك)`);
+    }
+
     document.getElementById('btn-export-json').addEventListener('click', () => {
-      downloadFile(`alolowi_net_backup_${currentMonth}.json`, JSON.stringify(state, null, 2), 'application/json');
-      showToast('تم تصدير النسخة الاحتياطية JSON');
+      const jsonStr = getBackupJsonString();
+      downloadFile(`alolowi_net_backup_${currentMonth}.json`, jsonStr, 'application/json');
+      renderSettings();
+      showToast('تم تجهيز وتنزيل النسخة الاحتياطية JSON');
+    });
+
+    document.getElementById('btn-share-json').addEventListener('click', async () => {
+      const jsonStr = getBackupJsonString();
+      renderSettings();
+      const filename = `alolowi_net_backup_${currentMonth}.json`;
+      try {
+        const file = new File([jsonStr], filename, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'نسخة احتياطية — العليوي نت', files: [file] });
+          showToast('تم فتح قائمة المشاركة لحفظ النسخة');
+          return;
+        }
+        if (navigator.share) {
+          await navigator.share({ title: 'نسخة احتياطية — العليوي نت', text: jsonStr });
+          showToast('تمت مشاركة نص النسخة الاحتياطية');
+          return;
+        }
+      } catch (e) { /* cancelled or unsupported */ }
+      document.getElementById('backup-json-textarea').value = jsonStr;
+      openModal('modal-backup-text');
+      showToast('انسخ النص أدناه واحفظه في Drive أو الملاحظات', 'info');
+    });
+
+    document.getElementById('btn-open-backup-text').addEventListener('click', () => {
+      document.getElementById('backup-json-textarea').value = JSON.stringify(state, null, 2);
+      openModal('modal-backup-text');
+    });
+
+    document.getElementById('btn-copy-backup-json').addEventListener('click', () => {
+      const jsonStr = getBackupJsonString();
+      document.getElementById('backup-json-textarea').value = jsonStr;
+      copyTextSafe(jsonStr);
+      renderSettings();
+    });
+
+    document.getElementById('btn-restore-backup-text').addEventListener('click', () => {
+      const txt = document.getElementById('backup-json-textarea').value.trim();
+      if (!txt) { showToast('الصق نص النسخة الاحتياطية أولاً', 'error'); return; }
+      try {
+        applyRestoredJson(txt);
+        closeModal('modal-backup-text');
+      } catch (e) {
+        showToast('نص النسخة الاحتياطية غير صالح', 'error');
+      }
     });
 
     document.getElementById('input-import-json').addEventListener('change', (e) => {
@@ -2046,6 +2389,7 @@
 
     // Init
     window.addEventListener('DOMContentLoaded', () => {
+      populateMonthSelects();
       renderAll();
     });
   </script>
