@@ -1,0 +1,9 @@
+{
+  "appId": "com.alolowi.netpro",
+  "appName": "العليوي نت للمحاسبة",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}

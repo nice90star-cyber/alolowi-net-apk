@@ -1,0 +1,15 @@
+{
+  "name": "alolowi-net-pro",
+  "version": "1.0.0",
+  "description": "Alolowi Net MikroTik PPPoE Accounting & Management App",
+  "scripts": {
+    "build": "echo 'Static web app ready in www/'"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/android": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  }
+}
