@@ -9,13 +9,122 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
+    :root {
+      --app-font-scale: 1;
+      --oneui-bg: #eef2f9;
+      --oneui-card: #ffffff;
+      --oneui-text: #0f172a;
+      --oneui-muted: #64748b;
+      --oneui-border: rgba(15, 23, 42, 0.06);
+      --oneui-accent: #0b63f6;
+      --oneui-accent-soft: #e6f0ff;
+      --oneui-dock: rgba(255, 255, 255, 0.88);
+      --oneui-header: rgba(238, 242, 249, 0.84);
+      --oneui-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    html {
+      font-size: calc(16px * var(--app-font-scale));
+      scroll-behavior: smooth;
+    }
+    body.dark-ui {
+      --oneui-bg: #000000;
+      --oneui-card: #16181d;
+      --oneui-text: #f8fafc;
+      --oneui-muted: #94a3b8;
+      --oneui-border: rgba(255, 255, 255, 0.08);
+      --oneui-accent: #3b82f6;
+      --oneui-accent-soft: rgba(59, 130, 246, 0.2);
+      --oneui-dock: rgba(22, 24, 29, 0.9);
+      --oneui-header: rgba(0, 0, 0, 0.82);
+      --oneui-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.65);
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
+      font-family: system-ui, -apple-system, "Segoe UI", "Roboto", Tahoma, Arial, sans-serif;
+      background-color: var(--oneui-bg);
+      color: var(--oneui-text);
       margin: 0;
-      padding-bottom: 104px;
+      padding-bottom: 112px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    /* One UI rounded tactile cards */
+    main .bg-white {
+      background-color: var(--oneui-card) !important;
+      border-radius: 26px !important;
+      border-color: var(--oneui-border) !important;
+      box-shadow: var(--oneui-shadow) !important;
+    }
+    body.dark-ui .text-slate-900,
+    body.dark-ui .text-slate-800 { color: #f1f5f9 !important; }
+    body.dark-ui .text-slate-700,
+    body.dark-ui .text-slate-600 { color: #cbd5e1 !important; }
+    body.dark-ui .text-slate-500,
+    body.dark-ui .text-slate-400 { color: #94a3b8 !important; }
+    body.dark-ui .bg-slate-50,
+    body.dark-ui .bg-slate-100 { background-color: #20242c !important; border-color: rgba(255,255,255,0.08) !important; color: #e2e8f0 !important; }
+    body.dark-ui input,
+    body.dark-ui select,
+    body.dark-ui textarea { background-color: #20242c !important; color: #f8fafc !important; border-color: rgba(255,255,255,0.12) !important; }
+    body.dark-ui .divide-slate-100 > * { border-color: rgba(255,255,255,0.06) !important; }
+    body.dark-ui .border-slate-100,
+    body.dark-ui .border-slate-200 { border-color: rgba(255,255,255,0.08) !important; }
+    body.dark-ui .bg-emerald-50\/70 { background-color: rgba(16, 185, 129, 0.14) !important; }
+    body.dark-ui .bg-rose-50\/80 { background-color: rgba(244, 63, 94, 0.14) !important; }
+    body.dark-ui .bg-amber-50\/70 { background-color: rgba(245, 158, 11, 0.14) !important; }
+    body.dark-ui .text-emerald-950,
+    body.dark-ui .text-rose-950,
+    body.dark-ui .text-amber-950 { color: #f8fafc !important; }
+
+    /* One UI floating glass header */
+    header.oneui-header {
+      background: var(--oneui-header) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: var(--oneui-text) !important;
+      border-bottom: 1px solid var(--oneui-border);
+      box-shadow: none !important;
+    }
+    header.oneui-header .oneui-select {
+      background-color: var(--oneui-card) !important;
+      color: var(--oneui-text) !important;
+      border: 1px solid var(--oneui-border) !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border-radius: 999px !important;
+    }
+    header.oneui-header .oneui-icon-btn {
+      background-color: var(--oneui-card);
+      color: var(--oneui-text);
+      border: 1px solid var(--oneui-border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border-radius: 999px;
+    }
+    /* One UI floating pill dock */
+    nav.oneui-dock {
+      left: 12px !important;
+      right: 12px !important;
+      bottom: 12px !important;
+      background: var(--oneui-dock) !important;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--oneui-border) !important;
+      border-radius: 28px !important;
+      box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.16) !important;
+    }
+    .nav-btn { transition: transform 0.18s ease, color 0.18s ease; }
+    .nav-btn:active { transform: scale(0.92); }
+    .nav-btn.active { color: var(--oneui-accent) !important; }
+    .nav-btn.active .nav-pill {
+      background-color: var(--oneui-accent-soft) !important;
+      transform: scale(1.04);
+    }
+    /* Tactile spring press on buttons */
+    button:active { transform: scale(0.97); }
+    .chip { border-radius: 999px !important; transition: all 0.2s ease; }
+    .chip.active {
+      background-color: var(--oneui-accent) !important;
+      border-color: var(--oneui-accent) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px -2px rgba(11, 99, 246, 0.35);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -56,15 +165,15 @@
 <body>
 
   <!-- Top App Bar -->
-  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+  <header class="sticky top-0 z-30 oneui-header">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0 flex-1">
-        <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0">
-          <i data-lucide="router" class="w-4 h-4 text-sky-400"></i>
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 shadow-sm flex items-center justify-center shrink-0">
+          <i data-lucide="router" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0 flex-1">
-          <h1 class="text-sm font-bold truncate leading-tight" id="app-brand-title">العليوي نت — المحاسبة</h1>
-          <div class="flex items-center gap-1.5 text-[10px] text-slate-300 mt-0.5 whitespace-nowrap overflow-hidden">
+          <h1 class="text-sm font-extrabold truncate leading-tight" id="app-brand-title">العليوي نت — المحاسبة</h1>
+          <div class="flex items-center gap-1.5 text-[10px] opacity-75 mt-0.5 whitespace-nowrap overflow-hidden">
             <span class="inline-flex items-center gap-1 shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
               v7
@@ -76,8 +185,16 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-open-font-modal" title="حجم الخط والمظهر"
+          class="oneui-icon-btn h-9 px-2.5 text-xs font-extrabold transition flex items-center justify-center shrink-0">
+          Aa
+        </button>
+        <button id="btn-toggle-dark" title="الوضع الداكن / الفاتح"
+          class="oneui-icon-btn w-9 h-9 transition flex items-center justify-center shrink-0">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
         <select id="global-month-select" aria-label="اختر الشهر"
-          class="bg-slate-800 text-white text-[11px] font-medium rounded-lg border border-slate-700 px-2 py-1.5 max-w-[125px] focus:outline-none focus:border-sky-400">
+          class="oneui-select text-[11px] font-bold px-2.5 py-1.5 max-w-[112px] focus:outline-none">
           <option value="2026-12">ديسمبر 2026</option>
           <option value="2026-11">نوفمبر 2026</option>
           <option value="2026-10">أكتوبر 2026</option>
@@ -262,12 +379,12 @@
       <div id="subscribers-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- TAB 3: INVOICES -->
+    <!-- TAB 3: PAYMENTS & INVOICES WITH MONTHLY PAID/UNPAID STATS & CHARTS -->
     <section id="tab-invoices" class="tab-view space-y-3">
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-900" id="inv-title">فواتير ديسمبر 2026</h2>
+            <h2 class="text-base font-bold text-slate-900" id="inv-title">دفعات وفواتير ديسمبر 2026</h2>
             <p class="text-xs text-slate-500" id="inv-summary-line">0 فاتورة • المحصل 0 • المتبقي 0</p>
           </div>
           <div class="flex items-center gap-2">
@@ -284,11 +401,59 @@
           </div>
         </div>
 
+        <!-- Paid (Green) vs Partial (Amber) vs Unpaid (Red) Clickable KPI Cards -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <button type="button" data-inv-quick="paid" class="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl p-2.5 transition">
+            <div class="text-[10px] font-bold text-emerald-700">الدافعين (أخضر)</div>
+            <div class="text-xl font-black text-emerald-700 leading-tight mt-0.5" id="paystat-paid-count">0</div>
+            <div class="text-[10px] text-emerald-600 font-semibold" id="paystat-paid-amt">0</div>
+          </button>
+          <button type="button" data-inv-quick="partial" class="bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl p-2.5 transition">
+            <div class="text-[10px] font-bold text-amber-800">دفع جزئي</div>
+            <div class="text-xl font-black text-amber-700 leading-tight mt-0.5" id="paystat-partial-count">0</div>
+            <div class="text-[10px] text-amber-700 font-semibold" id="paystat-partial-amt">0</div>
+          </button>
+          <button type="button" data-inv-quick="unpaid" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl p-2.5 transition">
+            <div class="text-[10px] font-bold text-rose-700">غير الدافعين (أحمر)</div>
+            <div class="text-xl font-black text-rose-700 leading-tight mt-0.5" id="paystat-unpaid-count">0</div>
+            <div class="text-[10px] text-rose-600 font-semibold" id="paystat-unpaid-amt">0</div>
+          </button>
+        </div>
+
+        <!-- Monthly Paid vs Unpaid Charts -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-800">نسبة الدافعين وغير الدافعين</span>
+              <span class="text-[10px] font-bold text-emerald-700" id="paystat-pct-label">0%</span>
+            </div>
+            <div class="relative h-48">
+              <canvas id="chart-pay-doughnut"></canvas>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-800">مقارنة أعداد المسددين شهرياً</span>
+              <span class="text-[10px] text-slate-500">أخضر / أحمر</span>
+            </div>
+            <div class="relative h-48">
+              <canvas id="chart-pay-monthly"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search + Filter Chips -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
+          <input id="inv-search" type="text" placeholder="ابحث عن مشترك لمعرفة هل سدد أم لم يسدد هذا الشهر..."
+            class="w-full pr-9 pl-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500 focus:bg-white" />
+        </div>
+
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="inv-filter-chips">
           <button data-inv-filter="all" class="chip active shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">الكل</button>
-          <button data-inv-filter="paid" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">مدفوعة</button>
-          <button data-inv-filter="partial" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">مدفوعة جزئياً</button>
-          <button data-inv-filter="unpaid" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">غير مدفوعة</button>
+          <button data-inv-filter="unpaid" class="chip shrink-0 px-3 py-1.5 text-xs font-bold rounded-full border border-rose-200 bg-rose-50 text-rose-700">غير الدافعين (أحمر)</button>
+          <button data-inv-filter="paid" class="chip shrink-0 px-3 py-1.5 text-xs font-bold rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700">الدافعين (أخضر)</button>
+          <button data-inv-filter="partial" class="chip shrink-0 px-3 py-1.5 text-xs font-bold rounded-full border border-amber-200 bg-amber-50 text-amber-800">مدفوعة جزئياً</button>
         </div>
       </div>
 
@@ -323,6 +488,31 @@
 
     <!-- TAB 5: SETTINGS, MIKROTIK & BACKUP -->
     <section id="tab-settings" class="tab-view space-y-4">
+
+      <!-- One UI Appearance & Dynamic Font Size Card -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="type" class="w-4 h-4 text-blue-600"></i>
+            المظهر وحجم الخط (One UI)
+          </h3>
+          <span id="settings-font-label" class="text-xs font-extrabold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">100%</span>
+        </div>
+        <div class="space-y-2">
+          <input id="settings-font-slider" type="range" min="0.82" max="1.38" step="0.02" value="1" class="w-full accent-blue-600 cursor-pointer" />
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-font-preset="0.85" class="chip px-2.5 py-1 text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">صغير</button>
+            <button type="button" data-font-preset="1" class="chip px-2.5 py-1 text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">قياسي</button>
+            <button type="button" data-font-preset="1.12" class="chip px-2.5 py-1 text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">مريح</button>
+            <button type="button" data-font-preset="1.24" class="chip px-2.5 py-1 text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">كبير</button>
+            <button type="button" data-font-preset="1.36" class="chip px-2.5 py-1 text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">كبير جداً</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+          <span class="font-semibold text-slate-700">الوضع الداكن (AMOLED Dark)</span>
+          <button type="button" id="btn-settings-dark-toggle" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-[11px] font-bold transition">تبديل الوضع</button>
+        </div>
+      </div>
 
       <!-- Network & Currency Settings -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
@@ -475,23 +665,34 @@
             <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" class="text-[11px] font-bold text-blue-700 underline shrink-0 whitespace-nowrap">فتح Drive</a>
           </div>
           <p class="text-[11px] text-blue-800 leading-relaxed">
-            للحفظ السريع بدون إعداد: اضغط <strong>حفظ في Drive</strong> واختر Google Drive من قائمة المشاركة. وللرفع المباشر عبر API، أدخل رمز الوصول (OAuth Access Token) ثم اضغط <strong>رفع مباشر</strong>.
+            ألصق رابط <strong>Google Apps Script Web App</strong> مرة واحدة فقط لرفع النسخة الاحتياطية إلى مجلد <code>AlolowiNet_Backups</code> في Google Drive دائماً بدون OAuth أو انتهاء صلاحية.
           </p>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input id="gdrive-token" type="password" placeholder="OAuth Access Token (اختياري)" dir="auto"
-              class="flex-1 px-3 py-2 text-[11px] bg-white border border-blue-200 rounded-xl focus:outline-none focus:border-blue-500" />
-            <button id="btn-gdrive-upload" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shrink-0 transition">
-              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
-              رفع مباشر لـ Drive
-            </button>
+          <div class="space-y-2">
+            <input id="gdrive-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr"
+              class="w-full px-3 py-2 text-[11px] bg-white border border-blue-200 rounded-xl focus:outline-none focus:border-blue-500" />
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-gdrive-script-upload" class="px-3 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                رفع دائم إلى Drive
+              </button>
+              <button id="btn-gdrive-save-url" class="px-3 py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-900 text-xs font-bold rounded-xl transition">حفظ الرابط</button>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="btn-gdrive-quick-save" class="px-3 py-2 bg-white hover:bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded-xl flex items-center gap-1.5 transition">
+          <div class="flex flex-wrap gap-2 pt-1 border-t border-blue-200/70">
+            <button id="btn-gdrive-quick-save" class="flex-1 px-3 py-2 bg-white hover:bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
               <i data-lucide="hard-drive-upload" class="w-3.5 h-3.5"></i>
-              حفظ في Google Drive (بدون إعداد)
+              حفظ عبر المشاركة (بدون إعداد)
             </button>
-            <button id="btn-gdrive-save-token" class="px-3 py-2 bg-blue-100 hover:bg-blue-200 text-blue-900 text-xs font-semibold rounded-xl transition">حفظ الرمز</button>
           </div>
+          <details class="text-[11px] text-blue-900">
+            <summary class="cursor-pointer font-semibold text-blue-700">خيار بديل: OAuth Access Token</summary>
+            <div class="flex gap-2 mt-2">
+              <input id="gdrive-token" type="password" placeholder="ya29...." dir="ltr"
+                class="flex-1 px-2.5 py-1.5 text-[11px] bg-white border border-blue-200 rounded-lg" />
+              <button id="btn-gdrive-save-token" class="px-2.5 py-1.5 bg-blue-100 text-blue-900 rounded-lg font-semibold">حفظ</button>
+              <button id="btn-gdrive-upload" class="px-2.5 py-1.5 bg-blue-600 text-white rounded-lg font-bold">رفع</button>
+            </div>
+          </details>
           <div id="gdrive-status" class="hidden text-[11px] rounded-xl px-3 py-2 border"></div>
         </div>
 
@@ -512,7 +713,7 @@
   </main>
 
   <!-- Bottom Navigation Bar (Android APK Style) -->
-  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-lg">
+  <nav class="fixed z-30 oneui-dock max-w-xl mx-auto">
     <div class="max-w-5xl mx-auto grid grid-cols-5 h-16 px-1">
       <button data-tab="dashboard" class="nav-btn active flex flex-col items-center justify-center gap-0.5 text-slate-500">
         <span class="nav-pill px-3 py-1 rounded-full transition"><i data-lucide="layout-dashboard" class="w-5 h-5"></i></span>
@@ -524,7 +725,7 @@
       </button>
       <button data-tab="invoices" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500">
         <span class="nav-pill px-3 py-1 rounded-full transition"><i data-lucide="receipt" class="w-5 h-5"></i></span>
-        <span class="text-[10px] font-bold">الفواتير</span>
+        <span class="text-[10px] font-bold">الدفعات</span>
       </button>
       <button data-tab="ledger" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500">
         <span class="nav-pill px-3 py-1 rounded-full transition"><i data-lucide="book-open-check" class="w-5 h-5"></i></span>
@@ -911,6 +1112,44 @@
     </div>
   </div>
 
+  <!-- MODAL: Quick Font Size & Theme Control (One UI Style) -->
+  <div id="modal-font" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-[32px] sm:rounded-[28px] shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">حجم الخط والمظهر</h3>
+          <p class="text-[11px] text-slate-500">اختر الحجم الأنسب لقراءة مريحة على هاتفك</p>
+        </div>
+        <button data-close-modal="modal-font" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 text-center space-y-1">
+        <div class="text-xs text-slate-500">معاينة مباشرة</div>
+        <div class="font-extrabold text-slate-900">العليوي نت — 125.00 $</div>
+        <div class="text-xs text-slate-600">حجم الخط الحالي: <strong id="modal-font-label" class="text-blue-600">100%</strong></div>
+      </div>
+      <div class="space-y-2">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-bold text-slate-500">A</span>
+          <input id="modal-font-slider" type="range" min="0.82" max="1.38" step="0.02" value="1" class="flex-1 accent-blue-600 cursor-pointer" />
+          <span class="text-lg font-extrabold text-slate-800">A</span>
+        </div>
+        <div class="flex flex-wrap justify-center gap-1.5">
+          <button type="button" data-font-preset="0.85" class="chip px-3 py-1.5 text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">صغير</button>
+          <button type="button" data-font-preset="1" class="chip px-3 py-1.5 text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">قياسي</button>
+          <button type="button" data-font-preset="1.12" class="chip px-3 py-1.5 text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">مريح</button>
+          <button type="button" data-font-preset="1.24" class="chip px-3 py-1.5 text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">كبير</button>
+          <button type="button" data-font-preset="1.36" class="chip px-3 py-1.5 text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">كبير جداً</button>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="btn-modal-dark-toggle" class="flex-1 py-2.5 bg-slate-900 text-white text-xs font-bold rounded-2xl">تبديل الوضع الداكن</button>
+        <button type="button" data-close-modal="modal-font" class="px-5 py-2.5 bg-blue-600 text-white text-xs font-bold rounded-2xl">تم</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
 
@@ -1063,6 +1302,8 @@
     let ledgerFilter = 'all';
     let revenueChart = null;
     let profilesChart = null;
+    let payDoughnutChart = null;
+    let payMonthlyChart = null;
     let activeInvoiceText = '';
 
     // Helpers
@@ -1406,61 +1647,159 @@
       }).join('');
     }
 
-    // Render Invoices
+    function getMonthPaymentRows(month) {
+      const rows = [];
+      state.subscribers.forEach(sub => {
+        const inv = getMonthInvoiceForSub(sub.id, month);
+        const prof = getProfile(sub.profileId);
+        if (sub.status === 'disabled' && !inv) return;
+        const amt = inv ? Number(inv.amount) : Number(prof.price);
+        const paid = inv ? Number(inv.paid) : 0;
+        const rem = Math.max(0, amt - paid);
+        let status = 'unpaid';
+        if (amt > 0 && paid >= amt) status = 'paid';
+        else if (paid > 0 && paid < amt) status = 'partial';
+        rows.push({ sub, inv, prof, amt, paid, rem, status });
+      });
+      // Sort: unpaid first (red), then partial (amber), then paid (green)
+      const order = { unpaid: 0, partial: 1, paid: 2 };
+      rows.sort((a, b) => order[a.status] - order[b.status]);
+      return rows;
+    }
+
+    function renderPaymentCharts(paidCount, partialCount, unpaidCount) {
+      if (typeof Chart === 'undefined') return;
+      const ctxD = document.getElementById('chart-pay-doughnut');
+      if (ctxD) {
+        if (payDoughnutChart) payDoughnutChart.destroy();
+        payDoughnutChart = new Chart(ctxD.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: ['دافعين (أخضر)', 'دفع جزئي', 'غير دافعين (أحمر)'],
+            datasets: [{
+              data: [paidCount, partialCount, unpaidCount],
+              backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '60%',
+            plugins: { legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 10 } } }
+          }
+        });
+      }
+
+      const ctxB = document.getElementById('chart-pay-monthly');
+      if (ctxB) {
+        if (payMonthlyChart) payMonthlyChart.destroy();
+        const curIdx = Math.max(0, MONTH_ORDER.indexOf(currentMonth));
+        const sliceStart = Math.max(0, curIdx - 2);
+        const months = MONTH_ORDER.slice(sliceStart, sliceStart + 4);
+        const labels = months.map(m => getMonthLabel(m).split(' ')[0]);
+        const paidSeries = months.map(m => getMonthPaymentRows(m).filter(r => r.status === 'paid').length);
+        const unpaidSeries = months.map(m => getMonthPaymentRows(m).filter(r => r.status !== 'paid').length);
+        payMonthlyChart = new Chart(ctxB.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'دافعين', data: paidSeries, backgroundColor: '#10b981', borderRadius: 5 },
+              { label: 'غير دافعين', data: unpaidSeries, backgroundColor: '#ef4444', borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 10 } } },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#e2e8f0' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    // Render Payments & Invoices
     function renderInvoices() {
-      const mInvoices = state.invoices.filter(i => i.month === currentMonth);
-      const totalAmt = mInvoices.reduce((a, i) => a + Number(i.amount), 0);
-      const totalPaid = mInvoices.reduce((a, i) => a + Number(i.paid), 0);
+      const allRows = getMonthPaymentRows(currentMonth);
+      const paidRows = allRows.filter(r => r.status === 'paid');
+      const partialRows = allRows.filter(r => r.status === 'partial');
+      const unpaidRows = allRows.filter(r => r.status === 'unpaid');
+
+      const totalAmt = allRows.reduce((a, r) => a + r.amt, 0);
+      const totalPaid = allRows.reduce((a, r) => a + r.paid, 0);
       const totalRem = Math.max(0, totalAmt - totalPaid);
+      const pct = allRows.length > 0 ? Math.round((paidRows.length / allRows.length) * 100) : 0;
 
-      document.getElementById('inv-title').textContent = `فواتير ${MONTH_NAMES[currentMonth] || currentMonth}`;
-      document.getElementById('inv-summary-line').textContent = `${mInvoices.length} فاتورة • المحصل ${fmtMoney(totalPaid)} • المتبقي ${fmtMoney(totalRem)}`;
+      document.getElementById('inv-title').textContent = `دفعات وفواتير ${getMonthLabel(currentMonth)}`;
+      document.getElementById('inv-summary-line').textContent = `${allRows.length} مشترك • المحصل ${fmtMoney(totalPaid)} • المتبقي ${fmtMoney(totalRem)}`;
 
-      const filtered = mInvoices.filter(inv => {
-        const paid = Number(inv.paid);
-        const amt = Number(inv.amount);
-        if (invFilter === 'paid') return paid >= amt;
-        if (invFilter === 'partial') return paid > 0 && paid < amt;
-        if (invFilter === 'unpaid') return paid <= 0;
+      document.getElementById('paystat-paid-count').textContent = paidRows.length;
+      document.getElementById('paystat-paid-amt').textContent = fmtMoney(paidRows.reduce((a, r) => a + r.paid, 0));
+      document.getElementById('paystat-partial-count').textContent = partialRows.length;
+      document.getElementById('paystat-partial-amt').textContent = fmtMoney(partialRows.reduce((a, r) => a + r.rem, 0));
+      document.getElementById('paystat-unpaid-count').textContent = unpaidRows.length;
+      document.getElementById('paystat-unpaid-amt').textContent = fmtMoney(unpaidRows.reduce((a, r) => a + r.rem, 0));
+      document.getElementById('paystat-pct-label').textContent = `نسبة السداد: ${pct}%`;
+
+      renderPaymentCharts(paidRows.length, partialRows.length, unpaidRows.length);
+
+      const q = (document.getElementById('inv-search').value || '').trim().toLowerCase();
+      const filtered = allRows.filter(r => {
+        if (invFilter !== 'all' && r.status !== invFilter) return false;
+        if (q) {
+          const hay = `${r.sub.name} ${r.sub.username} ${r.prof.name} ${r.sub.phone || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         return true;
       });
 
       const listEl = document.getElementById('invoices-list');
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">لا توجد فواتير مطابقة لهذا الشهر. اضغط "توليد فواتير الشهر" لإنشائها.</div>`;
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">لا توجد سجلات مطابقة لهذا الفلتر في ${getMonthLabel(currentMonth)}.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(inv => {
-        const sub = getSubscriber(inv.subId);
-        if (!sub) return '';
-        const paid = Number(inv.paid);
-        const amt = Number(inv.amount);
-        const rem = Math.max(0, amt - paid);
-        let statusText = 'غير مدفوعة';
-        let statusClass = 'bg-rose-50 text-rose-700';
-        if (paid >= amt) { statusText = 'مدفوعة'; statusClass = 'bg-emerald-50 text-emerald-700'; }
-        else if (paid > 0) { statusText = 'جزئية'; statusClass = 'bg-amber-50 text-amber-700'; }
+      listEl.innerHTML = filtered.map(r => {
+        const { sub, inv, prof, amt, paid, rem, status } = r;
+        const cardStyle = status === 'paid'
+          ? 'bg-emerald-50/70 border-emerald-300'
+          : status === 'partial'
+          ? 'bg-amber-50/70 border-amber-300'
+          : 'bg-rose-50/80 border-rose-300';
+        const badgeStyle = status === 'paid'
+          ? 'bg-emerald-600 text-white'
+          : status === 'partial'
+          ? 'bg-amber-500 text-white'
+          : 'bg-rose-600 text-white';
+        const badgeLabel = status === 'paid' ? '✔ مدفوع' : status === 'partial' ? '◐ دفع جزئي' : '✖ غير مدفوع';
+        const nameColor = status === 'paid' ? 'text-emerald-950' : status === 'partial' ? 'text-amber-950' : 'text-rose-950';
 
         return `
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="rounded-2xl p-3.5 border-2 ${cardStyle} shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[11px] font-mono text-slate-400">${inv.id}</span>
-                <span class="text-sm font-bold text-slate-900">${sub.name}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusClass}">${statusText}</span>
+                <button type="button" data-action="detail-sub" data-sub-id="${sub.id}" class="text-sm font-bold ${nameColor} hover:underline truncate">${sub.name}</button>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeStyle}">${badgeLabel}</span>
+                ${sub.status === 'disabled' ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-white text-[9px] font-bold">مفصول</span>` : ''}
               </div>
-              <div class="text-xs text-slate-500 mt-1 flex items-center gap-3 flex-wrap">
-                <span>القيمة: <strong class="text-slate-800">${fmtMoney(amt)}</strong></span>
-                <span>المدفوع: <strong class="text-emerald-600">${fmtMoney(paid)}</strong></span>
-                ${rem > 0 ? `<span>المتبقي: <strong class="text-rose-600">${fmtMoney(rem)}</strong></span>` : ''}
+              <div class="text-[11px] text-slate-600 mt-1 flex items-center gap-2.5 flex-wrap">
+                <span class="font-mono text-slate-700" dir="ltr">${sub.username}</span>
+                <span>• ${prof.name}</span>
+                <span>القيمة: <strong>${fmtMoney(amt)}</strong></span>
+                <span class="text-emerald-700 font-bold">المدفوع: ${fmtMoney(paid)}</span>
+                ${rem > 0 ? `<span class="text-rose-700 font-bold">المتبقي: ${fmtMoney(rem)}</span>` : ''}
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button data-action="view-inv" data-inv-id="${inv.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">معاينة</button>
-              ${rem > 0 ? `<button data-action="pay" data-sub-id="${sub.id}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">تسديد</button>` : ''}
-              <a href="${buildWhatsAppUrl(sub, rem > 0 ? rem : amt, MONTH_NAMES[inv.month] || inv.month)}" target="_blank" rel="noopener"
-                 class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              ${inv ? `<button data-action="view-inv" data-inv-id="${inv.id}" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-semibold">فاتورة</button>` : `<button data-action="invoice" data-sub-id="${sub.id}" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-semibold">فاتورة</button>`}
+              ${rem > 0 ? `<button data-action="pay" data-sub-id="${sub.id}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">تسديد</button>` : ''}
+              <a href="${buildWhatsAppUrl(sub, rem > 0 ? rem : amt, getMonthLabel(currentMonth))}" target="_blank" rel="noopener"
+                 class="w-8 h-8 rounded-xl bg-white border border-emerald-200 text-emerald-600 flex items-center justify-center">
                 <i data-lucide="message-circle" class="w-4 h-4"></i>
               </a>
             </div>
@@ -1562,6 +1901,8 @@
       if (bl) bl.textContent = `آخر نسخة احتياطية: ${state.lastBackupAt || 'لم يتم الحفظ بعد'}`;
       const gdt = document.getElementById('gdrive-token');
       if (gdt) gdt.value = state.gdriveToken || '';
+      const gdu = document.getElementById('gdrive-script-url');
+      if (gdu) gdu.value = state.gdriveScriptUrl || '';
 
       const profEl = document.getElementById('profiles-manager-list');
       if (state.profiles.length === 0) {
@@ -1890,6 +2231,14 @@
     document.getElementById('btn-see-all-subs').addEventListener('click', () => switchTab('subscribers'));
 
     document.getElementById('sub-search').addEventListener('input', renderSubscribers);
+    document.getElementById('inv-search').addEventListener('input', renderInvoices);
+    document.querySelectorAll('[data-inv-quick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        invFilter = btn.dataset.invQuick;
+        document.querySelectorAll('#inv-filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.invFilter === invFilter));
+        renderInvoices();
+      });
+    });
 
     document.querySelectorAll('#sub-filter-chips .chip').forEach(chip => {
       chip.addEventListener('click', () => {
@@ -2569,7 +2918,52 @@
       renderSettings();
     });
 
-    // Google Drive Backup Handlers
+    // Google Drive Backup Handlers (Permanent Apps Script Webhook + Quick Share + Optional OAuth)
+    document.getElementById('btn-gdrive-save-url').addEventListener('click', () => {
+      state.gdriveScriptUrl = (document.getElementById('gdrive-script-url').value || '').trim();
+      saveState();
+      showToast('تم حفظ رابط Google Apps Script محلياً');
+    });
+
+    document.getElementById('btn-gdrive-script-upload').addEventListener('click', async () => {
+      const url = (document.getElementById('gdrive-script-url').value || state.gdriveScriptUrl || '').trim();
+      const statusEl = document.getElementById('gdrive-status');
+      const setGDStatus = (msg, ok = true) => {
+        statusEl.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+        statusEl.classList.add(...(ok ? ['bg-emerald-50', 'text-emerald-800', 'border-emerald-200'] : ['bg-rose-50', 'text-rose-800', 'border-rose-200']));
+        statusEl.textContent = msg;
+      };
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        setGDStatus('ألصق رابط Google Apps Script Web App الصحيح (يبدأ بـ https://script.google.com/).', false);
+        showToast('أدخل رابط Apps Script أولاً', 'error');
+        return;
+      }
+      state.gdriveScriptUrl = url;
+      const jsonStr = getBackupJsonString();
+      showToast('جاري رفع النسخة إلى Google Drive...', 'info');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: jsonStr
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        let nameMsg = `alolowi_net_backup_${currentMonth}.json`;
+        try {
+          const data = await res.json();
+          if (data && data.name) nameMsg = data.name;
+        } catch (e) { /* opaque or plain ok */ }
+        state.lastBackupAt = nowDatetimeLocal().replace('T', ' ');
+        saveState();
+        renderSettings();
+        setGDStatus(`تم حفظ النسخة الاحتياطية في Google Drive بنجاح: ${nameMsg}`, true);
+        showToast('تم رفع النسخة إلى Google Drive بنجاح ✅');
+      } catch (err) {
+        setGDStatus('تعذّر الرفع عبر الرابط. تأكد من نشر السكربت كـ Web app مع صلاحية Anyone، أو استخدم "حفظ عبر المشاركة".', false);
+        showToast('تعذّر الرفع إلى Google Drive', 'error');
+      }
+    });
+
     document.getElementById('btn-gdrive-save-token').addEventListener('click', () => {
       state.gdriveToken = (document.getElementById('gdrive-token').value || '').trim();
       saveState();
@@ -2712,8 +3106,61 @@ ${jsonStr}
       showToast('تمت إعادة تعيين البيانات التجريبية');
     });
 
+    // One UI Font Scale & Dark Mode Controller
+    function applyAppearance() {
+      const scale = Math.max(0.82, Math.min(1.38, Number((state.settings && state.settings.fontScale) || 1)));
+      document.documentElement.style.setProperty('--app-font-scale', scale);
+      const pct = Math.round(scale * 100) + '%';
+      const sLbl = document.getElementById('settings-font-label');
+      const mLbl = document.getElementById('modal-font-label');
+      if (sLbl) sLbl.textContent = pct;
+      if (mLbl) mLbl.textContent = pct;
+      const sSl = document.getElementById('settings-font-slider');
+      const mSl = document.getElementById('modal-font-slider');
+      if (sSl) sSl.value = scale;
+      if (mSl) mSl.value = scale;
+      document.querySelectorAll('[data-font-preset]').forEach(btn => {
+        btn.classList.toggle('active', Math.abs(Number(btn.dataset.fontPreset) - scale) < 0.03);
+      });
+      const isDark = !!(state.settings && state.settings.darkMode);
+      document.body.classList.toggle('dark-ui', isDark);
+      const darkIconBtn = document.getElementById('btn-toggle-dark');
+      if (darkIconBtn) {
+        darkIconBtn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setFontScale(val) {
+      state.settings.fontScale = Math.max(0.82, Math.min(1.38, Number(val) || 1));
+      saveState();
+      applyAppearance();
+    }
+
+    function toggleDarkMode() {
+      state.settings.darkMode = !state.settings.darkMode;
+      saveState();
+      applyAppearance();
+      showToast(state.settings.darkMode ? 'تم تفعيل الوضع الداكن (One UI)' : 'تم تفعيل الوضع الفاتح', 'info');
+    }
+
+    document.getElementById('btn-open-font-modal').addEventListener('click', () => {
+      applyAppearance();
+      openModal('modal-font');
+    });
+    document.getElementById('btn-toggle-dark').addEventListener('click', toggleDarkMode);
+    document.getElementById('btn-settings-dark-toggle').addEventListener('click', toggleDarkMode);
+    document.getElementById('btn-modal-dark-toggle').addEventListener('click', toggleDarkMode);
+
+    document.getElementById('settings-font-slider').addEventListener('input', (e) => setFontScale(e.target.value));
+    document.getElementById('modal-font-slider').addEventListener('input', (e) => setFontScale(e.target.value));
+    document.querySelectorAll('[data-font-preset]').forEach(btn => {
+      btn.addEventListener('click', () => setFontScale(btn.dataset.fontPreset));
+    });
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
+      applyAppearance();
       populateMonthSelects();
       renderAll();
     });
