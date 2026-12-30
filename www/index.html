@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+< lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -214,6 +214,116 @@
 
     <!-- TAB 1: DASHBOARD / MONTHLY STATS -->
     <section id="tab-dashboard" class="tab-view active space-y-4">
+
+      <!-- MikroTik Live Telemetry Grid (Inspired by User Reference Screenshots) -->
+      <div class="bg-white rounded-3xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" id="mt-live-dot"></span>
+            <span class="text-xs font-extrabold text-slate-900 truncate" id="mt-board-label">شبكتي — MikroTik RouterOS v7</span>
+            <span id="mt-live-badge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">عرض تجريبي</span>
+          </div>
+          <button type="button" id="btn-refresh-telemetry" class="px-2.5 py-1 rounded-full bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-bold flex items-center gap-1 shrink-0 transition">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            تحديث حي
+          </button>
+        </div>
+
+        <!-- Row 1: CPU, Voltage, Temp -->
+        <div class="grid grid-cols-3 gap-2 text-white text-center">
+          <div class="rounded-2xl p-2.5 bg-gradient-to-br from-teal-500 to-cyan-600 shadow-sm">
+            <div class="text-[10px] font-semibold opacity-90">المعالج</div>
+            <div class="text-xl font-black leading-tight mt-0.5" id="mt-cpu-val">11%</div>
+          </div>
+          <div class="rounded-2xl p-2.5 bg-gradient-to-br from-lime-600 to-emerald-600 shadow-sm">
+            <div class="text-[10px] font-semibold opacity-90">الفولت</div>
+            <div class="text-base font-black leading-tight mt-1" id="mt-volt-val">24.0 V</div>
+          </div>
+          <div class="rounded-2xl p-2.5 bg-gradient-to-br from-amber-500 to-orange-500 shadow-sm">
+            <div class="text-[10px] font-semibold opacity-90">الحرارة</div>
+            <div class="text-xl font-black leading-tight mt-0.5" id="mt-temp-val">42°C</div>
+          </div>
+        </div>
+
+        <!-- Row 2: Uptime + Active PPPoE -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-2xl p-2.5 bg-gradient-to-br from-violet-400 to-purple-500 text-white shadow-sm">
+            <div class="text-[10px] font-semibold opacity-90">مدة التشغيل</div>
+            <div class="text-xs font-extrabold mt-1 truncate" id="mt-uptime-val">4 يوم و 14 ساعة</div>
+          </div>
+          <div class="rounded-2xl p-2.5 bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-sm">
+            <div class="text-[10px] font-semibold opacity-90">الذاكرة الحرة (RAM)</div>
+            <div class="text-xs font-extrabold mt-1 truncate" id="mt-ram-val">84% متاح</div>
+          </div>
+        </div>
+
+        <!-- Row 3: Storage Bar + Live Clock -->
+        <div class="space-y-1.5">
+          <div class="bg-slate-100 rounded-xl px-3 py-1.5 border border-slate-200">
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-700 mb-1">
+              <span id="mt-storage-label">التخزين المستخدم</span>
+              <span id="mt-storage-pct">19%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="mt-storage-bar" class="h-full bg-gradient-to-l from-sky-500 to-blue-600 rounded-full transition-all" style="width: 19%"></div>
+            </div>
+          </div>
+          <div class="bg-gradient-to-l from-slate-200 to-slate-100 rounded-xl px-3 py-1.5 text-center text-[11px] font-bold text-slate-700 font-mono" dir="ltr" id="mt-live-clock">
+            --:--:-- --/--/----
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-Column ISP Quick Action Grid (Matching Reference Design) -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" data-quick-nav="subscribers" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-sky-300">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="router" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">البرودباند</div>
+          <div class="text-[11px] font-bold text-sky-700" id="tile-pppoe-ratio">0 من 0</div>
+        </button>
+
+        <button type="button" id="tile-active-btn" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-indigo-300">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 to-blue-700 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="wifi" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">الأكتف (المتصلين)</div>
+          <div class="text-[11px] font-bold text-indigo-700" id="tile-active-count">0</div>
+        </button>
+
+        <button type="button" data-quick-nav="invoices" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-emerald-300">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="trending-up" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">المبيعات والدفعات</div>
+          <div class="text-[11px] font-bold text-emerald-700" id="tile-sales-rate">أخضر / أحمر</div>
+        </button>
+
+        <button type="button" data-quick-nav="settings" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-violet-300">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-cyan-500 to-sky-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="database-backup" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">نسخة / استعادة</div>
+          <div class="text-[11px] font-bold text-slate-500">محلي • Drive</div>
+        </button>
+
+        <button type="button" id="tile-wa-queue-btn" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-emerald-400">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">تكامل واتساب</div>
+          <div class="text-[11px] font-bold text-emerald-700" id="tile-wa-unpaid">تذكير غير المسددين</div>
+        </button>
+
+        <button type="button" data-quick-nav="ledger" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-amber-300">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="book-open-check" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">السجل والجدولة</div>
+          <div class="text-[11px] font-bold text-amber-700">له / عليه</div>
+        </button>
+      </div>
 
       <!-- Billing Window Notice -->
       <div class="bg-gradient-to-l from-sky-600 to-slate-900 text-white rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1150,6 +1260,22 @@
     </div>
   </div>
 
+  <!-- MODAL: WhatsApp Unpaid Reminder Queue -->
+  <div id="modal-wa-queue" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-[32px] sm:rounded-[28px] shadow-2xl max-h-[88vh] overflow-y-auto p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">تذكير غير المسددين عبر واتساب</h3>
+          <p class="text-[11px] text-slate-500" id="wa-queue-subtitle">اضغط «إرسال» بجانب كل مشترك لفتح محادثته برسالة جاهزة.</p>
+        </div>
+        <button data-close-modal="modal-wa-queue" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="wa-queue-list" class="space-y-2 max-h-[55vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
 
@@ -1497,6 +1623,16 @@
           `;
         }).join('');
       }
+
+      // Update Reference-Style Quick Grid Tiles
+      const pppoeRatio = document.getElementById('tile-pppoe-ratio');
+      if (pppoeRatio) pppoeRatio.textContent = `${activeSubs} من ${state.subscribers.length}`;
+      const activeTile = document.getElementById('tile-active-count');
+      if (activeTile) activeTile.textContent = state.liveActiveCount != null ? state.liveActiveCount : activeSubs;
+      const salesTile = document.getElementById('tile-sales-rate');
+      if (salesTile) salesTile.textContent = `${rate}% تحصيل`;
+      const waTile = document.getElementById('tile-wa-unpaid');
+      if (waTile) waTile.textContent = `${unpaidInvs.length} بانتظار التذكير`;
 
       renderCharts();
     }
@@ -3158,8 +3294,106 @@ ${jsonStr}
       btn.addEventListener('click', () => setFontScale(btn.dataset.fontPreset));
     });
 
+    // Live Network Clock
+    function updateLiveClock() {
+      const el = document.getElementById('mt-live-clock');
+      if (!el) return;
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      el.textContent = `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}  ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    // Live MikroTik Telemetry Pull (Local Network REST API inside APK)
+    async function refreshLiveTelemetry() {
+      const host = (state.mikrotik && state.mikrotik.host || '').trim();
+      const proto = (state.mikrotik && state.mikrotik.proto) || 'http';
+      const port = (state.mikrotik && state.mikrotik.port || '80').trim();
+      const user = (state.mikrotik && state.mikrotik.user) || 'admin';
+      const pass = (state.mikrotik && state.mikrotik.pass) || '';
+      if (!host) {
+        showToast('أدخل بيانات الراوتر في الإعدادات أولاً', 'error');
+        return;
+      }
+      const headers = { 'Authorization': 'Basic ' + btoa(`${user}:${pass}`) };
+      const base = `${proto}://${host}:${port}/rest`;
+      showToast('جاري تحديث بيانات الراوتر المباشرة...', 'info');
+      try {
+        const [resR, resA] = await Promise.all([
+          fetch(`${base}/system/resource`, { headers }),
+          fetch(`${base}/ppp/active`, { headers })
+        ]);
+        if (!resR.ok) throw new Error('HTTP ' + resR.status);
+        const resource = await resR.json();
+        const activeArr = resA.ok ? await resA.json() : [];
+
+        document.getElementById('mt-cpu-val').textContent = (resource['cpu-load'] ?? '0') + '%';
+        document.getElementById('mt-uptime-val').textContent = resource.uptime || '-';
+        const freeHdd = Number(resource['free-hdd-space'] || 0);
+        const totalHdd = Number(resource['total-hdd-space'] || 1);
+        const usedPct = Math.round(((totalHdd - freeHdd) / totalHdd) * 100);
+        document.getElementById('mt-storage-pct').textContent = usedPct + '%';
+        document.getElementById('mt-storage-bar').style.width = Math.min(100, Math.max(0, usedPct)) + '%';
+        const freeMem = Number(resource['free-memory'] || 0);
+        const totalMem = Number(resource['total-memory'] || 1);
+        document.getElementById('mt-ram-val').textContent = Math.round((freeMem / totalMem) * 100) + '% متاح';
+        document.getElementById('mt-board-label').textContent = `${resource['board-name'] || 'MikroTik'} • ${resource.version || 'v7'}`;
+        document.getElementById('mt-live-badge').textContent = 'متصل مباشر';
+        document.getElementById('mt-live-badge').className = 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
+
+        // Try optional health endpoint (voltage / temp)
+        try {
+          const resH = await fetch(`${base}/system/health`, { headers });
+          if (resH.ok) {
+            const h = await resH.json();
+            const arr = Array.isArray(h) ? h : [h];
+            const voltItem = arr.find(x => String(x.name || '').toLowerCase().includes('volt'));
+            const tempItem = arr.find(x => String(x.name || '').toLowerCase().includes('temp'));
+            if (voltItem && voltItem.value != null) document.getElementById('mt-volt-val').textContent = voltItem.value + ' V';
+            if (tempItem && tempItem.value != null) document.getElementById('mt-temp-val').textContent = tempItem.value + '°C';
+          }
+        } catch (e) { /* health optional */ }
+
+        state.liveActiveCount = Array.isArray(activeArr) ? activeArr.length : 0;
+        const activeTile = document.getElementById('tile-active-count');
+        if (activeTile) activeTile.textContent = state.liveActiveCount;
+        showToast(`تم تحديث البيانات المباشرة (${state.liveActiveCount} متصل الآن) ✅`);
+      } catch (err) {
+        showToast('تعذّر جلب بيانات الراوتر المباشرة — تحقق من الشبكة وخدمة www', 'error');
+      }
+    }
+
+    document.getElementById('btn-refresh-telemetry').addEventListener('click', refreshLiveTelemetry);
+    document.getElementById('tile-active-btn').addEventListener('click', refreshLiveTelemetry);
+
+    document.querySelectorAll('[data-quick-nav]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.quickNav));
+    });
+
+    document.getElementById('tile-wa-queue-btn').addEventListener('click', () => {
+      const unpaidRows = getMonthPaymentRows(currentMonth).filter(r => r.status !== 'paid');
+      document.getElementById('wa-queue-subtitle').textContent = `${unpaidRows.length} مشترك غير مسدد لشهر ${getMonthLabel(currentMonth)}`;
+      const listEl = document.getElementById('wa-queue-list');
+      if (unpaidRows.length === 0) {
+        listEl.innerHTML = `<div class="py-6 text-center text-xs font-bold text-emerald-700">جميع المشتركين مسددين هذا الشهر! 🎉</div>`;
+      } else {
+        listEl.innerHTML = unpaidRows.map(r => `
+          <div class="flex items-center justify-between gap-2 bg-rose-50 border border-rose-200 rounded-2xl px-3 py-2.5 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-rose-950 truncate">${r.sub.name}</div>
+              <div class="text-[11px] text-rose-700">المتبقي: ${fmtMoney(r.rem)} • <span dir="ltr">${r.sub.phone || 'بدون رقم'}</span></div>
+            </div>
+            <a href="${buildWhatsAppUrl(r.sub, r.rem, getMonthLabel(currentMonth))}" target="_blank" rel="noopener"
+               class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shrink-0">إرسال</a>
+          </div>
+        `).join('');
+      }
+      openModal('modal-wa-queue');
+    });
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
       applyAppearance();
       populateMonthSelects();
       renderAll();
