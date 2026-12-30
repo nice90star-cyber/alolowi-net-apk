@@ -8,6 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --app-font-scale: 1;
@@ -143,13 +144,16 @@
     }
     @media print {
       body * { visibility: hidden; }
-      #invoice-print-area, #invoice-print-area * { visibility: visible; }
-      #invoice-print-area {
+      #invoice-print-area, #invoice-print-area *,
+      #report-print-area, #report-print-area * { visibility: visible; }
+      #invoice-print-area, #report-print-area {
         position: fixed;
         inset: 0;
-        background: #ffffff;
-        padding: 24px;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 20px;
         z-index: 9999;
+        overflow: visible !important;
       }
       .no-print { display: none !important; }
     }
@@ -540,6 +544,16 @@
               <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
               توليد فواتير الشهر
             </button>
+            <button id="btn-export-xlsx-month"
+              class="px-3 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              Excel
+            </button>
+            <button id="btn-open-pdf-report"
+              class="px-3 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              PDF
+            </button>
             <button id="btn-export-inv-csv"
               class="px-3 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl flex items-center gap-1.5 transition">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -882,10 +896,18 @@
           <div id="gdrive-status" class="hidden text-[11px] rounded-xl px-3 py-2 border"></div>
         </div>
 
-        <div class="flex flex-wrap gap-2">
-          <button id="btn-export-full-csv" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="btn-export-xlsx-full" class="px-3 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+            تقرير شامل Excel (.xlsx)
+          </button>
+          <button id="btn-open-pdf-report-settings" class="px-3 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            تقرير شامل PDF / طباعة
+          </button>
+          <button id="btn-export-full-csv" class="px-3 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
             <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
-            تصدير تقرير المشتركين CSV
+            تقرير المشتركين CSV
           </button>
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
@@ -1397,6 +1419,33 @@
           <button type="button" data-close-modal="modal-expense" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl">إلغاء</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Full Printable / Save-as-PDF Arabic Report -->
+  <div id="modal-report-pdf" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-3xl rounded-t-[32px] sm:rounded-[28px] shadow-2xl max-h-[94vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between no-print">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">تقرير شهري شامل (PDF / طباعة)</h3>
+          <p class="text-[11px] text-slate-500">اضغط <strong>حفظ PDF / طباعة</strong> ثم اختر <strong>حفظ بتنسيق PDF</strong> من نافذة الطباعة.</p>
+        </div>
+        <button data-close-modal="modal-report-pdf" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="report-print-area" class="border border-slate-200 rounded-2xl p-4 bg-white text-slate-900 space-y-4 text-xs"></div>
+      <div class="grid grid-cols-3 gap-2 no-print">
+        <button id="btn-report-do-print" class="py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> حفظ PDF / طباعة
+        </button>
+        <button id="btn-report-do-excel" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> تصدير Excel
+        </button>
+        <button id="btn-report-copy-text" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ الملخص
+        </button>
+      </div>
     </div>
   </div>
 
@@ -3722,6 +3771,205 @@ ${jsonStr}
       }
       openModal('modal-wa-queue');
     });
+
+    // Multi-sheet Excel (.xlsx) Export with CSV Fallback
+    let latestReportText = '';
+
+    function exportFullExcelReport() {
+      const monthLabel = getMonthLabel(currentMonth);
+      const rows = getMonthPaymentRows(currentMonth);
+      const paidRows = rows.filter(r => r.status === 'paid');
+      const partialRows = rows.filter(r => r.status === 'partial');
+      const unpaidRows = rows.filter(r => r.status === 'unpaid');
+      const totalAmt = rows.reduce((a, r) => a + r.amt, 0);
+      const totalPaid = rows.reduce((a, r) => a + r.paid, 0);
+      const totalRem = Math.max(0, totalAmt - totalPaid);
+      const mExpList = (state.expenses || []).filter(x => x.month === currentMonth);
+      const mExpTotal = mExpList.reduce((a, x) => a + Number(x.amount), 0);
+      const netProfit = totalPaid - mExpTotal;
+
+      const summarySheetData = [
+        ['تقرير شبكة', state.settings.brandName],
+        ['الشهر', monthLabel],
+        ['تاريخ التصدير', nowDatetimeLocal().replace('T', ' ')],
+        ['إجمالي المشتركين', state.subscribers.length],
+        ['الدافعين بالكامل', paidRows.length],
+        ['دفع جزئي', partialRows.length],
+        ['غير الدافعين', unpaidRows.length],
+        ['إجمالي الفوترة', totalAmt],
+        ['إجمالي المحصل (الإيرادات)', totalPaid],
+        ['إجمالي المتبقي (الديون)', totalRem],
+        ['المصاريف التشغيلية', mExpTotal],
+        ['صافي الربح الشهري', netProfit]
+      ];
+
+      const pkgSheetData = [
+        ['الباقة', 'السرعة', 'السعر الشهري', 'عدد المشتركين', 'الدافعين', 'غير الدافعين', 'المحصل', 'المتبقي', 'نسبة التحصيل %']
+      ];
+      state.profiles.forEach(p => {
+        const pr = rows.filter(r => r.prof.id === p.id);
+        const pp = pr.filter(r => r.status === 'paid').length;
+        const pu = pr.length - pp;
+        const pCol = pr.reduce((a, r) => a + r.paid, 0);
+        const pRem = pr.reduce((a, r) => a + r.rem, 0);
+        const pct = pr.length > 0 ? Math.round((pp / pr.length) * 100) : 0;
+        pkgSheetData.push([p.name, p.speed || '-', Number(p.price), pr.length, pp, pu, pCol, pRem, pct + '%']);
+      });
+
+      const invSheetData = [
+        ['الاسم', 'يوزر البروباند', 'الباقة', 'الهاتف', 'القيمة', 'المدفوع', 'المتبقي', 'الحالة']
+      ];
+      rows.forEach(r => {
+        const st = r.status === 'paid' ? 'مدفوع' : r.status === 'partial' ? 'دفع جزئي' : 'غير مدفوع';
+        invSheetData.push([r.sub.name, r.sub.username, r.prof.name, r.sub.phone || '', r.amt, r.paid, r.rem, st]);
+      });
+
+      const subsSheetData = [
+        ['الاسم', 'يوزر البروباند', 'الباقة', 'الهاتف', 'الحالة', 'الرصيد الكلي (له موجب / عليه سالب)', 'ملاحظات']
+      ];
+      state.subscribers.forEach(s => {
+        subsSheetData.push([s.name, s.username, getProfile(s.profileId).name, s.phone || '', s.status === 'active' ? 'مفعل' : 'مفصول', getSubBalance(s.id), s.notes || '']);
+      });
+
+      const expSheetData = [['التصنيف', 'المبلغ', 'التاريخ', 'ملاحظة']];
+      mExpList.forEach(x => expSheetData.push([x.category, Number(x.amount), x.date, x.note || '']));
+
+      if (typeof XLSX !== 'undefined') {
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summarySheetData), 'ملخص الشهر');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pkgSheetData), 'تصنيف الباقات');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(invSheetData), 'الفواتير والدفعات');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(subsSheetData), 'المشتركين');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(expSheetData), 'المصاريف');
+        XLSX.writeFile(wb, `AlolowiNet_Report_${currentMonth}.xlsx`);
+        showToast(`تم تصدير تقرير Excel الشامل (${monthLabel}) ✅`);
+      } else {
+        exportCsv(`AlolowiNet_Report_${currentMonth}.csv`, invSheetData);
+        showToast('تعذّر تحميل مكتبة Excel — تم التصدير بصيغة CSV المتوافقة مع Excel', 'info');
+      }
+    }
+
+    function openPdfReportModal() {
+      const monthLabel = getMonthLabel(currentMonth);
+      const rows = getMonthPaymentRows(currentMonth);
+      const paidRows = rows.filter(r => r.status === 'paid');
+      const partialRows = rows.filter(r => r.status === 'partial');
+      const unpaidRows = rows.filter(r => r.status === 'unpaid');
+      const totalAmt = rows.reduce((a, r) => a + r.amt, 0);
+      const totalPaid = rows.reduce((a, r) => a + r.paid, 0);
+      const totalRem = Math.max(0, totalAmt - totalPaid);
+      const mExpList = (state.expenses || []).filter(x => x.month === currentMonth);
+      const mExpTotal = mExpList.reduce((a, x) => a + Number(x.amount), 0);
+      const netProfit = totalPaid - mExpTotal;
+      const pct = rows.length > 0 ? Math.round((paidRows.length / rows.length) * 100) : 0;
+
+      const pkgRowsHtml = state.profiles.map(p => {
+        const pr = rows.filter(r => r.prof.id === p.id);
+        const pp = pr.filter(r => r.status === 'paid').length;
+        const pu = pr.length - pp;
+        const pCol = pr.reduce((a, r) => a + r.paid, 0);
+        const pRem = pr.reduce((a, r) => a + r.rem, 0);
+        return `
+          <tr class="border-b border-slate-200">
+            <td class="py-1.5 px-2 font-bold">${p.name}</td>
+            <td class="py-1.5 px-2 text-center">${pr.length}</td>
+            <td class="py-1.5 px-2 text-center text-emerald-700 font-bold">${pp}</td>
+            <td class="py-1.5 px-2 text-center text-rose-700 font-bold">${pu}</td>
+            <td class="py-1.5 px-2 text-center">${fmtMoney(pCol)}</td>
+            <td class="py-1.5 px-2 text-center">${fmtMoney(pRem)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const subRowsHtml = rows.map(r => {
+        const stColor = r.status === 'paid' ? 'text-emerald-700 font-bold' : r.status === 'partial' ? 'text-amber-700 font-bold' : 'text-rose-700 font-bold';
+        const stText = r.status === 'paid' ? 'مدفوع' : r.status === 'partial' ? 'جزئي' : 'غير مدفوع';
+        return `
+          <tr class="border-b border-slate-100">
+            <td class="py-1.5 px-2 font-semibold">${r.sub.name}</td>
+            <td class="py-1.5 px-2 font-mono text-[10px]" dir="ltr">${r.sub.username}</td>
+            <td class="py-1.5 px-2 text-center">${r.prof.name}</td>
+            <td class="py-1.5 px-2 text-center">${fmtMoney(r.amt)}</td>
+            <td class="py-1.5 px-2 text-center">${fmtMoney(r.paid)}</td>
+            <td class="py-1.5 px-2 text-center">${fmtMoney(r.rem)}</td>
+            <td class="py-1.5 px-2 text-center ${stColor}">${stText}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('report-print-area').innerHTML = `
+        <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">${state.settings.brandName}</h2>
+            <div class="text-xs text-slate-600">التقرير الشهري الشامل للمشتركين والفواتير والإحصائيات</div>
+          </div>
+          <div class="text-left text-[11px] text-slate-600">
+            <div class="font-bold text-slate-900">${monthLabel}</div>
+            <div dir="ltr">${nowDatetimeLocal().replace('T', ' ')}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2"><div class="text-[9px] text-slate-500">المشتركين</div><div class="font-black">${rows.length}</div></div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2"><div class="text-[9px] text-emerald-700">الدافعين</div><div class="font-black text-emerald-800">${paidRows.length} (${pct}%)</div></div>
+          <div class="bg-rose-50 border border-rose-200 rounded-lg p-2"><div class="text-[9px] text-rose-700">غير الدافعين</div><div class="font-black text-rose-800">${unpaidRows.length + partialRows.length}</div></div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2"><div class="text-[9px] text-emerald-700">المحصل</div><div class="font-black text-emerald-800">${fmtMoney(totalPaid)}</div></div>
+          <div class="bg-rose-50 border border-rose-200 rounded-lg p-2"><div class="text-[9px] text-rose-700">المصاريف</div><div class="font-black text-rose-800">${fmtMoney(mExpTotal)}</div></div>
+          <div class="bg-sky-50 border border-sky-200 rounded-lg p-2"><div class="text-[9px] text-sky-700">صافي الربح</div><div class="font-black text-sky-900">${fmtMoney(netProfit)}</div></div>
+        </div>
+        <div>
+          <h4 class="font-bold text-xs mb-1.5 text-slate-800">تصنيف الباقات والدافعين</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[11px] border border-slate-200">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="py-1.5 px-2 text-right">الباقة</th>
+                  <th class="py-1.5 px-2">العدد</th>
+                  <th class="py-1.5 px-2">دافع</th>
+                  <th class="py-1.5 px-2">غير دافع</th>
+                  <th class="py-1.5 px-2">المحصل</th>
+                  <th class="py-1.5 px-2">المتبقي</th>
+                </tr>
+              </thead>
+              <tbody>${pkgRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-bold text-xs mb-1.5 text-slate-800">تفاصيل المشتركين والفواتير (${monthLabel})</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[11px] border border-slate-200">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="py-1.5 px-2 text-right">المشترك</th>
+                  <th class="py-1.5 px-2 text-right">اليوزر</th>
+                  <th class="py-1.5 px-2">الباقة</th>
+                  <th class="py-1.5 px-2">القيمة</th>
+                  <th class="py-1.5 px-2">المدفوع</th>
+                  <th class="py-1.5 px-2">المتبقي</th>
+                  <th class="py-1.5 px-2">الحالة</th>
+                </tr>
+              </thead>
+              <tbody>${subRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      latestReportText = `${state.settings.brandName} — تقرير ${monthLabel}
+المشتركين: ${rows.length} | الدافعين: ${paidRows.length} (${pct}%) | غير الدافعين: ${unpaidRows.length + partialRows.length}
+المحصل: ${fmtMoney(totalPaid)} | المتبقي: ${fmtMoney(totalRem)}
+المصاريف: ${fmtMoney(mExpTotal)} | صافي الربح: ${fmtMoney(netProfit)}`;
+      openModal('modal-report-pdf');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('btn-export-xlsx-month').addEventListener('click', exportFullExcelReport);
+    document.getElementById('btn-export-xlsx-full').addEventListener('click', exportFullExcelReport);
+    document.getElementById('btn-report-do-excel').addEventListener('click', exportFullExcelReport);
+    document.getElementById('btn-open-pdf-report').addEventListener('click', openPdfReportModal);
+    document.getElementById('btn-open-pdf-report-settings').addEventListener('click', openPdfReportModal);
+    document.getElementById('btn-report-do-print').addEventListener('click', () => window.print());
+    document.getElementById('btn-report-copy-text').addEventListener('click', () => copyTextSafe(latestReportText));
 
     // Init
     window.addEventListener('DOMContentLoaded', () => {
