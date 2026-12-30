@@ -465,6 +465,36 @@
             <input id="input-import-json" type="file" accept=".json,application/json,text/plain,*/*" class="hidden" />
           </label>
         </div>
+        <!-- Google Drive Direct Backup -->
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-blue-900">
+              <i data-lucide="cloud-upload" class="w-4 h-4 text-blue-600"></i>
+              رفع النسخة الاحتياطية إلى Google Drive
+            </div>
+            <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" class="text-[10px] font-bold text-blue-700 underline">فتح Drive</a>
+          </div>
+          <p class="text-[11px] text-blue-800 leading-relaxed">
+            للحفظ السريع بدون إعداد: اضغط <strong>حفظ في Drive</strong> واختر Google Drive من قائمة المشاركة. وللرفع المباشر عبر API، أدخل رمز الوصول (OAuth Access Token) ثم اضغط <strong>رفع مباشر</strong>.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="gdrive-token" type="password" placeholder="Google Drive OAuth Access Token (اختياري للرفع المباشر)" dir="ltr"
+              class="flex-1 px-3 py-2 text-[11px] bg-white border border-blue-200 rounded-xl focus:outline-none focus:border-blue-500" />
+            <button id="btn-gdrive-upload" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shrink-0 transition">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+              رفع مباشر لـ Drive
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-gdrive-quick-save" class="px-3 py-2 bg-white hover:bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="hard-drive-upload" class="w-3.5 h-3.5"></i>
+              حفظ في Google Drive (بدون إعداد)
+            </button>
+            <button id="btn-gdrive-save-token" class="px-3 py-2 bg-blue-100 hover:bg-blue-200 text-blue-900 text-xs font-semibold rounded-xl transition">حفظ الرمز</button>
+          </div>
+          <div id="gdrive-status" class="hidden text-[11px] rounded-xl px-3 py-2 border"></div>
+        </div>
+
         <div class="flex flex-wrap gap-2">
           <button id="btn-export-full-csv" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
             <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
@@ -817,6 +847,67 @@
         <button id="btn-copy-backup-json" class="py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl">نسخ الكل</button>
         <button id="btn-restore-backup-text" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl">استعادة من النص</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Subscriber Full Detail (Invoices + Payment Stats + Ledger) -->
+  <div id="modal-sub-detail" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div id="sub-detail-header" class="min-w-0"></div>
+        <button data-close-modal="modal-sub-detail" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="sub-detail-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+      <div id="sub-detail-actions" class="grid grid-cols-3 gap-2"></div>
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+          <i data-lucide="receipt" class="w-3.5 h-3.5 text-sky-600"></i>
+          سجل الفواتير
+        </h4>
+        <div id="sub-detail-invoices" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
+      </div>
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+          <i data-lucide="book-open-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+          سجل الدفعات والحركات (له / عليه)
+        </h4>
+        <div id="sub-detail-ledger" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit PPPoE Profile -->
+  <div id="modal-profile" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900" id="modal-profile-title">إضافة باقة جديدة</h3>
+        <button data-close-modal="modal-profile" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-profile" class="space-y-3 text-xs">
+        <input type="hidden" id="prof-edit-id" />
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">اسم الباقة (/ppp profile) *</label>
+          <input id="prof-edit-name" required type="text" placeholder="مثال: 4M-Home" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">السرعة (rate-limit)</label>
+            <input id="prof-edit-speed" type="text" placeholder="4M/4M" dir="ltr" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">السعر الشهري *</label>
+            <input id="prof-edit-price" required type="number" step="0.01" min="0" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="submit" class="flex-1 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl transition">حفظ الباقة</button>
+          <button type="button" data-close-modal="modal-profile" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl">إلغاء</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1272,7 +1363,7 @@
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="text-sm font-bold text-slate-900 truncate">${sub.name}</h4>
+                  <button type="button" data-action="detail-sub" data-sub-id="${sub.id}" class="text-sm font-bold text-sky-800 hover:text-sky-600 hover:underline truncate text-right">${sub.name}</button>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
                     ${isActive ? 'مفعل' : 'مفصول'}
                   </span>
@@ -1305,6 +1396,7 @@
             <div class="flex items-center justify-between text-[11px] text-slate-400">
               <span dir="ltr">${sub.phone || 'بدون هاتف'}</span>
               <div class="flex gap-3">
+                <button data-action="detail-sub" data-sub-id="${sub.id}" class="text-sky-600 hover:text-sky-800 font-bold">السجل والإحصائيات</button>
                 <button data-action="edit-sub" data-sub-id="${sub.id}" class="text-slate-600 hover:text-sky-600 font-semibold">تعديل</button>
                 <button data-action="delete-sub" data-sub-id="${sub.id}" class="text-rose-500 hover:text-rose-700 font-semibold">حذف</button>
               </div>
@@ -1468,20 +1560,30 @@
       if (bs) bs.textContent = `${state.subscribers.length} مشترك • ${state.invoices.length} فاتورة`;
       const bl = document.getElementById('backup-last-date');
       if (bl) bl.textContent = `آخر نسخة احتياطية: ${state.lastBackupAt || 'لم يتم الحفظ بعد'}`;
+      const gdt = document.getElementById('gdrive-token');
+      if (gdt) gdt.value = state.gdriveToken || '';
 
       const profEl = document.getElementById('profiles-manager-list');
-      profEl.innerHTML = state.profiles.map(p => `
-        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-          <div>
-            <span class="font-bold text-slate-900">${p.name}</span>
-            <span class="text-slate-500 mr-2">${p.speed}</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-emerald-700">${fmtMoney(p.price)}</span>
-            <button data-action="edit-profile-price" data-profile-id="${p.id}" class="text-sky-600 font-semibold">تعديل السعر</button>
-          </div>
-        </div>
-      `).join('');
+      if (state.profiles.length === 0) {
+        profEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-3">لا توجد باقات حالياً. أضف باقة جديدة.</div>`;
+      } else {
+        profEl.innerHTML = state.profiles.map(p => {
+          const usedCount = state.subscribers.filter(s => s.profileId === p.id).length;
+          return `
+            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 truncate">${p.name} <span class="text-[10px] font-normal text-slate-400">(${usedCount} مشترك)</span></div>
+                <div class="text-[11px] text-slate-500" dir="ltr">${p.speed || '-'}</div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="font-bold text-emerald-700">${fmtMoney(p.price)}</span>
+                <button data-action="edit-profile" data-profile-id="${p.id}" class="text-sky-600 hover:text-sky-800 font-bold">تعديل</button>
+                <button data-action="delete-profile" data-profile-id="${p.id}" class="text-rose-500 hover:text-rose-700 font-bold">حذف</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function renderAll() {
@@ -1495,6 +1597,120 @@
     }
 
     // Modal Openers
+    function openSubDetailModal(subId) {
+      const sub = getSubscriber(subId);
+      if (!sub) return;
+      const prof = getProfile(sub.profileId);
+      const invs = state.invoices.filter(i => i.subId === sub.id).sort((a, b) => b.month.localeCompare(a.month));
+      const logs = state.ledger.filter(l => l.subId === sub.id).reverse();
+      const totalBilled = invs.reduce((a, i) => a + Number(i.amount), 0);
+      const totalPaid = invs.reduce((a, i) => a + Number(i.paid), 0);
+      const paidCount = invs.filter(i => Number(i.paid) >= Number(i.amount) && Number(i.amount) > 0).length;
+      const unpaidCount = invs.length - paidCount;
+      const bal = getSubBalance(sub.id);
+      const lastPay = logs.find(l => l.type === 'payment');
+      const isActive = sub.status === 'active';
+
+      document.getElementById('sub-detail-header').innerHTML = `
+        <div class="flex items-center gap-2 flex-wrap">
+          <h3 class="text-base font-bold text-slate-900">${sub.name}</h3>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${isActive ? 'مفعل' : 'مفصول'}</span>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-2 flex-wrap">
+          <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-700" dir="ltr">${sub.username}</span>
+          <span>${prof.name} (${fmtMoney(prof.price)}/شهر)</span>
+          ${sub.phone ? `<span dir="ltr">• ${sub.phone}</span>` : ''}
+        </div>
+      `;
+
+      document.getElementById('sub-detail-stats').innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+          <div class="text-[10px] text-emerald-700">إجمالي المدفوع</div>
+          <div class="text-sm font-bold text-emerald-800 mt-0.5">${fmtMoney(totalPaid)}</div>
+          <div class="text-[10px] text-emerald-600 mt-0.5">${paidCount} فاتورة خالصة</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+          <div class="text-[10px] text-slate-500">إجمالي الفواتير</div>
+          <div class="text-sm font-bold text-slate-900 mt-0.5">${fmtMoney(totalBilled)}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">${invs.length} فاتورة (${unpaidCount} مستحقة)</div>
+        </div>
+        <div class="${bal < 0 ? 'bg-rose-50 border-rose-200' : bal > 0 ? 'bg-sky-50 border-sky-200' : 'bg-slate-50 border-slate-200'} border rounded-xl p-2.5">
+          <div class="text-[10px] text-slate-600">الرصيد الصافي</div>
+          <div class="text-sm font-bold ${bal < 0 ? 'text-rose-700' : bal > 0 ? 'text-sky-700' : 'text-emerald-700'} mt-0.5">${bal < 0 ? 'عليه ' + fmtMoney(Math.abs(bal)) : bal > 0 ? 'له ' + fmtMoney(bal) : 'خالص'}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">${logs.length} حركة مسجلة</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+          <div class="text-[10px] text-amber-800">آخر دفعة</div>
+          <div class="text-sm font-bold text-amber-900 mt-0.5">${lastPay ? fmtMoney(lastPay.amount) : '-'}</div>
+          <div class="text-[10px] text-amber-700 mt-0.5 truncate" dir="ltr">${lastPay ? lastPay.datetime.split(' ')[0] : 'لا يوجد'}</div>
+        </div>
+      `;
+
+      document.getElementById('sub-detail-actions').innerHTML = `
+        <button data-action="pay" data-sub-id="${sub.id}" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">تحصيل / تجديد</button>
+        <button data-action="edit-sub" data-sub-id="${sub.id}" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">تعديل المشترك</button>
+        <a href="${buildWhatsAppUrl(sub, bal < 0 ? Math.abs(bal) : prof.price, getMonthLabel(currentMonth))}" target="_blank" rel="noopener"
+           class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold flex items-center justify-center gap-1">واتساب</a>
+      `;
+
+      const invEl = document.getElementById('sub-detail-invoices');
+      if (invs.length === 0) {
+        invEl.innerHTML = `<div class="text-[11px] text-slate-400 bg-slate-50 rounded-xl p-3 text-center">لا توجد فواتير مسجلة لهذا المشترك.</div>`;
+      } else {
+        invEl.innerHTML = invs.map(inv => {
+          const paid = Number(inv.paid), amt = Number(inv.amount), rem = Math.max(0, amt - paid);
+          const badge = paid >= amt ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">مدفوعة</span>'
+            : paid > 0 ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">جزئية</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">غير مدفوعة</span>';
+          return `
+            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+              <div>
+                <div class="font-bold text-slate-800">${getMonthLabel(inv.month)} ${badge}</div>
+                <div class="text-[11px] text-slate-500">القيمة: ${fmtMoney(amt)} • المدفوع: ${fmtMoney(paid)}${rem > 0 ? ` • المتبقي: ${fmtMoney(rem)}` : ''}</div>
+              </div>
+              <button data-action="view-inv" data-inv-id="${inv.id}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold">معاينة</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const logEl = document.getElementById('sub-detail-ledger');
+      if (logs.length === 0) {
+        logEl.innerHTML = `<div class="text-[11px] text-slate-400 bg-slate-50 rounded-xl p-3 text-center">لا توجد دفعات أو حركات مالية لهذا المشترك.</div>`;
+      } else {
+        logEl.innerHTML = logs.map(item => {
+          const isPay = item.type === 'payment';
+          return `
+            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold ${isPay ? 'text-emerald-700' : 'text-rose-700'}">${isPay ? 'دفعة (له)' : 'قيد (عليه)'} • ${getMonthLabel(item.month)} ${item.monthsCount > 1 ? `(${item.monthsCount} أشهر)` : ''}</div>
+                <div class="text-[10px] text-slate-500 truncate"><span dir="ltr">${item.datetime}</span>${item.note ? ' • ' + item.note : ''}</div>
+              </div>
+              <div class="font-bold ${isPay ? 'text-emerald-700' : 'text-rose-700'} shrink-0">${isPay ? '+' : '-'}${fmtMoney(item.amount)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      openModal('modal-sub-detail');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openProfileModal(prof = null) {
+      if (prof) {
+        document.getElementById('modal-profile-title').textContent = 'تعديل الباقة';
+        document.getElementById('prof-edit-id').value = prof.id;
+        document.getElementById('prof-edit-name').value = prof.name;
+        document.getElementById('prof-edit-speed').value = prof.speed || '';
+        document.getElementById('prof-edit-price').value = prof.price;
+      } else {
+        document.getElementById('modal-profile-title').textContent = 'إضافة باقة جديدة';
+        document.getElementById('form-profile').reset();
+        document.getElementById('prof-edit-id').value = '';
+      }
+      openModal('modal-profile');
+    }
+
     function openSubModal(sub = null) {
       const profSelect = document.getElementById('sub-profile');
       profSelect.innerHTML = state.profiles.map(p => `<option value="${p.id}">${p.name} — ${fmtMoney(p.price)}</option>`).join('');
@@ -1764,14 +1980,28 @@
         renderLedger();
         showToast('تم حذف الحركة من السجل', 'info');
       }
-      if (action === 'edit-profile-price') {
+      if (action === 'detail-sub') {
+        openSubDetailModal(subId);
+      }
+      if (action === 'edit-profile') {
         const prof = state.profiles.find(p => p.id === btn.dataset.profileId);
-        if (prof) {
-          prof.price = Number(prof.price) + 1;
-          saveState();
-          renderSettings();
-          showToast(`تم تحديث سعر ${prof.name} إلى ${fmtMoney(prof.price)}`);
+        if (prof) openProfileModal(prof);
+      }
+      if (action === 'delete-profile') {
+        const pid = btn.dataset.profileId;
+        const prof = state.profiles.find(p => p.id === pid);
+        if (!prof) return;
+        if (state.profiles.length <= 1) {
+          showToast('لا يمكن حذف آخر باقة متبقية', 'error');
+          return;
         }
+        const fallback = state.profiles.find(p => p.id !== pid);
+        const affected = state.subscribers.filter(s => s.profileId === pid).length;
+        state.subscribers.forEach(s => { if (s.profileId === pid) s.profileId = fallback.id; });
+        state.profiles = state.profiles.filter(p => p.id !== pid);
+        saveState();
+        renderAll();
+        showToast(affected > 0 ? `تم حذف ${prof.name} ونقل ${affected} مشترك إلى ${fallback.name}` : `تم حذف باقة ${prof.name}`);
       }
     });
 
@@ -2259,12 +2489,26 @@
       copyTextSafe(document.getElementById('mt-script-output').value);
     });
 
-    document.getElementById('btn-add-profile').addEventListener('click', () => {
-      const n = state.profiles.length + 1;
-      state.profiles.push({ id: 'p' + Date.now(), name: `Package-${n}`, speed: `${n * 4} Mbps`, price: 10 + n * 2 });
+    document.getElementById('btn-add-profile').addEventListener('click', () => openProfileModal(null));
+
+    document.getElementById('form-profile').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('prof-edit-id').value;
+      const name = document.getElementById('prof-edit-name').value.trim();
+      const speed = document.getElementById('prof-edit-speed').value.trim() || 'غير محدد';
+      const price = Math.max(0, Number(document.getElementById('prof-edit-price').value || 0));
+      if (!name) return;
+      if (id) {
+        const idx = state.profiles.findIndex(p => p.id === id);
+        if (idx >= 0) state.profiles[idx] = { ...state.profiles[idx], name, speed, price };
+        showToast(`تم تحديث باقة ${name}`);
+      } else {
+        state.profiles.push({ id: 'p' + Date.now(), name, speed, price });
+        showToast(`تمت إضافة باقة ${name}`);
+      }
       saveState();
-      renderSettings();
-      showToast('تمت إضافة باقة جديدة');
+      closeModal('modal-profile');
+      renderAll();
     });
 
     // Exports & Backup (APK / WebView Safe)
@@ -2323,6 +2567,87 @@
       document.getElementById('backup-json-textarea').value = jsonStr;
       copyTextSafe(jsonStr);
       renderSettings();
+    });
+
+    // Google Drive Backup Handlers
+    document.getElementById('btn-gdrive-save-token').addEventListener('click', () => {
+      state.gdriveToken = (document.getElementById('gdrive-token').value || '').trim();
+      saveState();
+      showToast('تم حفظ رمز Google Drive محلياً');
+    });
+
+    document.getElementById('btn-gdrive-quick-save').addEventListener('click', async () => {
+      const jsonStr = getBackupJsonString();
+      renderSettings();
+      const filename = `alolowi_net_backup_${currentMonth}.json`;
+      try {
+        const file = new File([jsonStr], filename, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: 'نسخة احتياطية — العليوي نت',
+            text: 'اختر "حفظ في Drive" لرفع النسخة الاحتياطية على حسابك في Google Drive',
+            files: [file]
+          });
+          showToast('اختر Google Drive من قائمة المشاركة لحفظ الملف');
+          return;
+        }
+      } catch (e) { /* cancelled or fallback */ }
+      downloadFile(filename, jsonStr, 'application/json');
+      showToast('تم تنزيل الملف — ارفعه مباشرةً في Google Drive', 'info');
+    });
+
+    document.getElementById('btn-gdrive-upload').addEventListener('click', async () => {
+      const token = (document.getElementById('gdrive-token').value || state.gdriveToken || '').trim();
+      const statusEl = document.getElementById('gdrive-status');
+      const setGDStatus = (msg, ok = true) => {
+        statusEl.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+        statusEl.classList.add(...(ok ? ['bg-emerald-50', 'text-emerald-800', 'border-emerald-200'] : ['bg-rose-50', 'text-rose-800', 'border-rose-200']));
+        statusEl.textContent = msg;
+      };
+      if (!token) {
+        setGDStatus('أدخل رمز OAuth Access Token أولاً، أو استخدم زر "حفظ في Google Drive (بدون إعداد)".', false);
+        showToast('أدخل رمز Google Drive أولاً', 'error');
+        return;
+      }
+      state.gdriveToken = token;
+      const jsonStr = getBackupJsonString();
+      const filename = `alolowi_net_backup_${currentMonth}.json`;
+      const boundary = '-------alolowi_drive_boundary';
+      const metadata = { name: filename, mimeType: 'application/json' };
+      const body = `--${boundary}
+Content-Type: application/json; charset=UTF-8
+
+${JSON.stringify(metadata)}
+--${boundary}
+Content-Type: application/json
+
+${jsonStr}
+--${boundary}--`;
+
+      showToast('جاري رفع النسخة إلى Google Drive...', 'info');
+      try {
+        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': `multipart/related; boundary=${boundary}`
+          },
+          body
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+        }
+        const data = await res.json();
+        state.lastBackupAt = nowDatetimeLocal().replace('T', ' ');
+        saveState();
+        renderSettings();
+        setGDStatus(`تم رفع النسخة بنجاح إلى Google Drive (${data.name || filename}).`, true);
+        showToast('تم رفع النسخة الاحتياطية إلى Google Drive ✅');
+      } catch (err) {
+        setGDStatus('تعذّر الرفع المباشر (تحقق من صلاحية الرمز أو الاتصال بالإنترنت). يمكنك استخدام زر "حفظ في Google Drive (بدون إعداد)" بدلاً منه.', false);
+        showToast('تعذّر الرفع المباشر إلى Google Drive', 'error');
+      }
     });
 
     document.getElementById('btn-restore-backup-text').addEventListener('click', () => {
