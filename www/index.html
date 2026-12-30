@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>العليوي نت — محاسبة وإدارة بروباند ميكروتك</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding-bottom: 84px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nav-btn.active { color: #0284c7; }
+    .nav-btn.active .nav-pill { background-color: #e0f2fe; }
+    .chip.active {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #invoice-print-area, #invoice-print-area * { visibility: visible; }
+      #invoice-print-area {
+        position: fixed;
+        inset: 0;
+        background: #ffffff;
+        padding: 24px;
+        z-index: 9999;
+      }
+      .no-print { display: none !important; }
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0">
+          <i data-lucide="router" class="w-5 h-5 text-sky-400"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold truncate leading-tight" id="app-brand-title">العليوي نت — المحاسبة</h1>
+          <div class="flex items-center gap-2 text-[11px] text-slate-300 mt-0.5">
+            <span class="inline-flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              RouterOS v7
+            </span>
+            <span class="text-slate-500">•</span>
+            <span id="header-billing-window">نافذة الدفع: 1–4</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="global-month-select" aria-label="اختر الشهر"
+          class="bg-slate-800 text-white text-xs font-medium rounded-lg border border-slate-700 px-2.5 py-2 focus:outline-none focus:border-sky-400">
+          <option value="2026-12">ديسمبر 2026</option>
+          <option value="2026-11">نوفمبر 2026</option>
+          <option value="2026-10">أكتوبر 2026</option>
+          <option value="2027-01">يناير 2027</option>
+          <option value="2027-02">فبراير 2027</option>
+        </select>
+        <button id="btn-quick-add" title="إضافة مشترك جديد"
+          class="w-9 h-9 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-95 transition flex items-center justify-center">
+          <i data-lucide="user-plus" class="w-4 h-4 text-white"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+    <!-- TAB 1: DASHBOARD / MONTHLY STATS -->
+    <section id="tab-dashboard" class="tab-view active space-y-4">
+
+      <!-- Billing Window Notice -->
+      <div class="bg-gradient-to-l from-sky-600 to-slate-900 text-white rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-1.5 text-sky-200 text-xs font-medium mb-1">
+            <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+            <span id="dash-month-label">إحصائيات ديسمبر 2026</span>
+          </div>
+          <h2 class="text-lg font-bold" id="dash-hero-text">جاري تحميل الملخص...</h2>
+          <p class="text-xs text-slate-200 mt-0.5" id="dash-window-sub">فترة التحصيل الشهرية من اليوم 1 إلى اليوم 4 قبل الفصل التلقائي.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-dash-generate-inv"
+            class="bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+            توليد فواتير الشهر
+          </button>
+          <button id="btn-dash-unpaid"
+            class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+            غير المسددين
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <span>المحصل</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="text-xl font-bold text-slate-900" id="kpi-collected">0</div>
+          <div class="text-[11px] text-emerald-600 font-medium mt-1" id="kpi-collection-rate">نسبة التحصيل: 0%</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <span>المتبقي (عليه)</span>
+            <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+              <i data-lucide="arrow-down-circle" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="text-xl font-bold text-rose-600" id="kpi-due">0</div>
+          <div class="text-[11px] text-slate-500 mt-1" id="kpi-unpaid-count">0 مشترك غير مسدد</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <span>رصيد مسبق (له)</span>
+            <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+              <i data-lucide="arrow-up-circle" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="text-xl font-bold text-sky-600" id="kpi-credit">0</div>
+          <div class="text-[11px] text-slate-500 mt-1" id="kpi-credit-count">0 مشترك دافع مسبقاً</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <span>حالة الحسابات</span>
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <i data-lucide="users" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="text-xl font-bold text-slate-900" id="kpi-total-subs">0</div>
+          <div class="text-[11px] text-slate-600 mt-1" id="kpi-status-split">0 نشط • 0 مفصول</div>
+        </div>
+      </div>
+
+      <!-- Collection Progress Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="font-bold text-slate-800">تقدم التحصيل الشهري</span>
+          <span class="font-bold text-emerald-600" id="progress-text">0 / 0</span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-l from-emerald-500 to-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 mt-2">
+          <span id="dash-expected-rev">إجمالي الفوترة المتوقعة: 0</span>
+          <span id="dash-scheduled-count">دفعات مجدولة قادمة: 0</span>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">حركة التحصيل والمستحقات (شهرياً)</h3>
+            <span class="text-[11px] text-slate-400">آخر الأشهر</span>
+          </div>
+          <div class="relative h-60">
+            <canvas id="chart-revenue"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">توزيع المشتركين حسب الباقات</h3>
+            <span class="text-[11px] text-slate-400">/ppp profile</span>
+          </div>
+          <div class="relative h-60">
+            <canvas id="chart-profiles"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unpaid Alert List -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="bell-ring" class="w-4 h-4 text-amber-500"></i>
+            حسابات بحاجة لمتابعة هذا الشهر
+          </h3>
+          <button id="btn-see-all-subs" class="text-xs font-semibold text-sky-600 hover:underline">عرض الكل</button>
+        </div>
+        <div id="dash-attention-list" class="divide-y divide-slate-100"></div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: SUBSCRIBERS (/ppp secret) -->
+    <section id="tab-subscribers" class="tab-view space-y-3">
+      <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
+            <input id="sub-search" type="text" placeholder="ابحث بالاسم، يوزر البروباند، الهاتف، أو الباقة..."
+              class="w-full pr-9 pl-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500 focus:bg-white" />
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-open-import-ppp"
+              class="px-3 py-2.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              استيراد PPPoE
+            </button>
+            <button id="btn-open-add-sub"
+              class="px-3 py-2.5 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              مشترك جديد
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="sub-filter-chips">
+          <button data-filter="all" class="chip active shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">الكل</button>
+          <button data-filter="active" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">مفعل (نشط)</button>
+          <button data-filter="disabled" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">مفصول</button>
+          <button data-filter="unpaid" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">غير مسدد الشهر</button>
+          <button data-filter="debt" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">عليه دين</button>
+          <button data-filter="credit" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">له رصيد مسبق</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+        <span id="sub-results-count">0 مشترك</span>
+        <span class="inline-flex items-center gap-1 text-[11px]"><i data-lucide="info" class="w-3.5 h-3.5"></i> اضغط تحصيل لتسجيل دفعة أو توزيعها لعدة أشهر</span>
+      </div>
+
+      <div id="subscribers-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 3: INVOICES -->
+    <section id="tab-invoices" class="tab-view space-y-3">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900" id="inv-title">فواتير ديسمبر 2026</h2>
+            <p class="text-xs text-slate-500" id="inv-summary-line">0 فاتورة • المحصل 0 • المتبقي 0</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-generate-invoices"
+              class="px-3 py-2 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+              توليد فواتير الشهر
+            </button>
+            <button id="btn-export-inv-csv"
+              class="px-3 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="inv-filter-chips">
+          <button data-inv-filter="all" class="chip active shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">الكل</button>
+          <button data-inv-filter="paid" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">مدفوعة</button>
+          <button data-inv-filter="partial" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">مدفوعة جزئياً</button>
+          <button data-inv-filter="unpaid" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">غير مدفوعة</button>
+        </div>
+      </div>
+
+      <div id="invoices-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 4: LEDGER & SCHEDULED PAYMENTS -->
+    <section id="tab-ledger" class="tab-view space-y-3">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">السجل المالي (له / عليه) والجدولة</h2>
+            <p class="text-xs text-slate-500">توثيق الحركات، توزيع التجديد لأشهر مستقبلية، والدفعات المجدولة بالساعة والدقيقة.</p>
+          </div>
+          <button id="btn-open-schedule-modal"
+            class="px-3 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl flex items-center gap-1.5 transition shrink-0">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+            جدولة دفعة
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="ledger-filter-chips">
+          <button data-ledger-filter="all" class="chip active shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">الكل</button>
+          <button data-ledger-filter="payment" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">الدفعات (له)</button>
+          <button data-ledger-filter="charge" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">الاستحقاقات (عليه)</button>
+          <button data-ledger-filter="scheduled" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">المجدولة القادمة</button>
+        </div>
+      </div>
+
+      <div id="ledger-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 5: SETTINGS, MIKROTIK & BACKUP -->
+    <section id="tab-settings" class="tab-view space-y-4">
+
+      <!-- Network & Currency Settings -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="settings-2" class="w-4 h-4 text-sky-600"></i>
+          إعدادات الشبكة والفوترة
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">اسم الشبكة</label>
+            <input id="set-brand-name" type="text" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">العملة المعتمدة</label>
+            <select id="set-currency" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="$">دولار أمريكي ($)</option>
+              <option value="ل.س">ليرة سورية (ل.س)</option>
+              <option value="₺">ليرة تركية (₺)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">بداية نافذة الدفع (يوم من الشهر)</label>
+            <input id="set-win-start" type="number" min="1" max="28" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">نهاية نافذة الدفع (يوم الفصل)</label>
+            <input id="set-win-end" type="number" min="1" max="28" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 font-medium mb-1">قالب رسالة التذكير عبر واتساب</label>
+          <textarea id="set-wa-template" rows="3" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+          <p class="text-[11px] text-slate-400 mt-1">المتغيرات المتاحة: <code>{name}</code> <code>{username}</code> <code>{month}</code> <code>{amount}</code> <code>{network}</code></p>
+        </div>
+        <button id="btn-save-settings" class="w-full sm:w-auto px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition">
+          حفظ الإعدادات
+        </button>
+      </div>
+
+      <!-- MikroTik RouterOS v7 Integration Card -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="server" class="w-4 h-4 text-emerald-600"></i>
+            ربط راوتر MikroTik RouterOS v7
+          </h3>
+          <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">وضع التصميم المحلي</span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          احفظ بيانات الاتصال لاستخدامها بعد تحويل التطبيق إلى APK عبر Capacitor أو WebView على الشبكة الداخلية. من داخل هذه المعاينة يمكنك استيراد ملفات <code>/ppp secret</code> وتوليد أوامر الفصل والتفعيل الجاهزة.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">عنوان الراوتر (IP / DDNS)</label>
+            <input id="mt-host" type="text" placeholder="192.168.88.1" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">منفذ REST / API</label>
+            <input id="mt-port" type="text" placeholder="80 / 8728" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">اسم المستخدم</label>
+            <input id="mt-user" type="text" placeholder="admin" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">الوضع</label>
+            <select id="mt-mode" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="rest">REST API (RouterOS v7)</option>
+              <option value="api">Binary API (8728)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-save-mt" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl transition">حفظ بيانات الراوتر</button>
+          <button id="btn-gen-mt-script" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+            توليد سكربت فصل غير المسددين
+          </button>
+        </div>
+      </div>
+
+      <!-- PPPoE Profiles Manager -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="gauge" class="w-4 h-4 text-sky-600"></i>
+            إدارة باقات السرعة (/ppp profile)
+          </h3>
+          <button id="btn-add-profile" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold rounded-lg">+ باقة</button>
+        </div>
+        <div id="profiles-manager-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="database-backup" class="w-4 h-4 text-indigo-600"></i>
+          النسخ الاحتياطي وتصدير البيانات (Google Drive / محلي)
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="btn-export-json" class="px-3 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            تصدير نسخة JSON
+          </button>
+          <label class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            استعادة نسخة JSON
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+          <button id="btn-export-full-csv" class="px-3 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
+            تصدير تقرير المشتركين CSV
+          </button>
+        </div>
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>تتضمن الواجهة حالياً بيانات تجريبية جاهزة للتجربة.</span>
+          <button id="btn-reset-demo" class="text-rose-600 font-semibold hover:underline">إعادة تعيين البيانات</button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar (Android APK Style) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-lg">
+    <div class="max-w-5xl mx-auto grid grid-cols-5 h-16 px-1">
+      <button data-tab="dashboard" class="nav-btn active flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full transition"><i data-lucide="layout-dashboard" class="w-5 h-5"></i></span>
+        <span class="text-[10px] font-bold">الرئيسية</span>
+      </button>
+      <button data-tab="subscribers" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full transition"><i data-lucide="users" class="w-5 h-5"></i></span>
+        <span class="text-[10px] font-bold">المشتركين</span>
+      </button>
+      <button data-tab="invoices" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full transition"><i data-lucide="receipt" class="w-5 h-5"></i></span>
+        <span class="text-[10px] font-bold">الفواتير</span>
+      </button>
+      <button data-tab="ledger" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full transition"><i data-lucide="book-open-check" class="w-5 h-5"></i></span>
+        <span class="text-[10px] font-bold">السجل</span>
+      </button>
+      <button data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full transition"><i data-lucide="settings" class="w-5 h-5"></i></span>
+        <span class="text-[10px] font-bold">الإعدادات</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: Add / Edit Subscriber -->
+  <div id="modal-subscriber" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900" id="modal-sub-title">إضافة مشترك جديد</h3>
+        <button data-close-modal="modal-subscriber" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-subscriber" class="space-y-3 text-xs">
+        <input type="hidden" id="sub-id" />
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">اسم المشترك الكامل *</label>
+          <input id="sub-name" required type="text" placeholder="مثال: أحمد خالد المحمد" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">يوزر البروباند (/ppp secret) *</label>
+            <input id="sub-username" required type="text" placeholder="ahmad_4m" dir="ltr" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">رقم الواتساب / الهاتف</label>
+            <input id="sub-phone" type="text" placeholder="9639XXXXXXXX" dir="ltr" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">الباقة (/ppp profile)</label>
+            <select id="sub-profile" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500"></select>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">الحالة على الميكروتك</label>
+            <select id="sub-status" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500">
+              <option value="active">مفعل (Active)</option>
+              <option value="disabled">مفصول (Disabled)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">ملاحظات / عنوان / نقطة الربط</label>
+          <input id="sub-notes" type="text" placeholder="مثال: قطاع شرقي - نانو ستيشن M5" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl transition">حفظ المشترك</button>
+          <button type="button" data-close-modal="modal-subscriber" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Record Payment / Multi-month Distribution / Charge -->
+  <div id="modal-payment" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">تحصيل / حركة مالية</h3>
+        <button data-close-modal="modal-payment" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="pay-sub-banner" class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs space-y-1"></div>
+      <form id="form-payment" class="space-y-3 text-xs">
+        <input type="hidden" id="pay-sub-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">نوع الحركة</label>
+            <select id="pay-type" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="payment">دفعة / قبض (له)</option>
+              <option value="charge">قيد دين / رسم (عليه)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">المبلغ</label>
+            <input id="pay-amount" required type="number" step="0.01" min="0.1" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3" id="pay-multi-row">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">بدءاً من شهر</label>
+            <select id="pay-start-month" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="2026-10">أكتوبر 2026</option>
+              <option value="2026-11">نوفمبر 2026</option>
+              <option value="2026-12">ديسمبر 2026</option>
+              <option value="2027-01">يناير 2027</option>
+              <option value="2027-02">فبراير 2027</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">توزيع على (أشهر)</label>
+            <input id="pay-months-count" type="number" min="1" max="12" value="1" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">التاريخ والوقت (دقيق)</label>
+            <input id="pay-datetime" type="datetime-local" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="pay-auto-enable" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+              <span class="text-slate-700 font-medium">تفعيل الحساب تلقائياً</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">ملاحظة</label>
+          <input id="pay-note" type="text" placeholder="مثال: تجديد شهري نقداً / دفعة مقدمة" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition">تأكيد وتسجيل الحركة</button>
+          <button type="button" data-close-modal="modal-payment" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Schedule Future Payment -->
+  <div id="modal-schedule" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">جدولة دفعة مستقبلية</h3>
+        <button data-close-modal="modal-schedule" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-schedule" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">المشترك</label>
+          <select id="sch-sub-id" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">المبلغ المتوقع</label>
+            <input id="sch-amount" required type="number" step="0.01" min="0.1" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">عن شهر</label>
+            <select id="sch-month" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="2026-12">ديسمبر 2026</option>
+              <option value="2027-01">يناير 2027</option>
+              <option value="2027-02">فبراير 2027</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">موعد الدفع (التاريخ والساعة والدقيقة)</label>
+          <input id="sch-datetime" required type="datetime-local" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
+        </div>
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">ملاحظة الوعد بالدفع</label>
+          <input id="sch-note" type="text" placeholder="مثال: وعد بالدفع مساءً بعد العمل" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition">حفظ في الجدول</button>
+          <button type="button" data-close-modal="modal-schedule" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Invoice Preview / Print / Share -->
+  <div id="modal-invoice" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between no-print">
+        <h3 class="text-base font-bold text-slate-900">معاينة الفاتورة</h3>
+        <button data-close-modal="modal-invoice" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="invoice-print-area" class="border border-slate-200 rounded-2xl p-4 bg-white space-y-3 text-xs"></div>
+      <div class="grid grid-cols-3 gap-2 no-print">
+        <button id="btn-inv-print" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة
+        </button>
+        <button id="btn-inv-copy" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ
+        </button>
+        <a id="btn-inv-whatsapp" target="_blank" rel="noopener" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> واتساب
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Import PPPoE & Profiles from MikroTik (.rsc / Terminal / CSV) -->
+  <div id="modal-import-ppp" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">استيراد الحسابات والباقات من ميكروتك</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">يدعم مخرجات Terminal (RouterOS v7) وملفات <code>.rsc</code> و <code>CSV</code></p>
+        </div>
+        <button data-close-modal="modal-import-ppp" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Copyable RouterOS Commands -->
+      <div class="bg-slate-900 text-slate-100 rounded-xl p-3 space-y-2 text-[11px]">
+        <div class="font-bold text-sky-300">أوامر التصدير من WinBox / Terminal (RouterOS v7):</div>
+        <div class="flex items-center justify-between gap-2 bg-slate-800 rounded-lg px-2.5 py-1.5">
+          <code class="text-emerald-300 truncate" dir="ltr">/ppp export terse</code>
+          <button type="button" id="btn-copy-cmd-export" class="shrink-0 px-2 py-0.5 bg-sky-600 hover:bg-sky-500 text-white rounded text-[10px] font-bold">نسخ</button>
+        </div>
+        <div class="text-[10px] text-slate-400">يمكنك أيضاً تصدير ملف <code>.rsc</code> من الراوتر بالأمر <code>/ppp export file=my_ppp</code> ثم رفعه هنا مباشرةً.</div>
+      </div>
+
+      <!-- File Upload + Default Price -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <label class="flex-1 min-w-[160px] px-3 py-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition">
+          <i data-lucide="file-up" class="w-4 h-4"></i>
+          رفع ملف .rsc / .txt / .csv
+          <input id="input-import-ppp-file" type="file" accept=".rsc,.txt,.csv" class="hidden" />
+        </label>
+        <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+          <span class="text-[11px] text-slate-600 whitespace-nowrap">سعر افتراضي للباقات الجديدة:</span>
+          <input id="import-default-price" type="number" min="0" step="0.5" value="10" class="w-14 px-1.5 py-1 bg-white border border-slate-200 rounded-lg text-center font-bold text-xs" />
+        </div>
+      </div>
+
+      <textarea id="import-ppp-text" rows="6" dir="ltr"
+        placeholder="/ppp profile&#10;add name=&quot;4M-Home&quot; rate-limit=4M/4M&#10;/ppp secret&#10;add name=ahmad_4m profile=4M-Home comment=&quot;أحمد العلي 963944111222&quot; disabled=no&#10;&#10;أو صيغة CSV:&#10;Sami Ali,sami_4m,4M-Home,963944111222"
+        class="w-full p-3 text-[11px] bg-slate-50 border border-slate-200 rounded-xl font-mono leading-relaxed"></textarea>
+
+      <div class="space-y-1.5 text-[11px] text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input id="import-opt-update" type="checkbox" checked class="accent-sky-600 w-3.5 h-3.5" />
+          <span>تحديث المشتركين والباقات الموجودة مسبقاً عند تطابق الاسم</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input id="import-opt-invoices" type="checkbox" class="accent-sky-600 w-3.5 h-3.5" />
+          <span>توليد فاتورة للشهر الحالي تلقائياً لكل مشترك جديد نشط</span>
+        </label>
+      </div>
+
+      <div id="import-preview-badge" class="hidden text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl px-3 py-2"></div>
+
+      <div class="flex gap-2">
+        <button id="btn-confirm-import-ppp" class="flex-1 py-2.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl">استيراد الحسابات والباقات</button>
+        <button data-close-modal="modal-import-ppp" class="px-4 py-2.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MikroTik Script Output -->
+  <div id="modal-script" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">سكربت فصل غير المسددين (RouterOS v7)</h3>
+        <button data-close-modal="modal-script" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">انسخ الأوامر التالية وشغّلها في Terminal على جهاز MikroTik لفصل الحسابات غير المسددة للشهر المحدد.</p>
+      <textarea id="mt-script-output" readonly rows="8" dir="ltr" class="w-full p-3 text-[11px] bg-slate-900 text-emerald-300 rounded-xl font-mono"></textarea>
+      <div class="flex gap-2">
+        <button id="btn-copy-script" class="flex-1 py-2.5 bg-slate-900 text-white text-xs font-bold rounded-xl">نسخ السكربت</button>
+        <button data-close-modal="modal-script" class="px-4 py-2.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
+
+  <script>
+    const STORAGE_KEY = 'alolowi_net_pro_v1';
+
+    const MONTH_NAMES = {
+      '2026-10': 'أكتوبر 2026',
+      '2026-11': 'نوفمبر 2026',
+      '2026-12': 'ديسمبر 2026',
+      '2027-01': 'يناير 2027',
+      '2027-02': 'فبراير 2027'
+    };
+
+    const MONTH_ORDER = ['2026-10', '2026-11', '2026-12', '2027-01', '2027-02'];
+
+    function defaultState() {
+      return {
+        settings: {
+          brandName: 'العليوي نت — المحاسبة',
+          currency: '$',
+          winStart: 1,
+          winEnd: 4,
+          waTemplate: 'مرحباً {name}، تذكير ودي من {network}: اشتراك البروباند ({username}) لشهر {month} مستحق بقيمة {amount}. يرجى التسديد خلال نافذة التحصيل لتفادي الفصل. شكراً لك!'
+        },
+        mikrotik: {
+          host: '192.168.88.1',
+          port: '80',
+          user: 'admin',
+          mode: 'rest'
+        },
+        profiles: [
+          { id: 'p1', name: '2M-Basic', speed: '2 Mbps', price: 6 },
+          { id: 'p2', name: '4M-Home', speed: '4 Mbps', price: 10 },
+          { id: 'p3', name: '8M-Turbo', speed: '8 Mbps', price: 15 },
+          { id: 'p4', name: '12M-VIP', speed: '12 Mbps', price: 22 }
+        ],
+        subscribers: [
+          { id: 's1', name: 'أحمد العلي', username: 'ahmad_ali', phone: '963944100201', profileId: 'p2', status: 'active', notes: 'الحي الشمالي - قطاع A' },
+          { id: 's2', name: 'محمد حسن الخطيب', username: 'mhd_khatib', phone: '963944100202', profileId: 'p3', status: 'active', notes: 'شارع الرابطة' },
+          { id: 's3', name: 'سامر يوسف', username: 'samer_y', phone: '963944100203', profileId: 'p2', status: 'active', notes: 'قرب المدرسة - دفع مسبق' },
+          { id: 's4', name: 'خالد إبراهيم', username: 'khaled_ib', phone: '963944100204', profileId: 'p1', status: 'disabled', notes: 'مفصول لتأخر السداد' },
+          { id: 's5', name: 'محمود درويش', username: 'mahmoud_d', phone: '963944100205', profileId: 'p4', status: 'active', notes: 'مكتب تجاري' },
+          { id: 's6', name: 'رامي عبد الرحمن', username: 'rami_ab', phone: '963944100206', profileId: 'p2', status: 'active', notes: 'قسط جزئي' },
+          { id: 's7', name: 'نور الدين سعيد', username: 'nour_said', phone: '963944100207', profileId: 'p3', status: 'active', notes: 'متأخر عن نافذة 1–4' },
+          { id: 's8', name: 'باسل الأحمد', username: 'basel_ah', phone: '963944100208', profileId: 'p1', status: 'active', notes: 'حساب منتظم' },
+          { id: 's9', name: 'عمر سليمان', username: 'omar_sol', phone: '963944100209', profileId: 'p2', status: 'disabled', notes: 'مفصول بطلبه مؤقتاً' },
+          { id: 's10', name: 'فراس مصطفى', username: 'firas_m', phone: '963944100210', profileId: 'p4', status: 'active', notes: 'اشتراك ربع سنوي' }
+        ],
+        invoices: [
+          // October 2026
+          { id: 'inv-1001', subId: 's1', month: '2026-10', amount: 10, paid: 10, createdAt: '2026-10-01 09:00' },
+          { id: 'inv-1002', subId: 's2', month: '2026-10', amount: 15, paid: 15, createdAt: '2026-10-01 09:00' },
+          { id: 'inv-1003', subId: 's3', month: '2026-10', amount: 10, paid: 10, createdAt: '2026-10-01 09:00' },
+          { id: 'inv-1004', subId: 's4', month: '2026-10', amount: 6, paid: 6, createdAt: '2026-10-01 09:00' },
+          { id: 'inv-1005', subId: 's5', month: '2026-10', amount: 22, paid: 22, createdAt: '2026-10-01 09:00' },
+          { id: 'inv-1006', subId: 's6', month: '2026-10', amount: 10, paid: 10, createdAt: '2026-10-01 09:00' },
+          { id: 'inv-1007', subId: 's7', month: '2026-10', amount: 15, paid: 15, createdAt: '2026-10-01 09:00' },
+          { id: 'inv-1008', subId: 's8', month: '2026-10', amount: 6, paid: 6, createdAt: '2026-10-01 09:00' },
+          { id: 'inv-1010', subId: 's10', month: '2026-10', amount: 22, paid: 22, createdAt: '2026-10-01 09:00' },
+          // November 2026
+          { id: 'inv-1101', subId: 's1', month: '2026-11', amount: 10, paid: 10, createdAt: '2026-11-01 09:00' },
+          { id: 'inv-1102', subId: 's2', month: '2026-11', amount: 15, paid: 15, createdAt: '2026-11-01 09:00' },
+          { id: 'inv-1103', subId: 's3', month: '2026-11', amount: 10, paid: 10, createdAt: '2026-11-01 09:00' },
+          { id: 'inv-1104', subId: 's4', month: '2026-11', amount: 6, paid: 0, createdAt: '2026-11-01 09:00' },
+          { id: 'inv-1105', subId: 's5', month: '2026-11', amount: 22, paid: 22, createdAt: '2026-11-01 09:00' },
+          { id: 'inv-1106', subId: 's6', month: '2026-11', amount: 10, paid: 10, createdAt: '2026-11-01 09:00' },
+          { id: 'inv-1107', subId: 's7', month: '2026-11', amount: 15, paid: 10, createdAt: '2026-11-01 09:00' },
+          { id: 'inv-1108', subId: 's8', month: '2026-11', amount: 6, paid: 6, createdAt: '2026-11-01 09:00' },
+          { id: 'inv-1110', subId: 's10', month: '2026-11', amount: 22, paid: 22, createdAt: '2026-11-01 09:00' },
+          // December 2026
+          { id: 'inv-1201', subId: 's1', month: '2026-12', amount: 10, paid: 10, createdAt: '2026-12-01 08:30' },
+          { id: 'inv-1202', subId: 's2', month: '2026-12', amount: 15, paid: 15, createdAt: '2026-12-01 08:30' },
+          { id: 'inv-1203', subId: 's3', month: '2026-12', amount: 10, paid: 10, createdAt: '2026-12-01 08:30' },
+          { id: 'inv-1204', subId: 's4', month: '2026-12', amount: 6, paid: 0, createdAt: '2026-12-01 08:30' },
+          { id: 'inv-1205', subId: 's5', month: '2026-12', amount: 22, paid: 22, createdAt: '2026-12-01 08:30' },
+          { id: 'inv-1206', subId: 's6', month: '2026-12', amount: 10, paid: 5, createdAt: '2026-12-01 08:30' },
+          { id: 'inv-1207', subId: 's7', month: '2026-12', amount: 15, paid: 0, createdAt: '2026-12-01 08:30' },
+          { id: 'inv-1208', subId: 's8', month: '2026-12', amount: 6, paid: 6, createdAt: '2026-12-01 08:30' },
+          { id: 'inv-1210', subId: 's10', month: '2026-12', amount: 22, paid: 22, createdAt: '2026-12-01 08:30' }
+        ],
+        ledger: [
+          { id: 'l1', subId: 's1', type: 'payment', amount: 10, month: '2026-12', monthsCount: 1, datetime: '2026-12-02 10:15', note: 'تجديد ديسمبر نقداً' },
+          { id: 'l2', subId: 's2', type: 'payment', amount: 15, month: '2026-12', monthsCount: 1, datetime: '2026-12-02 14:40', note: 'دفع كامل خلال النافذة' },
+          { id: 'l3', subId: 's3', type: 'payment', amount: 20, month: '2026-12', monthsCount: 2, datetime: '2026-12-01 18:20', note: 'تجديد مسبق (ديسمبر + يناير 2027)' },
+          { id: 'l4', subId: 's5', type: 'payment', amount: 22, month: '2026-12', monthsCount: 1, datetime: '2026-12-03 11:05', note: 'اشتراك VIP نقداً' },
+          { id: 'l5', subId: 's6', type: 'payment', amount: 5, month: '2026-12', monthsCount: 1, datetime: '2026-12-03 16:50', note: 'دفعة أولى من اشتراك ديسمبر' },
+          { id: 'l6', subId: 's7', type: 'charge', amount: 5, month: '2026-11', monthsCount: 1, datetime: '2026-11-10 09:00', note: 'متبقي من فاتورة نوفمبر' },
+          { id: 'l7', subId: 's8', type: 'payment', amount: 6, month: '2026-12', monthsCount: 1, datetime: '2026-12-01 12:30', note: 'دفع باقة 2M' },
+          { id: 'l8', subId: 's10', type: 'payment', amount: 44, month: '2026-12', monthsCount: 2, datetime: '2026-12-01 19:00', note: 'دفع شهرين مسبقاً' }
+        ],
+        credits: { s3: 10, s10: 22 },
+        scheduled: [
+          { id: 'sch1', subId: 's6', amount: 5, month: '2026-12', datetime: '2026-12-31T19:30', note: 'تكملة اشتراك ديسمبر' },
+          { id: 'sch2', subId: 's7', amount: 20, month: '2026-12', datetime: '2027-01-02T17:00', note: 'وعد بدفع ديسمبر + متبقي نوفمبر' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.subscribers || !parsed.profiles) return defaultState();
+        return parsed;
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Storage unavailable
+      }
+    }
+
+    let state = loadState();
+    let currentTab = 'dashboard';
+    let currentMonth = '2026-12';
+    let subFilter = 'all';
+    let invFilter = 'all';
+    let ledgerFilter = 'all';
+    let revenueChart = null;
+    let profilesChart = null;
+    let activeInvoiceText = '';
+
+    // Helpers
+    function fmtMoney(val) {
+      const n = Number(val || 0);
+      const formatted = Number.isInteger(n) ? n.toString() : n.toFixed(2);
+      return `${formatted} ${state.settings.currency}`;
+    }
+
+    function getProfile(profileId) {
+      return state.profiles.find(p => p.id === profileId) || { id: 'p0', name: 'غير محدد', speed: '-', price: 0 };
+    }
+
+    function getSubscriber(subId) {
+      return state.subscribers.find(s => s.id === subId);
+    }
+
+    function getSubBalance(subId) {
+      // Positive = credit ("له"), Negative = debt ("عليه")
+      const totalInvoiced = state.invoices
+        .filter(i => i.subId === subId)
+        .reduce((acc, i) => acc + Math.max(0, Number(i.amount) - Number(i.paid)), 0);
+      const credit = Number(state.credits[subId] || 0);
+      return credit - totalInvoiced;
+    }
+
+    function getMonthInvoiceForSub(subId, month) {
+      return state.invoices.find(i => i.subId === subId && i.month === month);
+    }
+
+    function nowDatetimeLocal() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-900' : 'bg-emerald-600';
+      el.className = `toast-enter ${bg} text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg max-w-[90vw] text-center`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 2800);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('تم النسخ بنجاح')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم النسخ بنجاح');
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي', 'error');
+      }
+      ta.remove();
+    }
+
+    function downloadFile(filename, content, mime = 'application/json') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function buildWhatsAppUrl(sub, amount, monthLabel) {
+      const rawPhone = (sub.phone || '').replace(/[^0-9]/g, '');
+      const text = (state.settings.waTemplate || '')
+        .replace('{name}', sub.name)
+        .replace('{username}', sub.username)
+        .replace('{month}', monthLabel)
+        .replace('{amount}', fmtMoney(amount))
+        .replace('{network}', state.settings.brandName);
+      return `https://wa.me/${rawPhone}?text=${encodeURIComponent(text)}`;
+    }
+
+    // Navigation
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(s => s.classList.remove('active'));
+      const activeSection = document.getElementById(`tab-${tab}`);
+      if (activeSection) activeSection.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      renderAll();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Render Header
+    function renderHeader() {
+      document.getElementById('app-brand-title').textContent = state.settings.brandName;
+      document.getElementById('header-billing-window').textContent = `نافذة الدفع: ${state.settings.winStart}–${state.settings.winEnd}`;
+    }
+
+    // Render Dashboard
+    function renderDashboard() {
+      const mInvoices = state.invoices.filter(i => i.month === currentMonth);
+      const expected = mInvoices.reduce((a, i) => a + Number(i.amount), 0);
+      const collected = mInvoices.reduce((a, i) => a + Number(i.paid), 0);
+      const remaining = Math.max(0, expected - collected);
+      const unpaidInvs = mInvoices.filter(i => Number(i.paid) < Number(i.amount));
+      const rate = expected > 0 ? Math.round((collected / expected) * 100) : 0;
+
+      const totalCredit = Object.values(state.credits || {}).reduce((a, c) => a + Number(c || 0), 0);
+      const creditCount = Object.values(state.credits || {}).filter(c => Number(c || 0) > 0).length;
+
+      const activeSubs = state.subscribers.filter(s => s.status === 'active').length;
+      const disabledSubs = state.subscribers.filter(s => s.status === 'disabled').length;
+
+      document.getElementById('dash-month-label').textContent = `إحصائيات ${MONTH_NAMES[currentMonth] || currentMonth}`;
+      document.getElementById('dash-hero-text').textContent = `تم تحصيل ${fmtMoney(collected)} (${rate}%) من إجمالي ${fmtMoney(expected)}`;
+      document.getElementById('dash-window-sub').textContent = `فترة التحصيل الشهرية من اليوم ${state.settings.winStart} إلى اليوم ${state.settings.winEnd} — ${unpaidInvs.length} فواتير بانتظار السداد.`;
+
+      document.getElementById('kpi-collected').textContent = fmtMoney(collected);
+      document.getElementById('kpi-collection-rate').textContent = `نسبة التحصيل: ${rate}%`;
+      document.getElementById('kpi-due').textContent = fmtMoney(remaining);
+      document.getElementById('kpi-unpaid-count').textContent = `${unpaidInvs.length} مشترك غير مسدد`;
+      document.getElementById('kpi-credit').textContent = fmtMoney(totalCredit);
+      document.getElementById('kpi-credit-count').textContent = `${creditCount} مشترك دافع مسبقاً`;
+      document.getElementById('kpi-total-subs').textContent = state.subscribers.length;
+      document.getElementById('kpi-status-split').textContent = `${activeSubs} نشط • ${disabledSubs} مفصول`;
+
+      document.getElementById('progress-text').textContent = `${fmtMoney(collected)} / ${fmtMoney(expected)}`;
+      document.getElementById('progress-bar').style.width = `${Math.min(100, rate)}%`;
+      document.getElementById('dash-expected-rev').textContent = `إجمالي الفوترة: ${fmtMoney(expected)}`;
+      document.getElementById('dash-scheduled-count').textContent = `دفعات مجدولة قادمة: ${state.scheduled.length}`;
+
+      // Attention List
+      const listEl = document.getElementById('dash-attention-list');
+      if (unpaidInvs.length === 0) {
+        listEl.innerHTML = `<div class="py-6 text-center text-xs text-emerald-600 font-semibold">جميع فواتير هذا الشهر مدفوعة بالكامل!</div>`;
+      } else {
+        listEl.innerHTML = unpaidInvs.slice(0, 6).map(inv => {
+          const sub = getSubscriber(inv.subId);
+          if (!sub) return '';
+          const rem = Math.max(0, Number(inv.amount) - Number(inv.paid));
+          const isPartial = Number(inv.paid) > 0;
+          return `
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${sub.name}
+                  <span class="font-normal text-slate-400">(${sub.username})</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2">
+                  <span class="${isPartial ? 'text-amber-600' : 'text-rose-600'} font-semibold">${isPartial ? 'دفع جزئي' : 'غير مدفوع'}</span>
+                  <span>المتبقي: ${fmtMoney(rem)}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-action="pay" data-sub-id="${sub.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-bold">تحصيل</button>
+                <a href="${buildWhatsAppUrl(sub, rem, MONTH_NAMES[currentMonth] || currentMonth)}" target="_blank" rel="noopener"
+                   class="w-7 h-7 rounded-lg bg-slate-100 text-emerald-600 flex items-center justify-center" title="تذكير واتساب">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      // Revenue trend chart
+      const months = ['2026-10', '2026-11', '2026-12'];
+      const labels = months.map(m => MONTH_NAMES[m]);
+      const collectedData = months.map(m =>
+        state.invoices.filter(i => i.month === m).reduce((a, i) => a + Number(i.paid), 0)
+      );
+      const pendingData = months.map(m =>
+        state.invoices.filter(i => i.month === m).reduce((a, i) => a + Math.max(0, Number(i.amount) - Number(i.paid)), 0)
+      );
+
+      const ctxRev = document.getElementById('chart-revenue').getContext('2d');
+      if (revenueChart) revenueChart.destroy();
+      revenueChart = new Chart(ctxRev, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'المحصل', data: collectedData, backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'المتبقي', data: pendingData, backgroundColor: '#f43f5e', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+          scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      // Profiles doughnut chart
+      const profileLabels = state.profiles.map(p => p.name);
+      const profileCounts = state.profiles.map(p => state.subscribers.filter(s => s.profileId === p.id).length);
+      const ctxProf = document.getElementById('chart-profiles').getContext('2d');
+      if (profilesChart) profilesChart.destroy();
+      profilesChart = new Chart(ctxProf, {
+        type: 'doughnut',
+        data: {
+          labels: profileLabels,
+          datasets: [{
+            data: profileCounts,
+            backgroundColor: ['#0284c7', '#10b981', '#f59e0b', '#6366f1', '#ec4899'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+        }
+      });
+    }
+
+    // Render Subscribers
+    function renderSubscribers() {
+      const q = (document.getElementById('sub-search').value || '').trim().toLowerCase();
+      const filtered = state.subscribers.filter(sub => {
+        const prof = getProfile(sub.profileId);
+        const matchesQ = !q ||
+          sub.name.toLowerCase().includes(q) ||
+          sub.username.toLowerCase().includes(q) ||
+          (sub.phone || '').toLowerCase().includes(q) ||
+          prof.name.toLowerCase().includes(q);
+        if (!matchesQ) return false;
+
+        const bal = getSubBalance(sub.id);
+        const inv = getMonthInvoiceForSub(sub.id, currentMonth);
+        const isUnpaid = inv ? Number(inv.paid) < Number(inv.amount) : false;
+
+        if (subFilter === 'active') return sub.status === 'active';
+        if (subFilter === 'disabled') return sub.status === 'disabled';
+        if (subFilter === 'unpaid') return isUnpaid;
+        if (subFilter === 'debt') return bal < 0;
+        if (subFilter === 'credit') return bal > 0;
+        return true;
+      });
+
+      document.getElementById('sub-results-count').textContent = `${filtered.length} مشترك`;
+      const container = document.getElementById('subscribers-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">لا يوجد مشتركين مطابقين للبحث أو التصفية.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(sub => {
+        const prof = getProfile(sub.profileId);
+        const bal = getSubBalance(sub.id);
+        const isActive = sub.status === 'active';
+        const inv = getMonthInvoiceForSub(sub.id, currentMonth);
+        const remMonth = inv ? Math.max(0, Number(inv.amount) - Number(inv.paid)) : prof.price;
+
+        let balBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">خالص</span>`;
+        if (bal < 0) balBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700">عليه ${fmtMoney(Math.abs(bal))}</span>`;
+        if (bal > 0) balBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700">له ${fmtMoney(bal)}</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="text-sm font-bold text-slate-900 truncate">${sub.name}</h4>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                    ${isActive ? 'مفعل' : 'مفصول'}
+                  </span>
+                </div>
+                <div class="text-xs text-slate-500 mt-1 flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded text-[11px]" dir="ltr">${sub.username}</span>
+                  <span>${prof.name} (${fmtMoney(prof.price)})</span>
+                </div>
+              </div>
+              <div class="shrink-0">${balBadge}</div>
+            </div>
+
+            ${sub.notes ? `<div class="text-[11px] text-slate-500 truncate"><i data-lucide="map-pin" class="w-3 h-3 inline ml-1"></i>${sub.notes}</div>` : ''}
+
+            <div class="grid grid-cols-4 gap-1.5 pt-2 border-t border-slate-100">
+              <button data-action="pay" data-sub-id="${sub.id}" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                <i data-lucide="banknote" class="w-3.5 h-3.5"></i> تحصيل
+              </button>
+              <button data-action="invoice" data-sub-id="${sub.id}" class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                <i data-lucide="receipt" class="w-3.5 h-3.5"></i> فاتورة
+              </button>
+              <button data-action="toggle" data-sub-id="${sub.id}" class="py-2 rounded-xl ${isActive ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'} text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                <i data-lucide="${isActive ? 'power-off' : 'power'}" class="w-3.5 h-3.5"></i> ${isActive ? 'فصل' : 'تفعيل'}
+              </button>
+              <a href="${buildWhatsAppUrl(sub, remMonth, MONTH_NAMES[currentMonth] || currentMonth)}" target="_blank" rel="noopener"
+                 class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-600"></i> واتس
+              </a>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span dir="ltr">${sub.phone || 'بدون هاتف'}</span>
+              <div class="flex gap-3">
+                <button data-action="edit-sub" data-sub-id="${sub.id}" class="text-slate-600 hover:text-sky-600 font-semibold">تعديل</button>
+                <button data-action="delete-sub" data-sub-id="${sub.id}" class="text-rose-500 hover:text-rose-700 font-semibold">حذف</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Render Invoices
+    function renderInvoices() {
+      const mInvoices = state.invoices.filter(i => i.month === currentMonth);
+      const totalAmt = mInvoices.reduce((a, i) => a + Number(i.amount), 0);
+      const totalPaid = mInvoices.reduce((a, i) => a + Number(i.paid), 0);
+      const totalRem = Math.max(0, totalAmt - totalPaid);
+
+      document.getElementById('inv-title').textContent = `فواتير ${MONTH_NAMES[currentMonth] || currentMonth}`;
+      document.getElementById('inv-summary-line').textContent = `${mInvoices.length} فاتورة • المحصل ${fmtMoney(totalPaid)} • المتبقي ${fmtMoney(totalRem)}`;
+
+      const filtered = mInvoices.filter(inv => {
+        const paid = Number(inv.paid);
+        const amt = Number(inv.amount);
+        if (invFilter === 'paid') return paid >= amt;
+        if (invFilter === 'partial') return paid > 0 && paid < amt;
+        if (invFilter === 'unpaid') return paid <= 0;
+        return true;
+      });
+
+      const listEl = document.getElementById('invoices-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">لا توجد فواتير مطابقة لهذا الشهر. اضغط "توليد فواتير الشهر" لإنشائها.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(inv => {
+        const sub = getSubscriber(inv.subId);
+        if (!sub) return '';
+        const paid = Number(inv.paid);
+        const amt = Number(inv.amount);
+        const rem = Math.max(0, amt - paid);
+        let statusText = 'غير مدفوعة';
+        let statusClass = 'bg-rose-50 text-rose-700';
+        if (paid >= amt) { statusText = 'مدفوعة'; statusClass = 'bg-emerald-50 text-emerald-700'; }
+        else if (paid > 0) { statusText = 'جزئية'; statusClass = 'bg-amber-50 text-amber-700'; }
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-mono text-slate-400">${inv.id}</span>
+                <span class="text-sm font-bold text-slate-900">${sub.name}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusClass}">${statusText}</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-1 flex items-center gap-3 flex-wrap">
+                <span>القيمة: <strong class="text-slate-800">${fmtMoney(amt)}</strong></span>
+                <span>المدفوع: <strong class="text-emerald-600">${fmtMoney(paid)}</strong></span>
+                ${rem > 0 ? `<span>المتبقي: <strong class="text-rose-600">${fmtMoney(rem)}</strong></span>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-action="view-inv" data-inv-id="${inv.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">معاينة</button>
+              ${rem > 0 ? `<button data-action="pay" data-sub-id="${sub.id}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">تسديد</button>` : ''}
+              <a href="${buildWhatsAppUrl(sub, rem > 0 ? rem : amt, MONTH_NAMES[inv.month] || inv.month)}" target="_blank" rel="noopener"
+                 class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Render Ledger & Scheduled
+    function renderLedger() {
+      const listEl = document.getElementById('ledger-list');
+
+      if (ledgerFilter === 'scheduled') {
+        if (state.scheduled.length === 0) {
+          listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">لا توجد دفعات مجدولة حالياً.</div>`;
+          return;
+        }
+        listEl.innerHTML = state.scheduled.map(sch => {
+          const sub = getSubscriber(sch.subId);
+          return `
+            <div class="bg-white rounded-2xl p-3.5 border border-amber-200 shadow-sm flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900">${sub ? sub.name : 'مشترك محذوف'} — <span class="text-emerald-700">${fmtMoney(sch.amount)}</span></div>
+                <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+                  <span class="font-mono bg-amber-50 text-amber-800 px-1.5 py-0.5 rounded" dir="ltr">${sch.datetime.replace('T', ' ')}</span>
+                  <span>عن ${MONTH_NAMES[sch.month] || sch.month}</span>
+                  ${sch.note ? `<span>• ${sch.note}</span>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-action="exec-sch" data-sch-id="${sch.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">تم القبض</button>
+                <button data-action="del-sch" data-sch-id="${sch.id}" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">حذف</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      const items = [...state.ledger].reverse().filter(item => {
+        if (ledgerFilter === 'payment') return item.type === 'payment';
+        if (ledgerFilter === 'charge') return item.type === 'charge';
+        return true;
+      });
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">لا توجد حركات مسجلة.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => {
+        const sub = getSubscriber(item.subId);
+        const isPay = item.type === 'payment';
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${isPay ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'} flex items-center justify-center shrink-0">
+                <i data-lucide="${isPay ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${sub ? sub.name : 'مشترك'}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+                  <span dir="ltr" class="font-mono">${item.datetime}</span>
+                  <span>• ${MONTH_NAMES[item.month] || item.month}</span>
+                  ${item.monthsCount > 1 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-semibold">${item.monthsCount} أشهر</span>` : ''}
+                </div>
+                ${item.note ? `<div class="text-[11px] text-slate-400 truncate mt-0.5">${item.note}</div>` : ''}
+              </div>
+            </div>
+            <div class="text-left shrink-0">
+              <div class="text-sm font-bold ${isPay ? 'text-emerald-600' : 'text-rose-600'}">${isPay ? '+' : '-'}${fmtMoney(item.amount)}</div>
+              <div class="text-[10px] text-slate-400">${isPay ? 'دفعة (له)' : 'قيد (عليه)'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Render Settings
+    function renderSettings() {
+      document.getElementById('set-brand-name').value = state.settings.brandName;
+      document.getElementById('set-currency').value = state.settings.currency;
+      document.getElementById('set-win-start').value = state.settings.winStart;
+      document.getElementById('set-win-end').value = state.settings.winEnd;
+      document.getElementById('set-wa-template').value = state.settings.waTemplate;
+
+      document.getElementById('mt-host').value = state.mikrotik.host;
+      document.getElementById('mt-port').value = state.mikrotik.port;
+      document.getElementById('mt-user').value = state.mikrotik.user;
+      document.getElementById('mt-mode').value = state.mikrotik.mode;
+
+      const profEl = document.getElementById('profiles-manager-list');
+      profEl.innerHTML = state.profiles.map(p => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          <div>
+            <span class="font-bold text-slate-900">${p.name}</span>
+            <span class="text-slate-500 mr-2">${p.speed}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-emerald-700">${fmtMoney(p.price)}</span>
+            <button data-action="edit-profile-price" data-profile-id="${p.id}" class="text-sky-600 font-semibold">تعديل السعر</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderHeader();
+      if (currentTab === 'dashboard') renderDashboard();
+      if (currentTab === 'subscribers') renderSubscribers();
+      if (currentTab === 'invoices') renderInvoices();
+      if (currentTab === 'ledger') renderLedger();
+      if (currentTab === 'settings') renderSettings();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Modal Openers
+    function openSubModal(sub = null) {
+      const profSelect = document.getElementById('sub-profile');
+      profSelect.innerHTML = state.profiles.map(p => `<option value="${p.id}">${p.name} — ${fmtMoney(p.price)}</option>`).join('');
+      if (sub) {
+        document.getElementById('modal-sub-title').textContent = 'تعديل بيانات المشترك';
+        document.getElementById('sub-id').value = sub.id;
+        document.getElementById('sub-name').value = sub.name;
+        document.getElementById('sub-username').value = sub.username;
+        document.getElementById('sub-phone').value = sub.phone || '';
+        document.getElementById('sub-profile').value = sub.profileId;
+        document.getElementById('sub-status').value = sub.status;
+        document.getElementById('sub-notes').value = sub.notes || '';
+      } else {
+        document.getElementById('modal-sub-title').textContent = 'إضافة مشترك جديد';
+        document.getElementById('form-subscriber').reset();
+        document.getElementById('sub-id').value = '';
+      }
+      openModal('modal-subscriber');
+    }
+
+    function openPayModal(subId) {
+      const sub = getSubscriber(subId);
+      if (!sub) return;
+      const prof = getProfile(sub.profileId);
+      const bal = getSubBalance(sub.id);
+      const inv = getMonthInvoiceForSub(sub.id, currentMonth);
+      const suggested = inv && Number(inv.paid) < Number(inv.amount) ? (Number(inv.amount) - Number(inv.paid)) : prof.price;
+
+      document.getElementById('pay-sub-id').value = sub.id;
+      document.getElementById('pay-type').value = 'payment';
+      document.getElementById('pay-amount').value = suggested;
+      document.getElementById('pay-start-month').value = currentMonth;
+      document.getElementById('pay-months-count').value = 1;
+      document.getElementById('pay-datetime').value = nowDatetimeLocal();
+      document.getElementById('pay-note').value = '';
+      document.getElementById('pay-sub-banner').innerHTML = `
+        <div class="font-bold text-slate-900">${sub.name} <span class="font-mono font-normal text-slate-500">(${sub.username})</span></div>
+        <div class="text-slate-600">الباقة: ${prof.name} (${fmtMoney(prof.price)}/شهر) • الرصيد الحالي: <strong class="${bal < 0 ? 'text-rose-600' : bal > 0 ? 'text-sky-600' : 'text-emerald-600'}">${bal < 0 ? 'عليه ' + fmtMoney(Math.abs(bal)) : bal > 0 ? 'له ' + fmtMoney(bal) : 'خالص'}</strong></div>
+      `;
+      openModal('modal-payment');
+    }
+
+    function openInvoiceModal(inv) {
+      const sub = getSubscriber(inv.subId);
+      if (!sub) return;
+      const prof = getProfile(sub.profileId);
+      const paid = Number(inv.paid);
+      const amt = Number(inv.amount);
+      const rem = Math.max(0, amt - paid);
+      const monthLabel = MONTH_NAMES[inv.month] || inv.month;
+
+      document.getElementById('invoice-print-area').innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div>
+            <div class="text-base font-bold text-slate-900">${state.settings.brandName}</div>
+            <div class="text-[11px] text-slate-500">إيصال / فاتورة اشتراك بروباند</div>
+          </div>
+          <div class="text-left">
+            <div class="font-mono text-xs font-bold text-slate-700">${inv.id}</div>
+            <div class="text-[10px] text-slate-400">${inv.createdAt}</div>
+          </div>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500">المشترك:</span><strong class="text-slate-900">${sub.name}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">حساب البروباند:</span><strong class="font-mono" dir="ltr">${sub.username}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">الباقة:</span><strong>${prof.name} (${prof.speed})</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">الشهر:</span><strong>${monthLabel}</strong></div>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5">
+          <div class="flex justify-between"><span>قيمة الاشتراك:</span><strong>${fmtMoney(amt)}</strong></div>
+          <div class="flex justify-between text-emerald-700"><span>المبلغ المدفوع:</span><strong>${fmtMoney(paid)}</strong></div>
+          <div class="flex justify-between text-rose-700 border-t border-slate-200 pt-1.5"><span>المتبقي المستحق:</span><strong>${fmtMoney(rem)}</strong></div>
+        </div>
+        <div class="text-center text-[11px] text-slate-400 pt-1">شكراً لاشتراككم معنا — نافذة التحصيل من ${state.settings.winStart} إلى ${state.settings.winEnd} من كل شهر</div>
+      `;
+
+      activeInvoiceText = `${state.settings.brandName}\nفاتورة رقم: ${inv.id}\nالمشترك: ${sub.name} (${sub.username})\nالباقة: ${prof.name}\nالشهر: ${monthLabel}\nالقيمة: ${fmtMoney(amt)}\nالمدفوع: ${fmtMoney(paid)}\nالمتبقي: ${fmtMoney(rem)}`;
+      document.getElementById('btn-inv-whatsapp').href = buildWhatsAppUrl(sub, rem > 0 ? rem : amt, monthLabel);
+      openModal('modal-invoice');
+    }
+
+    function generateInvoicesForMonth(month) {
+      let created = 0;
+      state.subscribers.forEach(sub => {
+        if (sub.status === 'disabled') return;
+        const exists = getMonthInvoiceForSub(sub.id, month);
+        if (!exists) {
+          const prof = getProfile(sub.profileId);
+          let autoPaid = 0;
+          const availCredit = Number(state.credits[sub.id] || 0);
+          if (availCredit > 0) {
+            autoPaid = Math.min(availCredit, prof.price);
+            state.credits[sub.id] = availCredit - autoPaid;
+          }
+          state.invoices.push({
+            id: `inv-${month.replace('-', '').slice(2)}${String(Math.floor(100 + Math.random() * 899))}`,
+            subId: sub.id,
+            month,
+            amount: prof.price,
+            paid: autoPaid,
+            createdAt: nowDatetimeLocal().replace('T', ' ')
+          });
+          created++;
+        }
+      });
+      saveState();
+      renderAll();
+      if (created > 0) showToast(`تم توليد ${created} فاتورة جديدة لشهر ${MONTH_NAMES[month] || month}`);
+      else showToast('جميع فواتير هذا الشهر مولدة مسبقاً', 'info');
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+
+    document.getElementById('global-month-select').addEventListener('change', (e) => {
+      currentMonth = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('btn-quick-add').addEventListener('click', () => openSubModal());
+    document.getElementById('btn-open-add-sub').addEventListener('click', () => openSubModal());
+    document.getElementById('btn-open-import-ppp').addEventListener('click', () => openModal('modal-import-ppp'));
+    document.getElementById('btn-dash-generate-inv').addEventListener('click', () => generateInvoicesForMonth(currentMonth));
+    document.getElementById('btn-generate-invoices').addEventListener('click', () => generateInvoicesForMonth(currentMonth));
+    document.getElementById('btn-dash-unpaid').addEventListener('click', () => {
+      subFilter = 'unpaid';
+      document.querySelectorAll('#sub-filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === 'unpaid'));
+      switchTab('subscribers');
+    });
+    document.getElementById('btn-see-all-subs').addEventListener('click', () => switchTab('subscribers'));
+
+    document.getElementById('sub-search').addEventListener('input', renderSubscribers);
+
+    document.querySelectorAll('#sub-filter-chips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        subFilter = chip.dataset.filter;
+        document.querySelectorAll('#sub-filter-chips .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        renderSubscribers();
+      });
+    });
+
+    document.querySelectorAll('#inv-filter-chips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        invFilter = chip.dataset.invFilter;
+        document.querySelectorAll('#inv-filter-chips .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        renderInvoices();
+      });
+    });
+
+    document.querySelectorAll('#ledger-filter-chips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        ledgerFilter = chip.dataset.ledgerFilter;
+        document.querySelectorAll('#ledger-filter-chips .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        renderLedger();
+      });
+    });
+
+    // Delegated click actions
+    document.body.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const subId = btn.dataset.subId;
+
+      if (action === 'pay') openPayModal(subId);
+      if (action === 'edit-sub') openSubModal(getSubscriber(subId));
+      if (action === 'delete-sub') {
+        state.subscribers = state.subscribers.filter(s => s.id !== subId);
+        state.invoices = state.invoices.filter(i => i.subId !== subId);
+        saveState();
+        renderAll();
+        showToast('تم حذف المشترك');
+      }
+      if (action === 'toggle') {
+        const sub = getSubscriber(subId);
+        if (sub) {
+          sub.status = sub.status === 'active' ? 'disabled' : 'active';
+          saveState();
+          renderAll();
+          showToast(sub.status === 'active' ? `تم تفعيل ${sub.username}` : `تم فصل ${sub.username}`, sub.status === 'active' ? 'success' : 'info');
+        }
+      }
+      if (action === 'invoice') {
+        let inv = getMonthInvoiceForSub(subId, currentMonth);
+        if (!inv) {
+          const prof = getProfile(getSubscriber(subId).profileId);
+          inv = { id: `inv-tmp-${Date.now()}`, subId, month: currentMonth, amount: prof.price, paid: 0, createdAt: nowDatetimeLocal().replace('T', ' ') };
+          state.invoices.push(inv);
+          saveState();
+        }
+        openInvoiceModal(inv);
+      }
+      if (action === 'view-inv') {
+        const inv = state.invoices.find(i => i.id === btn.dataset.invId);
+        if (inv) openInvoiceModal(inv);
+      }
+      if (action === 'exec-sch') {
+        const sch = state.scheduled.find(x => x.id === btn.dataset.schId);
+        if (sch) {
+          applyPayment(sch.subId, sch.amount, sch.month, 1, nowDatetimeLocal().replace('T', ' '), `تحصيل مجدول: ${sch.note || ''}`, true);
+          state.scheduled = state.scheduled.filter(x => x.id !== sch.id);
+          saveState();
+          renderAll();
+          showToast('تم تسجيل الدفعة المجدولة');
+        }
+      }
+      if (action === 'del-sch') {
+        state.scheduled = state.scheduled.filter(x => x.id !== btn.dataset.schId);
+        saveState();
+        renderLedger();
+        showToast('تم حذف الجدولة');
+      }
+      if (action === 'edit-profile-price') {
+        const prof = state.profiles.find(p => p.id === btn.dataset.profileId);
+        if (prof) {
+          prof.price = Number(prof.price) + 1;
+          saveState();
+          renderSettings();
+          showToast(`تم تحديث سعر ${prof.name} إلى ${fmtMoney(prof.price)}`);
+        }
+      }
+    });
+
+    // Save Subscriber Form
+    document.getElementById('form-subscriber').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('sub-id').value;
+      const payload = {
+        name: document.getElementById('sub-name').value.trim(),
+        username: document.getElementById('sub-username').value.trim(),
+        phone: document.getElementById('sub-phone').value.trim(),
+        profileId: document.getElementById('sub-profile').value,
+        status: document.getElementById('sub-status').value,
+        notes: document.getElementById('sub-notes').value.trim()
+      };
+      if (id) {
+        const idx = state.subscribers.findIndex(s => s.id === id);
+        if (idx >= 0) state.subscribers[idx] = { ...state.subscribers[idx], ...payload };
+        showToast('تم تحديث بيانات المشترك');
+      } else {
+        const newId = 's' + Date.now();
+        state.subscribers.unshift({ id: newId, ...payload });
+        const prof = getProfile(payload.profileId);
+        state.invoices.push({
+          id: `inv-${Date.now().toString().slice(-5)}`,
+          subId: newId,
+          month: currentMonth,
+          amount: prof.price,
+          paid: 0,
+          createdAt: nowDatetimeLocal().replace('T', ' ')
+        });
+        showToast('تمت إضافة المشترك وإنشاء فاتورته');
+      }
+      saveState();
+      closeModal('modal-subscriber');
+      renderAll();
+    });
+
+    function applyPayment(subId, amount, startMonth, monthsCount, dt, note, autoEnable) {
+      const sub = getSubscriber(subId);
+      if (!sub) return;
+      const prof = getProfile(sub.profileId);
+      let left = Number(amount);
+
+      const startIdx = Math.max(0, MONTH_ORDER.indexOf(startMonth));
+      for (let i = 0; i < monthsCount; i++) {
+        const m = MONTH_ORDER[startIdx + i] || startMonth;
+        let inv = getMonthInvoiceForSub(subId, m);
+        if (!inv) {
+          inv = { id: `inv-${m.replace('-', '').slice(2)}${Math.floor(100 + Math.random() * 899)}`, subId, month: m, amount: prof.price, paid: 0, createdAt: dt };
+          state.invoices.push(inv);
+        }
+        const need = Math.max(0, Number(inv.amount) - Number(inv.paid));
+        if (left > 0 && need > 0) {
+          const payHere = Math.min(left, need);
+          inv.paid = Number(inv.paid) + payHere;
+          left -= payHere;
+        }
+      }
+      if (left > 0) {
+        state.credits[subId] = Number(state.credits[subId] || 0) + left;
+      }
+      if (autoEnable) sub.status = 'active';
+      state.ledger.push({
+        id: 'l' + Date.now(),
+        subId,
+        type: 'payment',
+        amount: Number(amount),
+        month: startMonth,
+        monthsCount,
+        datetime: dt,
+        note: note || `تحصيل ${monthsCount > 1 ? monthsCount + ' أشهر' : 'شهري'}`
+      });
+    }
+
+    // Payment Form
+    document.getElementById('form-payment').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const subId = document.getElementById('pay-sub-id').value;
+      const type = document.getElementById('pay-type').value;
+      const amount = Number(document.getElementById('pay-amount').value);
+      const startMonth = document.getElementById('pay-start-month').value;
+      const monthsCount = Math.max(1, Number(document.getElementById('pay-months-count').value || 1));
+      const dt = (document.getElementById('pay-datetime').value || nowDatetimeLocal()).replace('T', ' ');
+      const autoEnable = document.getElementById('pay-auto-enable').checked;
+      const note = document.getElementById('pay-note').value.trim();
+
+      if (type === 'payment') {
+        applyPayment(subId, amount, startMonth, monthsCount, dt, note, autoEnable);
+        showToast('تم تسجيل الدفعة وتحديث الرصيد');
+      } else {
+        let inv = getMonthInvoiceForSub(subId, startMonth);
+        if (!inv) {
+          inv = { id: `inv-ch-${Date.now().toString().slice(-4)}`, subId, month: startMonth, amount: amount, paid: 0, createdAt: dt };
+          state.invoices.push(inv);
+        } else {
+          inv.amount = Number(inv.amount) + amount;
+        }
+        state.ledger.push({ id: 'l' + Date.now(), subId, type: 'charge', amount, month: startMonth, monthsCount: 1, datetime: dt, note: note || 'قيد دين / رسم إضافي' });
+        showToast('تم تسجيل القيد (عليه)');
+      }
+
+      saveState();
+      closeModal('modal-payment');
+      renderAll();
+    });
+
+    // Schedule Payment Modal
+    document.getElementById('btn-open-schedule-modal').addEventListener('click', () => {
+      document.getElementById('sch-sub-id').innerHTML = state.subscribers.map(s => `<option value="${s.id}">${s.name} (${s.username})</option>`).join('');
+      document.getElementById('sch-datetime').value = nowDatetimeLocal();
+      document.getElementById('sch-month').value = currentMonth;
+      openModal('modal-schedule');
+    });
+
+    document.getElementById('form-schedule').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.scheduled.unshift({
+        id: 'sch' + Date.now(),
+        subId: document.getElementById('sch-sub-id').value,
+        amount: Number(document.getElementById('sch-amount').value),
+        month: document.getElementById('sch-month').value,
+        datetime: document.getElementById('sch-datetime').value,
+        note: document.getElementById('sch-note').value.trim()
+      });
+      saveState();
+      closeModal('modal-schedule');
+      ledgerFilter = 'scheduled';
+      document.querySelectorAll('#ledger-filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.ledgerFilter === 'scheduled'));
+      renderLedger();
+      showToast('تمت جدولة الدفعة بنجاح');
+    });
+
+    // Copy MikroTik Export Command
+    document.getElementById('btn-copy-cmd-export').addEventListener('click', () => {
+      copyTextSafe('/ppp export terse');
+    });
+
+    // Helper: parse key=value pairs from RouterOS add/print lines
+    function parseRosAttrs(line) {
+      const attrs = {};
+      const regex = /([a-zA-Z0-9_-]+)=("([^"]*)"|[^\s]+)/g;
+      let m;
+      while ((m = regex.exec(line)) !== null) {
+        attrs[m[1].toLowerCase()] = m[3] !== undefined ? m[3] : m[2];
+      }
+      return attrs;
+    }
+
+    function extractPhone(text) {
+      if (!text) return '';
+      const m = text.match(/(?:\+?963|0)?9\d{8}/) || text.match(/\d{9,13}/);
+      return m ? m[0].replace(/^\+/, '') : '';
+    }
+
+    function parseMikrotikPayload(rawText) {
+      const profiles = [];
+      const secrets = [];
+      let section = '';
+      let pendingComment = '';
+
+      const lines = rawText.split(/\r?\n/);
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (line.startsWith('#')) continue;
+        if (line.startsWith(';;;')) {
+          pendingComment = line.slice(3).trim();
+          continue;
+        }
+        if (/^\/ppp\s+profile\b/i.test(line) && !/\badd\b/i.test(line)) { section = 'profile'; continue; }
+        if (/^\/ppp\s+secret\b/i.test(line) && !/\badd\b/i.test(line)) { section = 'secret'; continue; }
+        if (/^\/[a-z]/i.test(line) && !/^\/ppp\s+(profile|secret)\s+add\b/i.test(line)) { section = 'other'; continue; }
+
+        if (/^\/ppp\s+profile\s+add\b/i.test(line) || (section === 'profile' && (/^add\b/i.test(line) || /rate-limit=/i.test(line)))) {
+          const attrs = parseRosAttrs(line);
+          if (attrs.name) {
+            profiles.push({
+              name: attrs.name,
+              speed: attrs['rate-limit'] || attrs['remote-address'] || 'غير محدد'
+            });
+          }
+          pendingComment = '';
+          continue;
+        }
+
+        if (/^\/ppp\s+secret\s+add\b/i.test(line) || (section === 'secret' && (/^add\b/i.test(line) || (/name=/i.test(line) && /profile=/i.test(line)))) || (/name=/i.test(line) && /profile=/i.test(line))) {
+          const attrs = parseRosAttrs(line);
+          if (attrs.name) {
+            const comment = attrs.comment || pendingComment || '';
+            const phone = extractPhone(comment);
+            const cleanName = comment ? comment.replace(phone, '').replace(/[()\-–—]/g, ' ').trim() : attrs.name;
+            secrets.push({
+              username: attrs.name,
+              name: cleanName || attrs.name,
+              profileName: attrs.profile || 'default',
+              phone,
+              disabled: attrs.disabled === 'yes' || attrs.disabled === 'true',
+              comment
+            });
+          }
+          pendingComment = '';
+          continue;
+        }
+
+        // Fallback CSV line: Name,Username,Profile,Phone
+        if (line.includes(',') && !line.includes('=')) {
+          const parts = line.split(',').map(x => x.trim().replace(/^"|"$/g, ''));
+          if (parts.length >= 2 && parts[1] && parts[0] !== 'الاسم') {
+            secrets.push({
+              name: parts[0] || parts[1],
+              username: parts[1],
+              profileName: parts[2] || (state.profiles[0] ? state.profiles[0].name : 'default'),
+              phone: parts[3] || '',
+              disabled: false,
+              comment: 'مستورد عبر CSV'
+            });
+          }
+        }
+      }
+      return { profiles, secrets };
+    }
+
+    function updateImportPreview() {
+      const txt = document.getElementById('import-ppp-text').value;
+      const badge = document.getElementById('import-preview-badge');
+      if (!txt.trim()) {
+        badge.classList.add('hidden');
+        return;
+      }
+      const { profiles, secrets } = parseMikrotikPayload(txt);
+      badge.classList.remove('hidden');
+      badge.textContent = `تم اكتشاف: ${profiles.length} باقة (/ppp profile) • ${secrets.length} حساب مشترك (/ppp secret)`;
+    }
+
+    document.getElementById('import-ppp-text').addEventListener('input', updateImportPreview);
+
+    document.getElementById('input-import-ppp-file').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('import-ppp-text').value = reader.result || '';
+        updateImportPreview();
+        showToast(`تمت قراءة الملف: ${file.name}`, 'info');
+      };
+      reader.readAsText(file);
+    });
+
+    // Confirm Import PPPoE Profiles & Secrets
+    document.getElementById('btn-confirm-import-ppp').addEventListener('click', () => {
+      const raw = document.getElementById('import-ppp-text').value;
+      const defaultPrice = Number(document.getElementById('import-default-price').value || 10);
+      const shouldUpdate = document.getElementById('import-opt-update').checked;
+      const autoInvoice = document.getElementById('import-opt-invoices').checked;
+
+      const { profiles, secrets } = parseMikrotikPayload(raw);
+      if (profiles.length === 0 && secrets.length === 0) {
+        showToast('لم يتم العثور على باقات أو حسابات صالحة في النص', 'error');
+        return;
+      }
+
+      let addedProfiles = 0, updatedProfiles = 0;
+      let addedSubs = 0, updatedSubs = 0;
+
+      function ensureProfile(name, speed = 'غير محدد') {
+        let existing = state.profiles.find(p => p.name.toLowerCase() === name.toLowerCase());
+        if (!existing) {
+          existing = {
+            id: 'p' + Date.now() + Math.floor(Math.random() * 9999),
+            name,
+            speed,
+            price: defaultPrice
+          };
+          state.profiles.push(existing);
+          addedProfiles++;
+        } else if (shouldUpdate && speed && speed !== 'غير محدد') {
+          existing.speed = speed;
+          updatedProfiles++;
+        }
+        return existing;
+      }
+
+      profiles.forEach(p => ensureProfile(p.name, p.speed));
+
+      secrets.forEach(sec => {
+        const prof = ensureProfile(sec.profileName || 'default');
+        const existingSub = state.subscribers.find(s => s.username.toLowerCase() === sec.username.toLowerCase());
+        if (existingSub) {
+          if (shouldUpdate) {
+            existingSub.profileId = prof.id;
+            existingSub.status = sec.disabled ? 'disabled' : 'active';
+            if (sec.phone && !existingSub.phone) existingSub.phone = sec.phone;
+            if (sec.comment && !existingSub.notes) existingSub.notes = sec.comment;
+            updatedSubs++;
+          }
+        } else {
+          const newId = 's' + Date.now() + Math.floor(Math.random() * 9999);
+          state.subscribers.unshift({
+            id: newId,
+            name: sec.name || sec.username,
+            username: sec.username,
+            phone: sec.phone || '',
+            profileId: prof.id,
+            status: sec.disabled ? 'disabled' : 'active',
+            notes: sec.comment || 'مستورد من ميكروتك'
+          });
+          addedSubs++;
+          if (autoInvoice && !sec.disabled) {
+            state.invoices.push({
+              id: `inv-${currentMonth.replace('-', '').slice(2)}${Math.floor(100 + Math.random() * 899)}`,
+              subId: newId,
+              month: currentMonth,
+              amount: prof.price,
+              paid: 0,
+              createdAt: nowDatetimeLocal().replace('T', ' ')
+            });
+          }
+        }
+      });
+
+      saveState();
+      closeModal('modal-import-ppp');
+      document.getElementById('import-ppp-text').value = '';
+      document.getElementById('import-preview-badge').classList.add('hidden');
+      renderAll();
+      showToast(`استيراد ناجح: +${addedProfiles} باقة • +${addedSubs} مشترك (تحديث: ${updatedSubs})`);
+    });
+
+    // Invoice buttons
+    document.getElementById('btn-inv-print').addEventListener('click', () => window.print());
+    document.getElementById('btn-inv-copy').addEventListener('click', () => copyTextSafe(activeInvoiceText));
+
+    // Settings buttons
+    document.getElementById('btn-save-settings').addEventListener('click', () => {
+      state.settings.brandName = document.getElementById('set-brand-name').value.trim() || 'العليوي نت';
+      state.settings.currency = document.getElementById('set-currency').value;
+      state.settings.winStart = Number(document.getElementById('set-win-start').value || 1);
+      state.settings.winEnd = Number(document.getElementById('set-win-end').value || 4);
+      state.settings.waTemplate = document.getElementById('set-wa-template').value;
+      saveState();
+      renderAll();
+      showToast('تم حفظ الإعدادات');
+    });
+
+    document.getElementById('btn-save-mt').addEventListener('click', () => {
+      state.mikrotik = {
+        host: document.getElementById('mt-host').value.trim(),
+        port: document.getElementById('mt-port').value.trim(),
+        user: document.getElementById('mt-user').value.trim(),
+        mode: document.getElementById('mt-mode').value
+      };
+      saveState();
+      showToast('تم حفظ بيانات راوتر ميكروتك');
+    });
+
+    document.getElementById('btn-gen-mt-script').addEventListener('click', () => {
+      const unpaidInvs = state.invoices.filter(i => i.month === currentMonth && Number(i.paid) < Number(i.amount));
+      const lines = [`# سكربت فصل غير المسددين لشهر ${MONTH_NAMES[currentMonth] || currentMonth}`];
+      unpaidInvs.forEach(inv => {
+        const sub = getSubscriber(inv.subId);
+        if (sub) {
+          lines.push(`/ppp secret disable [find name="${sub.username}"]`);
+          lines.push(`/ppp active remove [find name="${sub.username}"]`);
+        }
+      });
+      if (unpaidInvs.length === 0) lines.push('# جميع المشتركين مسددين لهذا الشهر');
+      document.getElementById('mt-script-output').value = lines.join('\n');
+      openModal('modal-script');
+    });
+
+    document.getElementById('btn-copy-script').addEventListener('click', () => {
+      copyTextSafe(document.getElementById('mt-script-output').value);
+    });
+
+    document.getElementById('btn-add-profile').addEventListener('click', () => {
+      const n = state.profiles.length + 1;
+      state.profiles.push({ id: 'p' + Date.now(), name: `Package-${n}`, speed: `${n * 4} Mbps`, price: 10 + n * 2 });
+      saveState();
+      renderSettings();
+      showToast('تمت إضافة باقة جديدة');
+    });
+
+    // Exports & Backup
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      downloadFile(`alolowi_net_backup_${currentMonth}.json`, JSON.stringify(state, null, 2), 'application/json');
+      showToast('تم تصدير النسخة الاحتياطية JSON');
+    });
+
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.subscribers || !parsed.profiles) throw new Error('invalid');
+          state = parsed;
+          saveState();
+          renderAll();
+          showToast('تمت استعادة النسخة الاحتياطية بنجاح');
+        } catch (err) {
+          showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function exportCsv(filename, rows) {
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(filename, csv, 'text/csv;charset=utf-8');
+    }
+
+    document.getElementById('btn-export-inv-csv').addEventListener('click', () => {
+      const rows = [['رقم الفاتورة', 'المشترك', 'اليوزر', 'الشهر', 'القيمة', 'المدفوع', 'المتبقي']];
+      state.invoices.filter(i => i.month === currentMonth).forEach(inv => {
+        const sub = getSubscriber(inv.subId);
+        rows.push([inv.id, sub ? sub.name : '', sub ? sub.username : '', inv.month, inv.amount, inv.paid, Math.max(0, inv.amount - inv.paid)]);
+      });
+      exportCsv(`invoices_${currentMonth}.csv`, rows);
+      showToast('تم تصدير الفواتير بصيغة CSV');
+    });
+
+    document.getElementById('btn-export-full-csv').addEventListener('click', () => {
+      const rows = [['الاسم', 'اليوزر', 'الباقة', 'الهاتف', 'الحالة', 'الرصيد']];
+      state.subscribers.forEach(sub => {
+        const prof = getProfile(sub.profileId);
+        rows.push([sub.name, sub.username, prof.name, sub.phone || '', sub.status === 'active' ? 'مفعل' : 'مفصول', getSubBalance(sub.id)]);
+      });
+      exportCsv(`subscribers_${currentMonth}.csv`, rows);
+      showToast('تم تصدير تقرير المشتركين CSV');
+    });
+
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      state = defaultState();
+      saveState();
+      renderAll();
+      showToast('تمت إعادة تعيين البيانات التجريبية');
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
