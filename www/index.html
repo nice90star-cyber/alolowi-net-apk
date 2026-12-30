@@ -567,6 +567,18 @@
           </button>
         </div>
 
+        <!-- Package Classification & Monthly Paid/Unpaid Breakdown -->
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-purple-600"></i>
+              تصنيف الباقات والدافعين حسب الشهر
+            </div>
+            <button type="button" id="btn-clear-pkg-filter" class="hidden text-[10px] font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full">إظهار كل الباقات</button>
+          </div>
+          <div id="package-stats-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
         <!-- Monthly Paid vs Unpaid Charts -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
@@ -615,11 +627,33 @@
             <h2 class="text-base font-bold text-slate-900">السجل المالي (له / عليه) والجدولة</h2>
             <p class="text-xs text-slate-500">توثيق الحركات، توزيع التجديد لأشهر مستقبلية، والدفعات المجدولة بالساعة والدقيقة.</p>
           </div>
-          <button id="btn-open-schedule-modal"
+          <div class="flex gap-2 shrink-0">
+            <button id="btn-open-expense-modal"
+              class="px-3 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="minus-circle" class="w-3.5 h-3.5"></i>
+              مصروف
+            </button>
+            <button id="btn-open-schedule-modal"
             class="px-3 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl flex items-center gap-1.5 transition shrink-0">
             <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
             جدولة دفعة
           </button>
+          </div>
+        </div>
+        <!-- Monthly Profit Summary Strip (Revenue - Expenses = Net Profit) -->
+        <div class="grid grid-cols-3 gap-2 text-center pt-1">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+            <div class="text-[10px] font-bold text-emerald-700">الإيرادات</div>
+            <div class="text-sm font-black text-emerald-800" id="ledger-profit-rev">0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-2">
+            <div class="text-[10px] font-bold text-rose-700">المصاريف</div>
+            <div class="text-sm font-black text-rose-800" id="ledger-profit-exp">0</div>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-2">
+            <div class="text-[10px] font-bold text-sky-700">صافي الربح</div>
+            <div class="text-sm font-black text-sky-900" id="ledger-profit-net">0</div>
+          </div>
         </div>
 
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="ledger-filter-chips">
@@ -627,6 +661,7 @@
           <button data-ledger-filter="payment" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">الدفعات (له)</button>
           <button data-ledger-filter="charge" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">الاستحقاقات (عليه)</button>
           <button data-ledger-filter="scheduled" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">المجدولة القادمة</button>
+          <button data-ledger-filter="expenses" class="chip shrink-0 px-3 py-1.5 text-xs font-bold rounded-full border border-rose-200 bg-rose-50 text-rose-700">المصاريف</button>
         </div>
       </div>
 
@@ -817,12 +852,16 @@
           <div class="space-y-2">
             <input id="gdrive-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr"
               class="w-full px-3 py-2 text-[11px] bg-white border border-blue-200 rounded-xl focus:outline-none focus:border-blue-500" />
-            <div class="grid grid-cols-2 gap-2">
-              <button id="btn-gdrive-script-upload" class="px-3 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="btn-gdrive-script-upload" class="px-2 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold rounded-xl flex items-center justify-center gap-1 transition">
                 <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
-                رفع دائم إلى Drive
+                رفع لـ Drive
               </button>
-              <button id="btn-gdrive-save-url" class="px-3 py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-900 text-xs font-bold rounded-xl transition">حفظ الرابط</button>
+              <button id="btn-gdrive-script-restore" class="px-2 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold rounded-xl flex items-center justify-center gap-1 transition">
+                <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+                استعادة من Drive
+              </button>
+              <button id="btn-gdrive-save-url" class="px-2 py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-bold rounded-xl transition">حفظ الرابط</button>
             </div>
           </div>
           <div class="flex flex-wrap gap-2 pt-1 border-t border-blue-200/70">
@@ -1313,6 +1352,54 @@
     </div>
   </div>
 
+  <!-- MODAL: Record Operational Expense -->
+  <div id="modal-expense" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-[32px] sm:rounded-[28px] shadow-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">تسجيل مصروف تشغيلي</h3>
+        <button data-close-modal="modal-expense" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-expense" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">التصنيف</label>
+            <select id="exp-category" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="خط الإنترنت الرئيسي">خط الإنترنت الرئيسي</option>
+              <option value="كهرباء وطاقة">كهرباء وطاقة</option>
+              <option value="صيانة أبراج وروابط">صيانة أبراج وروابط</option>
+              <option value="رواتب / تحصيل">رواتب / تحصيل</option>
+              <option value="مصاريف أخرى">مصاريف أخرى</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">المبلغ *</label>
+            <input id="exp-amount" required type="number" step="0.01" min="0.1" class="w-full px-3 py-2.5 bg-rose-50 border border-rose-200 rounded-xl font-bold text-rose-900" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">عن شهر</label>
+            <select id="exp-month" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"></select>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">التاريخ</label>
+            <input id="exp-date" type="date" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">ملاحظة</label>
+          <input id="exp-note" type="text" placeholder="مثال: اشتراك الخط الشهري / بطاريات برج" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="submit" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl">حفظ المصروف</button>
+          <button type="button" data-close-modal="modal-expense" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
 
@@ -1344,7 +1431,7 @@
     }
 
     function populateMonthSelects() {
-      const ids = ['global-month-select', 'pay-start-month', 'sch-month'];
+      const ids = ['global-month-select', 'pay-start-month', 'sch-month', 'exp-month'];
       ids.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1464,6 +1551,7 @@
     let subSort = 'status';
     const expandedSubs = new Set();
     let invFilter = 'all';
+    let selectedPkgFilter = '';
     let ledgerFilter = 'all';
     let revenueChart = null;
     let profilesChart = null;
@@ -1967,8 +2055,45 @@
 
       renderPaymentCharts(paidRows.length, partialRows.length, unpaidRows.length);
 
+      // Render Package Classification Cards (with Paid/Unpaid per package for selected month)
+      const pkgGrid = document.getElementById('package-stats-grid');
+      const clearPkgBtn = document.getElementById('btn-clear-pkg-filter');
+      if (clearPkgBtn) clearPkgBtn.classList.toggle('hidden', !selectedPkgFilter);
+      if (pkgGrid) {
+        pkgGrid.innerHTML = state.profiles.map(p => {
+          const pRows = allRows.filter(r => r.prof.id === p.id);
+          const pPaid = pRows.filter(r => r.status === 'paid');
+          const pUnpaid = pRows.filter(r => r.status !== 'paid');
+          const pCollected = pRows.reduce((a, r) => a + r.paid, 0);
+          const pRem = pRows.reduce((a, r) => a + r.rem, 0);
+          const pPct = pRows.length > 0 ? Math.round((pPaid.length / pRows.length) * 100) : 0;
+          const isSel = selectedPkgFilter === p.id;
+          return `
+            <button type="button" data-action="filter-pkg" data-profile-id="${p.id}"
+              class="text-right rounded-2xl p-3 border-2 transition ${isSel ? 'border-purple-600 bg-purple-50/70 shadow-sm' : 'border-slate-200 bg-slate-50/80 hover:border-purple-300'} space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-900 truncate">${p.name}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 shrink-0">${pRows.length} مشترك</span>
+              </div>
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-emerald-700">✔ دافعين: ${pPaid.length} (${fmtMoney(pCollected)})</span>
+                <span class="text-rose-700">✖ لم يدفع: ${pUnpaid.length} (${fmtMoney(pRem)})</span>
+              </div>
+              <div class="w-full h-2 bg-rose-200 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${pPct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[9px] text-slate-500">
+                <span>${p.speed || '-'} • ${fmtMoney(p.price)}/شهر</span>
+                <span class="font-bold text-emerald-700">${pPct}% تحصيل</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
       const q = (document.getElementById('inv-search').value || '').trim().toLowerCase();
       const filtered = allRows.filter(r => {
+        if (selectedPkgFilter && r.prof.id !== selectedPkgFilter) return false;
         if (invFilter !== 'all' && r.status !== invFilter) return false;
         if (q) {
           const hay = `${r.sub.name} ${r.sub.username} ${r.prof.name} ${r.sub.phone || ''}`.toLowerCase();
@@ -2027,9 +2152,40 @@
       }).join('');
     }
 
-    // Render Ledger & Scheduled
+    // Render Ledger, Expenses & Net Profit
     function renderLedger() {
+      if (!Array.isArray(state.expenses)) state.expenses = [];
+      const mRev = state.invoices.filter(i => i.month === currentMonth).reduce((a, i) => a + Number(i.paid), 0);
+      const mExp = state.expenses.filter(x => x.month === currentMonth).reduce((a, x) => a + Number(x.amount), 0);
+      const mNet = mRev - mExp;
+      const revEl = document.getElementById('ledger-profit-rev');
+      const expEl = document.getElementById('ledger-profit-exp');
+      const netEl = document.getElementById('ledger-profit-net');
+      if (revEl) revEl.textContent = fmtMoney(mRev);
+      if (expEl) expEl.textContent = fmtMoney(mExp);
+      if (netEl) netEl.textContent = fmtMoney(mNet);
+
       const listEl = document.getElementById('ledger-list');
+      if (ledgerFilter === 'expenses') {
+        const exps = state.expenses.filter(x => x.month === currentMonth).reverse();
+        if (exps.length === 0) {
+          listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">لا توجد مصاريف مسجلة لشهر ${getMonthLabel(currentMonth)}.</div>`;
+          return;
+        }
+        listEl.innerHTML = exps.map(x => `
+          <div class="bg-white rounded-2xl p-3.5 border border-rose-200 shadow-sm flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900">${x.category}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5"><span dir="ltr">${x.date}</span>${x.note ? ' • ' + x.note : ''}</div>
+            </div>
+            <div class="text-left shrink-0 space-y-1">
+              <div class="text-sm font-bold text-rose-600">-${fmtMoney(x.amount)}</div>
+              <button data-action="del-expense" data-exp-id="${x.id}" class="text-[10px] text-rose-500 font-bold hover:underline">حذف</button>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
 
       if (ledgerFilter === 'scheduled') {
         if (state.scheduled.length === 0) {
@@ -2569,6 +2725,18 @@
         else expandedSubs.add(subId);
         renderSubscribers();
         if (window.lucide) lucide.createIcons();
+      }
+      if (action === 'filter-pkg') {
+        const pid = btn.dataset.profileId;
+        selectedPkgFilter = selectedPkgFilter === pid ? '' : pid;
+        renderInvoices();
+        if (window.lucide) lucide.createIcons();
+      }
+      if (action === 'del-expense') {
+        state.expenses = (state.expenses || []).filter(x => x.id !== btn.dataset.expId);
+        saveState();
+        renderLedger();
+        showToast('تم حذف المصروف', 'info');
       }
       if (action === 'detail-sub') {
         openSubDetailModal(subId);
@@ -3160,6 +3328,66 @@
     });
 
     // Google Drive Backup Handlers (Permanent Apps Script Webhook + Quick Share + Optional OAuth)
+    document.getElementById('btn-clear-pkg-filter').addEventListener('click', () => {
+      selectedPkgFilter = '';
+      renderInvoices();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('btn-open-expense-modal').addEventListener('click', () => {
+      populateMonthSelects();
+      document.getElementById('exp-month').value = currentMonth;
+      document.getElementById('exp-date').value = nowDatetimeLocal().split('T')[0];
+      openModal('modal-expense');
+    });
+
+    document.getElementById('form-expense').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!Array.isArray(state.expenses)) state.expenses = [];
+      state.expenses.push({
+        id: 'exp' + Date.now(),
+        category: document.getElementById('exp-category').value,
+        amount: Number(document.getElementById('exp-amount').value),
+        month: document.getElementById('exp-month').value,
+        date: document.getElementById('exp-date').value || nowDatetimeLocal().split('T')[0],
+        note: document.getElementById('exp-note').value.trim()
+      });
+      saveState();
+      closeModal('modal-expense');
+      document.getElementById('form-expense').reset();
+      ledgerFilter = 'expenses';
+      document.querySelectorAll('#ledger-filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.ledgerFilter === 'expenses'));
+      renderLedger();
+      showToast('تم تسجيل المصروف وتحديث صافي الربح');
+    });
+
+    document.getElementById('btn-gdrive-script-restore').addEventListener('click', async () => {
+      const url = (document.getElementById('gdrive-script-url').value || state.gdriveScriptUrl || '').trim();
+      const statusEl = document.getElementById('gdrive-status');
+      const setGDStatus = (msg, ok = true) => {
+        statusEl.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+        statusEl.classList.add(...(ok ? ['bg-emerald-50', 'text-emerald-800', 'border-emerald-200'] : ['bg-rose-50', 'text-rose-800', 'border-rose-200']));
+        statusEl.textContent = msg;
+      };
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        setGDStatus('ألصق رابط Google Apps Script Web App الصحيح أولاً.', false);
+        showToast('أدخل رابط Apps Script أولاً', 'error');
+        return;
+      }
+      showToast('جاري استعادة آخر نسخة من Google Drive...', 'info');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=latest`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        applyRestoredJson(text);
+        setGDStatus('تمت استعادة آخر نسخة احتياطية من Google Drive بنجاح ✅', true);
+      } catch (err) {
+        setGDStatus('تعذّرت الاستعادة. تأكد من إضافة دالة doGet(e) إلى كود Google Apps Script ونشر إصدار جديد (New deployment).', false);
+        showToast('تعذّرت الاستعادة من Google Drive', 'error');
+      }
+    });
+
     document.getElementById('btn-gdrive-save-url').addEventListener('click', () => {
       state.gdriveScriptUrl = (document.getElementById('gdrive-script-url').value || '').trim();
       saveState();
