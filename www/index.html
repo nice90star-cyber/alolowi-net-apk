@@ -12,23 +12,26 @@
   <style>
     :root {
       --app-font-scale: 1;
-      --oneui-bg: #eef2f9;
-      --oneui-card: #ffffff;
-      --oneui-text: #0f172a;
-      --oneui-muted: #64748b;
-      --oneui-border: rgba(15, 23, 42, 0.06);
-      --oneui-accent: #0b63f6;
-      --oneui-accent-soft: #e6f0ff;
-      --oneui-dock: rgba(255, 255, 255, 0.88);
-      --oneui-header: rgba(238, 242, 249, 0.84);
-      --oneui-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --oneui-bg: #f1f5fc;
+      --oneui-card: rgba(255, 255, 255, 0.94);
+      --oneui-text: #0d1321;
+      --oneui-muted: #5c6880;
+      --oneui-border: rgba(37, 99, 235, 0.08);
+      --oneui-accent: #1a6dff;
+      --oneui-accent-soft: #e3eeff;
+      --oneui-dock: rgba(255, 255, 255, 0.80);
+      --oneui-header: rgba(241, 245, 252, 0.78);
+      --oneui-shadow: 0 12px 30px -12px rgba(26, 61, 138, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
     }
     html {
       font-size: calc(16px * var(--app-font-scale));
       scroll-behavior: smooth;
     }
     body.dark-ui {
-      --oneui-bg: #000000;
+      --oneui-bg: #050608;
+      background-image:
+        radial-gradient(at 18% 4%, rgba(59, 130, 246, 0.16) 0px, transparent 48%),
+        radial-gradient(at 84% 12%, rgba(124, 58, 237, 0.14) 0px, transparent 46%);
       --oneui-card: #16181d;
       --oneui-text: #f8fafc;
       --oneui-muted: #94a3b8;
@@ -43,16 +46,42 @@
     body {
       font-family: system-ui, -apple-system, "Segoe UI", "Roboto", Tahoma, Arial, sans-serif;
       background-color: var(--oneui-bg);
+      background-image:
+        radial-gradient(at 15% 4%, rgba(59, 130, 246, 0.11) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(139, 92, 246, 0.10) 0px, transparent 46%),
+        radial-gradient(at 50% 96%, rgba(14, 165, 233, 0.09) 0px, transparent 48%);
+      background-attachment: fixed;
       color: var(--oneui-text);
       margin: 0;
       padding-bottom: 112px;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
-    /* One UI rounded tactile cards */
+    /* One UI 9.5 inspired soft squircle glass cards + tactile feedback */
     main .bg-white {
       background-color: var(--oneui-card) !important;
-      border-radius: 26px !important;
+      border-radius: 28px !important;
       border-color: var(--oneui-border) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    main button.bg-white:active,
+    main button.rounded-2xl:active,
+    main button.rounded-3xl:active {
+      transform: scale(0.975);
+    }
+    nav.oneui-dock {
+      backdrop-filter: blur(22px) saturate(185%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.55) !important;
+      box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+    }
+    body.dark-ui nav.oneui-dock {
+      border-color: rgba(255, 255, 255, 0.10) !important;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(26, 109, 255, 0.14), rgba(99, 102, 241, 0.12)) !important;
+    }
       box-shadow: var(--oneui-shadow) !important;
     }
     body.dark-ui .text-slate-900,
@@ -219,6 +248,12 @@
     <!-- TAB 1: DASHBOARD / MONTHLY STATS -->
     <section id="tab-dashboard" class="tab-view active space-y-4">
 
+      <!-- Automatic Voltage / Temp / CPU Alert Banner -->
+      <div id="mt-alert-banner" class="hidden rounded-2xl px-3.5 py-2.5 bg-gradient-to-l from-rose-600 to-red-600 text-white text-xs font-extrabold shadow-md flex items-center gap-2 animate-pulse">
+        <span class="text-base leading-none">⚠️</span>
+        <span id="mt-alert-text" class="flex-1 leading-snug">تنبيه من الميكروتك</span>
+      </div>
+
       <!-- MikroTik Live Telemetry Grid (Inspired by User Reference Screenshots) -->
       <div class="bg-white rounded-3xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -287,6 +322,62 @@
             --:--:-- --/--/----
           </div>
         </div>
+      </div>
+
+      <!-- Live 1ether1 Speed Chart (Last 30 Samples) -->
+      <div class="bg-white rounded-3xl p-3.5 border border-slate-200 shadow-sm space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>منحنى سرعة <span class="font-mono text-blue-600" id="chart-wan-iface-lbl">1ether1</span> المباشر</span>
+          </div>
+          <span class="text-[10px] font-bold text-slate-400">آخر 30 قراءة حية</span>
+        </div>
+        <div class="h-32 w-full">
+          <canvas id="chart-live-wan"></canvas>
+        </div>
+      </div>
+
+      <!-- MikroTik Pro Tools Strip (Top 10 • Rogue Detector • Ping Tool) -->
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" id="btn-open-top-consumers" class="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1 text-center hover:border-orange-300 transition">
+          <span class="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-sm font-black">🔥</span>
+          <span class="text-[10.5px] font-extrabold text-slate-800 whitespace-nowrap">أعلى 10 سحباً</span>
+          <span class="text-[9.5px] font-bold text-orange-600" id="tool-top-badge">الآن</span>
+        </button>
+        <button type="button" id="btn-open-rogue-sessions" class="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1 text-center hover:border-rose-300 transition">
+          <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-black">🛡️</span>
+          <span class="text-[10.5px] font-extrabold text-slate-800 whitespace-nowrap">غير مسجّلين</span>
+          <span class="text-[9.5px] font-bold text-emerald-600" id="tool-rogue-badge">0 حساب</span>
+        </button>
+        <button type="button" id="btn-open-mt-ping" class="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1 text-center hover:border-sky-300 transition">
+          <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-black">📶</span>
+          <span class="text-[10.5px] font-extrabold text-slate-800 whitespace-nowrap">فحص Ping</span>
+          <span class="text-[9.5px] font-bold text-sky-600">سريع</span>
+        </button>
+        <button type="button" id="btn-open-suspend-page" class="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1 text-center hover:border-rose-300 transition">
+          <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-black">⛔</span>
+          <span class="text-[10.5px] font-extrabold text-slate-800 whitespace-nowrap">صفحة الفصل</span>
+          <span class="text-[9.5px] font-bold text-amber-600">والتقييد</span>
+        </button>
+        <button type="button" id="btn-open-mt-logs" class="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1 text-center hover:border-indigo-300 transition">
+          <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-black">📜</span>
+          <span class="text-[10.5px] font-extrabold text-slate-800 whitespace-nowrap">سجل الأحداث</span>
+          <span class="text-[9.5px] font-bold text-indigo-600">Log حي</span>
+        </button>
+        <button type="button" id="btn-open-mt-interfaces" class="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1 text-center hover:border-teal-300 transition">
+          <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-sm font-black">📡</span>
+          <span class="text-[10.5px] font-extrabold text-slate-800 whitespace-nowrap">المنافذ</span>
+          <span class="text-[9.5px] font-bold text-teal-600">Netwatch</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="btn-open-mt-neighbors" class="py-2.5 px-3 rounded-2xl bg-gradient-to-l from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-[11.5px] font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition whitespace-nowrap">
+          <span>🛰️</span><span>قطع البث (Neighbors)</span>
+        </button>
+        <button type="button" id="btn-open-mt-daily-backup" class="py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-[11.5px] font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition whitespace-nowrap">
+          <span>☁️</span><span>باك اب يومي Drive</span>
+        </button>
       </div>
 
       <!-- Interactive Current-Month Payment Summary Card (Tap any stat to open details) -->
@@ -1045,9 +1136,17 @@
           </div>
         </div>
         <div>
+          <label class="block text-slate-600 font-medium mb-1">كلمة مرور PPPoE (اختياري للمزامنة مع الميكروتك)</label>
+          <input id="sub-mt-pass" type="text" dir="ltr" placeholder="اتركه فارغاً للإبقاء على كلمة المرور الحالية" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono focus:outline-none focus:border-sky-500" />
+        </div>
+        <div>
           <label class="block text-slate-600 font-medium mb-1">ملاحظات / عنوان / نقطة الربط</label>
           <input id="sub-notes" type="text" placeholder="مثال: قطاع شرقي - نانو ستيشن M5" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500" />
         </div>
+        <label class="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 cursor-pointer">
+          <input id="sub-mt-sync" type="checkbox" checked class="w-4 h-4 accent-blue-600" />
+          <span class="text-[11px] font-bold text-blue-900">مزامنة الحساب مباشرةً مع الميكروتك (إنشاء / تحديث الباقة والحالة)</span>
+        </label>
         <div class="flex gap-2 pt-2">
           <button type="submit" class="flex-1 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl transition">حفظ المشترك</button>
           <button type="button" data-close-modal="modal-subscriber" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl">إلغاء</button>
@@ -1486,18 +1585,28 @@
   </div>
 
   <!-- MODAL: WhatsApp Unpaid Reminder Queue -->
-  <div id="modal-wa-queue" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-[32px] sm:rounded-[28px] shadow-2xl max-h-[88vh] overflow-y-auto p-5 space-y-3">
-      <div class="flex items-center justify-between">
+  <div id="modal-wa-queue" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#065f46,#059669,#10b981)">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">تذكير غير المسددين عبر واتساب</h3>
-          <p class="text-[11px] text-slate-500" id="wa-queue-subtitle">اضغط «إرسال» بجانب كل مشترك لفتح محادثته برسالة جاهزة.</p>
+          <h3 class="text-base font-extrabold">طابور تذكير واتساب الجماعي (يوم 3)</h3>
+          <p class="text-[10.5px] text-emerald-100 mt-0.5" id="wa-queue-subtitle">إرسال آمن ومتسلسل مع تتبع من تم تذكيرهم هذا الشهر</p>
         </div>
-        <button data-close-modal="modal-wa-queue" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <button data-close-modal="modal-wa-queue" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
       </div>
-      <div id="wa-queue-list" class="space-y-2 max-h-[55vh] overflow-y-auto"></div>
+      <div class="p-4 space-y-2.5 overflow-y-auto">
+        <div id="wa-day3-banner" class="rounded-2xl px-3 py-2 text-[11px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-900"></div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-wa-send-next" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm">إرسال والتالي ←</button>
+          <button type="button" id="btn-wa-reset-sent" class="px-3 py-2.5 rounded-2xl bg-white border border-slate-200 text-[11px] font-bold text-slate-600">تصفير</button>
+        </div>
+        <div class="flex items-center gap-1.5 text-[11px] font-bold" id="wa-filter-chips">
+          <button type="button" data-wa-filter="unsent" class="chip active px-3 py-1 rounded-full bg-emerald-600 text-white">لم يُرسل بعد</button>
+          <button type="button" data-wa-filter="sent" class="chip px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700">تم الإرسال</button>
+          <button type="button" data-wa-filter="all" class="chip px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700">الكل</button>
+        </div>
+        <div id="wa-queue-list" class="space-y-2 max-h-[50vh] overflow-y-auto"></div>
+      </div>
     </div>
   </div>
 
@@ -1581,6 +1690,194 @@
 
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
+
+
+  <!-- MODAL: Top 10 Live Consumers -->
+  <div id="modal-top-consumers" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[88vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#9a3412,#ea580c,#f59e0b)">
+        <div>
+          <h3 class="text-base font-extrabold">🔥 أعلى 10 مشتركين استهلاكاً الآن</h3>
+          <div class="text-[10.5px] text-orange-100 mt-0.5">مرتبون حسب سرعة السحب الحالية من الميكروتك</div>
+        </div>
+        <button data-close-modal="modal-top-consumers" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div id="top-consumers-list" class="p-4 overflow-y-auto space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Rogue / Unregistered Active Sessions Detector -->
+  <div id="modal-rogue-sessions" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[88vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#881337,#e11d48,#f43f5e)">
+        <div>
+          <h3 class="text-base font-extrabold">🛡️ كاشف الحسابات غير المسجّلة</h3>
+          <div class="text-[10.5px] text-rose-100 mt-0.5">جلسات PPPoE متصلة حالياً وغير موجودة في دفتر المحاسبة</div>
+        </div>
+        <button data-close-modal="modal-rogue-sessions" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div id="rogue-sessions-list" class="p-4 overflow-y-auto space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Mini MikroTik Ping Tool -->
+  <div id="modal-mt-ping" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-md rounded-t-[30px] sm:rounded-[28px] shadow-2xl overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#0f172a,#0284c7,#38bdf8)">
+        <div>
+          <h3 class="text-base font-extrabold">📶 أداة فحص Ping من الميكروتك</h3>
+          <div class="text-[10.5px] text-sky-100 mt-0.5">اختبر استجابة الإنترنت أو جهاز أي مشترك مباشرةً</div>
+        </div>
+        <button data-close-modal="modal-mt-ping" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="flex gap-2">
+          <input id="ping-target-input" type="text" dir="ltr" value="8.8.8.8" placeholder="8.8.8.8 أو IP المشترك" class="flex-1 px-3 py-2.5 bg-white border border-slate-200 rounded-xl font-mono font-bold text-slate-900 focus:outline-none focus:border-sky-500" />
+          <button type="button" id="btn-run-mt-ping" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold shrink-0">فحص</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-ping-preset="8.8.8.8" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-[10.5px] font-bold text-slate-700">8.8.8.8</button>
+          <button type="button" data-ping-preset="1.1.1.1" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-[10.5px] font-bold text-slate-700">1.1.1.1</button>
+          <button type="button" data-ping-preset="google.com" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-[10.5px] font-bold text-slate-700">google.com</button>
+        </div>
+        <div id="ping-result-box" class="rounded-2xl bg-slate-900 text-emerald-300 font-mono text-[11px] p-3 min-h-[84px] whitespace-pre-wrap leading-relaxed" dir="ltr">اضغط «فحص» لبدء Ping عبر الميكروتك...</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL: Suspension Page & 128k Renewal Mode Generator -->
+  <div id="modal-suspend-page" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#78350f,#d97706,#f59e0b)">
+        <div>
+          <h3 class="text-base font-extrabold">⛔ صفحة فصل الخدمة ووضع التجديد</h3>
+          <div class="text-[10.5px] text-amber-100 mt-0.5">صفحة إشعار عربية + سكربت RouterOS v7 + تقييد 128k</div>
+        </div>
+        <button data-close-modal="modal-suspend-page" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-600 font-bold text-[10.5px] mb-1">اسم الشبكة</label>
+            <input id="sus-brand" type="text" value="العليوي نت" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-bold text-[10.5px] mb-1">رقم واتساب للتجديد</label>
+            <input id="sus-phone" type="text" dir="ltr" placeholder="9639xxxxxxxx" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-mono font-bold" />
+          </div>
+        </div>
+        <div class="rounded-2xl p-4 text-white text-center space-y-1.5 shadow-sm" style="background:linear-gradient(135deg,#0f172a,#b91c1c)">
+          <div class="text-2xl">📡</div>
+          <div class="font-extrabold text-sm" id="sus-prev-brand">العليوي نت — تنبيه انتهاء الاشتراك</div>
+          <div class="text-[11px] text-rose-100">عزيزي المشترك، انتهى موعد سداد اشتراكك الشهري. يرجى التجديد لإعادة تفعيل الخدمة فوراً.</div>
+          <div class="inline-block mt-1 px-3 py-1 rounded-full bg-emerald-500 text-white text-[10.5px] font-bold">تواصل للتجديد عبر واتساب</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-copy-sus-html" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">نسخ HTML الصفحة</button>
+          <button type="button" id="btn-copy-sus-script" class="py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold">نسخ سكربت التوجيه</button>
+          <button type="button" id="btn-copy-128k-script" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">سكربت تقييد 128k</button>
+          <button type="button" id="btn-push-unpaid-list" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">دفع القائمة للراوتر</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Live MikroTik Log Viewer -->
+  <div id="modal-mt-logs" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[88vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#1e1b4b,#4338ca,#6366f1)">
+        <div>
+          <h3 class="text-base font-extrabold">📜 سجل أحداث الميكروتك (Log)</h3>
+          <div class="text-[10.5px] text-indigo-100 mt-0.5">آخر 50 حدثاً مباشرةً من الراوتر</div>
+        </div>
+        <button data-close-modal="modal-mt-logs" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-3 bg-white border-b border-slate-200 flex gap-2">
+        <input id="mt-log-filter" type="text" placeholder="تصفية (مثل: pppoe, error, failed)..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500" />
+        <button type="button" id="btn-refresh-mt-logs" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">تحديث</button>
+      </div>
+      <div id="mt-logs-list" class="p-3 overflow-y-auto space-y-1.5 text-[11px] bg-slate-900 text-slate-200 font-mono flex-1" dir="ltr"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Interfaces & Netwatch Live Status -->
+  <div id="modal-mt-interfaces" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[88vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#134e4a,#0f766e,#14b8a6)">
+        <div>
+          <h3 class="text-base font-extrabold">📡 المنافذ والخطوط (Interfaces &amp; Netwatch)</h3>
+          <div class="text-[10.5px] text-teal-100 mt-0.5">حالة المنافذ والأخطاء ومراقبة استقرار الخطوط</div>
+        </div>
+        <button data-close-modal="modal-mt-interfaces" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs flex-1">
+        <div class="flex justify-end">
+          <button type="button" id="btn-refresh-mt-ifaces" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white font-bold text-[11px]">تحديث الآن</button>
+        </div>
+        <div id="mt-netwatch-section" class="space-y-1.5"></div>
+        <div id="mt-interfaces-list" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL: MikroTik Neighbors Monitor (Grouped by Ethernet Interface) -->
+  <div id="modal-mt-neighbors" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#0c4a6e,#0284c7,#06b6d4)">
+        <div>
+          <h3 class="text-base font-extrabold">🛰️ قطع البث المتصلة (IP Neighbors)</h3>
+          <div class="text-[10.5px] text-cyan-100 mt-0.5">فرز حسب كل منفذ Ethernet مع فتح IP مباشرةً بالمتصفح</div>
+        </div>
+        <button data-close-modal="modal-mt-neighbors" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-3 bg-white border-b border-slate-200 space-y-2">
+        <div class="flex gap-2">
+          <input id="mt-nb-search" type="text" placeholder="ابحث بالاسم، IP، MAC أو نوع القطعة..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-cyan-500" />
+          <button type="button" id="btn-refresh-mt-neighbors" class="px-3 py-2 rounded-xl bg-cyan-600 text-white text-xs font-bold shrink-0">تحديث</button>
+        </div>
+        <div id="mt-nb-iface-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-[11px] font-bold"></div>
+      </div>
+      <div id="mt-neighbors-list" class="p-3.5 overflow-y-auto space-y-2 text-xs flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Daily Auto MikroTik Backup to Google Drive -->
+  <div id="modal-mt-daily-backup" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#0f172a,#1e3a8a,#2563eb)">
+        <div>
+          <h3 class="text-base font-extrabold">☁️ النسخ الاحتياطي اليومي لميكروتك</h3>
+          <div class="text-[10.5px] text-blue-100 mt-0.5">حفظ Backup على الراوتر ورفعه تلقائياً إلى Google Drive</div>
+        </div>
+        <button data-close-modal="modal-mt-daily-backup" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-xs">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <div>
+              <div class="font-extrabold text-slate-900">تفعيل النسخ اليومي التلقائي</div>
+              <div class="text-[10.5px] text-slate-500">يُنفَّذ مرة واحدة كل يوم عند فتح التطبيق وأنت متصل بالشبكة</div>
+            </div>
+            <input id="chk-mt-auto-backup" type="checkbox" class="w-5 h-5 accent-blue-600 shrink-0" />
+          </label>
+          <div id="mt-backup-status-box" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] text-slate-600 font-bold"></div>
+        </div>
+        <button type="button" id="btn-run-mt-backup-now" class="w-full py-3 rounded-2xl bg-gradient-to-l from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold shadow-sm">
+          💾 تنفيذ باك اب + رفع الآن إلى Google Drive
+        </button>
+        <button type="button" id="btn-run-mt-backup" class="w-full py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-800 font-bold">
+          حفظ Backup على ذاكرة الميكروتك فقط
+        </button>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
+          <div class="font-extrabold text-amber-900">⏰ جدولة يومية دائمة داخل الميكروتك نفسه (حتى والهاتف مغلق)</div>
+          <p class="text-[10.5px] text-amber-800 leading-relaxed">انسخ هذا السكربت وضعه في Terminal داخل WinBox لإنشاء نسخة يومية تلقائية الساعة 3:00 فجراً:</p>
+          <button type="button" id="btn-copy-mt-daily-sched" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px]">نسخ سكربت الجدولة اليومية</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     const STORAGE_KEY = 'alolowi_net_pro_v1';
@@ -2031,6 +2328,13 @@
     let liveWanRxBps = 0;
     let liveWanTxBps = 0;
 
+    function formatBytes(bytes) {
+      const b = Math.max(0, Number(bytes || 0));
+      if (b < 1048576) return `${(b / 1024).toFixed(0)} KB`;
+      if (b < 1073741824) return `${(b / 1048576).toFixed(1)} MB`;
+      return `${(b / 1073741824).toFixed(2)} GB`;
+    }
+
     function formatBps(bps) {
       const n = Math.max(0, Number(bps || 0));
       if (n < 1000) return `${Math.round(n)} ب/ثا`;
@@ -2188,7 +2492,10 @@
             <!-- Clickable IP & Session Meta -->
             <div class="grid grid-cols-2 gap-2 text-[11px]">
               <div class="rounded-xl bg-white/10 px-2.5 py-2">
-                <div class="text-[9.5px] text-slate-300">عنوان IP (اضغط لفتحه)</div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[9.5px] text-slate-300">عنوان IP</span>
+                  ${sess.ip ? `<button type="button" id="btn-live-ping-one" class="px-1.5 py-0.5 rounded bg-sky-500/30 hover:bg-sky-500/50 text-[9px] font-bold text-sky-200">Ping</button>` : ''}
+                </div>
                 ${ipHtml}
               </div>
               <div class="rounded-xl bg-white/10 px-2.5 py-2">
@@ -2196,6 +2503,7 @@
                 <div class="font-mono font-bold text-amber-300 mt-0.5" dir="ltr">${escHtml(sess.uptime || '—')}</div>
               </div>
             </div>
+            ${(sess.rxBytes || sess.txBytes) ? `<div class="text-[10px] text-slate-300 flex justify-between pt-0.5 border-t border-white/10"><span>استهلاك الجلسة (↓ / ↑)</span><span class="font-mono font-bold text-emerald-300" dir="ltr">${formatBytes(sess.rxBytes)} / ${formatBytes(sess.txBytes)}</span></div>` : ''}
             ${sess.callerId ? `<div class="text-[10px] text-slate-300 flex justify-between pt-0.5 border-t border-white/10"><span>MAC / Caller-ID</span><span class="font-mono" dir="ltr">${escHtml(sess.callerId)}</span></div>` : ''}
           </div>
         `;
@@ -2203,6 +2511,14 @@
       const refBtn = document.getElementById('btn-live-refresh-one');
       if (refBtn) {
         refBtn.addEventListener('click', () => refreshSingleSubscriberTraffic(sub));
+      }
+      const pingOneBtn = document.getElementById('btn-live-ping-one');
+      if (pingOneBtn && sess && sess.ip) {
+        pingOneBtn.addEventListener('click', () => {
+          document.getElementById('ping-target-input').value = sess.ip;
+          openModal('modal-mt-ping');
+          runMikrotikPing(sess.ip);
+        });
       }
     }
 
@@ -2283,10 +2599,17 @@
                 // RouterOS dynamic PPPoE queue names look like "<pppoe-username>"
                 const match = rawName.match(/<pppoe-(.+?)>/);
                 const uname = match ? match[1].trim() : rawName.trim();
-                if (uname && nextMap[uname] && q.rate) {
-                  const r = parseQueueRate(q.rate);
-                  nextMap[uname].txBps = r.txBps;
-                  nextMap[uname].rxBps = r.rxBps;
+                if (uname && nextMap[uname]) {
+                  if (q.rate) {
+                    const r = parseQueueRate(q.rate);
+                    nextMap[uname].txBps = r.txBps;
+                    nextMap[uname].rxBps = r.rxBps;
+                  }
+                  if (q.bytes) {
+                    const bp = String(q.bytes).split('/');
+                    nextMap[uname].txBytes = Number(bp[0]) || 0;
+                    nextMap[uname].rxBytes = Number(bp[1]) || 0;
+                  }
                 }
               });
             }
@@ -2305,6 +2628,7 @@
         const now = new Date();
         liveLastUpdated = [now.getHours(), now.getMinutes(), now.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
         updateLiveHeaderUI();
+        updateRogueBadgeUI();
         try { renderSubscribers(); } catch (re) { console.error('renderSubscribers error:', re); }
         if (liveActiveDetailSubId) {
           const detailModal = document.getElementById('modal-sub-detail');
@@ -2777,7 +3101,7 @@
           return `
             <div class="bg-white rounded-2xl p-3.5 border border-amber-200 shadow-sm flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-900">${sub ? sub.name : 'مشترك محذوف'} — <span class="text-emerald-700">${fmtMoney(sch.amount)}</span></div>
+                <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">${sub ? `<button type="button" data-action="detail-sub" data-sub-id="${sub.id}" class="font-extrabold text-blue-700 hover:text-blue-500 hover:underline text-right">${escHtml(sub.name)}</button>` : 'مشترك محذوف'} — <span class="text-emerald-700">${fmtMoney(sch.amount)}</span></div>
                 <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
                   <span class="font-mono bg-amber-50 text-amber-800 px-1.5 py-0.5 rounded" dir="ltr">${sch.datetime.replace('T', ' ')}</span>
                   <span>عن ${MONTH_NAMES[sch.month] || sch.month}</span>
@@ -2809,13 +3133,16 @@
         const sub = getSubscriber(item.subId);
         const isPay = item.type === 'payment';
         return `
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 ${isPay ? 'border-r-4 border-r-emerald-500' : 'border-r-4 border-r-rose-500'} shadow-sm flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl ${isPay ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'} flex items-center justify-center shrink-0">
                 <i data-lucide="${isPay ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-900 truncate">${sub ? sub.name : 'مشترك'}</div>
+                ${sub
+                  ? `<button type="button" data-action="detail-sub" data-sub-id="${sub.id}" class="text-xs font-extrabold text-blue-700 hover:text-blue-500 hover:underline truncate block max-w-full text-right">${escHtml(sub.name)}</button>`
+                  : `<div class="text-xs font-bold text-slate-900 truncate">مشترك محذوف</div>`
+                }
                 <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
                   <span dir="ltr" class="font-mono">${item.datetime}</span>
                   <span>• ${((item.isGeneral || !item.month) ? 'بدون شهر (رصيد حر)' : (MONTH_NAMES[item.month] || item.month))}</span>
@@ -3687,6 +4014,12 @@
       saveState();
       closeModal('modal-subscriber');
       renderAll();
+      const doSync = document.getElementById('sub-mt-sync') && document.getElementById('sub-mt-sync').checked;
+      const mtPass = document.getElementById('sub-mt-pass') ? document.getElementById('sub-mt-pass').value.trim() : '';
+      if (doSync && state.mikrotik && (state.mikrotik.host || '').trim()) {
+        syncMikrotikUpsertSecret(payload, mtPass);
+      }
+      if (document.getElementById('sub-mt-pass')) document.getElementById('sub-mt-pass').value = '';
     });
 
     function applyPayment(subId, amount, startMonth, monthsCount, dt, note, autoEnable, customUnitPrice = null) {
@@ -4693,6 +5026,7 @@ ${jsonStr}
           if (row && (row['rx-bits-per-second'] !== undefined || row['tx-bits-per-second'] !== undefined)) {
             liveWanRxBps = Number(row['rx-bits-per-second'] || 0);
             liveWanTxBps = Number(row['tx-bits-per-second'] || 0);
+            pushWanHistorySample(liveWanRxBps, liveWanTxBps);
             return true;
           }
         }
@@ -4823,6 +5157,7 @@ ${jsonStr}
             const tempItem = arr.find(x => String(x.name || '').toLowerCase().includes('temp'));
             if (voltItem && voltItem.value != null) document.getElementById('mt-volt-val').textContent = voltItem.value + ' V';
             if (tempItem && tempItem.value != null) document.getElementById('mt-temp-val').textContent = tempItem.value + '°C';
+            checkMikrotikHealthAlerts(resource['cpu-load'], voltItem ? voltItem.value : null, tempItem ? tempItem.value : null);
           }
         } catch (he) { /* optional */ }
 
@@ -4868,25 +5203,103 @@ ${jsonStr}
       btn.addEventListener('click', () => switchTab(btn.dataset.quickNav));
     });
 
-    document.getElementById('tile-wa-queue-btn').addEventListener('click', () => {
+    let waFilter = 'unsent';
+    function getWaSentKey() { return `alolowi_wa_sent_${currentMonth}`; }
+    function getWaSentSet() {
+      try { return new Set(JSON.parse(localStorage.getItem(getWaSentKey()) || '[]')); }
+      catch (e) { return new Set(); }
+    }
+    function markWaSent(subId) {
+      const s = getWaSentSet();
+      s.add(subId);
+      localStorage.setItem(getWaSentKey(), JSON.stringify([...s]));
+    }
+    function renderWaQueue() {
+      const sentSet = getWaSentSet();
       const unpaidRows = getMonthPaymentRows(currentMonth).filter(r => r.status !== 'paid');
-      document.getElementById('wa-queue-subtitle').textContent = `${unpaidRows.length} مشترك غير مسدد لشهر ${getMonthLabel(currentMonth)}`;
+      const sentCount = unpaidRows.filter(r => sentSet.has(r.sub.id)).length;
+      const unsentCount = unpaidRows.length - sentCount;
+      document.getElementById('wa-queue-subtitle').textContent = `${unpaidRows.length} غير مسدّد • تم إرسال ${sentCount} • متبقي ${unsentCount}`;
+
+      const today = new Date().getDate();
+      const dayBanner = document.getElementById('wa-day3-banner');
+      if (dayBanner) {
+        if (today === 3) {
+          dayBanner.textContent = '📅 اليوم هو الثالث من الشهر — الموعد المثالي لإرسال تذكير الاشتراك الجماعي!';
+        } else {
+          const daysLeft = today < 3 ? (3 - today) : null;
+          dayBanner.textContent = daysLeft !== null
+            ? `📅 يتبقى ${daysLeft === 1 ? 'يوم واحد' : daysLeft + ' أيام'} على موعد التذكير في الثالث من الشهر.`
+            : `📅 يمكنك إرسال التذكير الآن لأي مشترك لم يسدّد بعد (${unsentCount} متبقٍ).`;
+        }
+      }
+
+      document.querySelectorAll('#wa-filter-chips .chip').forEach(c => {
+        const act = c.dataset.waFilter === waFilter;
+        c.className = act
+          ? 'chip active px-3 py-1 rounded-full bg-emerald-600 text-white'
+          : 'chip px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700';
+      });
+
+      const shown = unpaidRows.filter(r => {
+        const isSent = sentSet.has(r.sub.id);
+        if (waFilter === 'unsent') return !isSent;
+        if (waFilter === 'sent') return isSent;
+        return true;
+      });
       const listEl = document.getElementById('wa-queue-list');
       if (unpaidRows.length === 0) {
         listEl.innerHTML = `<div class="py-6 text-center text-xs font-bold text-emerald-700">جميع المشتركين مسددين هذا الشهر! 🎉</div>`;
+      } else if (shown.length === 0) {
+        listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">لا توجد عناصر ضمن هذا الفلتر.</div>`;
       } else {
-        listEl.innerHTML = unpaidRows.map(r => `
-          <div class="flex items-center justify-between gap-2 bg-rose-50 border border-rose-200 rounded-2xl px-3 py-2.5 text-xs">
-            <div class="min-w-0">
-              <div class="font-bold text-rose-950 truncate">${r.sub.name}</div>
-              <div class="text-[11px] text-rose-700">المتبقي: ${fmtMoney(r.rem)} • <span dir="ltr">${r.sub.phone || 'بدون رقم'}</span></div>
+        listEl.innerHTML = shown.map(r => {
+          const isSent = sentSet.has(r.sub.id);
+          const hasPhone = (r.sub.phone || '').trim().length >= 7;
+          return `
+            <div class="flex items-center justify-between gap-2 ${isSent ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-rose-200'} border rounded-2xl px-3 py-2.5 text-xs shadow-sm">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 truncate flex items-center gap-1.5">
+                  ${isSent ? '<span class="text-emerald-600">✓</span>' : ''}
+                  <button type="button" data-action="detail-sub" data-sub-id="${r.sub.id}" class="text-blue-700 hover:underline truncate">${escHtml(r.sub.name)}</button>
+                </div>
+                <div class="text-[10.5px] text-slate-500 mt-0.5">المتبقي: <strong class="text-rose-700">${fmtMoney(r.rem)}</strong> • <span dir="ltr">${escHtml(r.sub.phone || 'بدون رقم')}</span></div>
+              </div>
+              ${hasPhone
+                ? `<a href="${buildWhatsAppUrl(r.sub, r.rem, getMonthLabel(currentMonth))}" target="_blank" rel="noopener" data-wa-mark="${r.sub.id}" class="px-3 py-1.5 rounded-xl ${isSent ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-500 text-white'} font-bold shrink-0">${isSent ? 'إعادة' : 'إرسال'}</a>`
+                : `<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[10px] font-bold shrink-0">بدون رقم</span>`
+              }
             </div>
-            <a href="${buildWhatsAppUrl(r.sub, r.rem, getMonthLabel(currentMonth))}" target="_blank" rel="noopener"
-               class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shrink-0">إرسال</a>
-          </div>
-        `).join('');
+          `;
+        }).join('');
+        listEl.querySelectorAll('[data-wa-mark]').forEach(a => {
+          a.addEventListener('click', () => {
+            markWaSent(a.dataset.waMark);
+            setTimeout(renderWaQueue, 300);
+          });
+        });
       }
+    }
+
+    document.getElementById('tile-wa-queue-btn').addEventListener('click', () => {
+      renderWaQueue();
       openModal('modal-wa-queue');
+    });
+    document.querySelectorAll('#wa-filter-chips .chip').forEach(c => {
+      c.addEventListener('click', () => { waFilter = c.dataset.waFilter; renderWaQueue(); });
+    });
+    document.getElementById('btn-wa-reset-sent').addEventListener('click', () => {
+      localStorage.removeItem(getWaSentKey());
+      renderWaQueue();
+      showToast('تم تصفير حالة الإرسال لهذا الشهر');
+    });
+    document.getElementById('btn-wa-send-next').addEventListener('click', () => {
+      const sentSet = getWaSentSet();
+      const next = getMonthPaymentRows(currentMonth).find(r => r.status !== 'paid' && !sentSet.has(r.sub.id) && (r.sub.phone || '').trim().length >= 7);
+      if (!next) { showToast('لا يوجد مشترك متبقٍ برقم هاتف غير مُرسل له ✅'); return; }
+      markWaSent(next.sub.id);
+      renderWaQueue();
+      window.open(buildWhatsAppUrl(next.sub, next.rem, getMonthLabel(currentMonth)), '_blank', 'noopener');
     });
 
     // Multi-sheet Excel (.xlsx) Export with CSV Fallback
@@ -5107,6 +5520,596 @@ ${jsonStr}
     });
     document.getElementById('btn-report-copy-text').addEventListener('click', () => copyTextSafe(latestReportText));
 
+    // ==================== MIKROTIK PRO COMMAND CENTER ====================
+    let liveWanHistoryLabels = [];
+    let liveWanHistoryRx = []; // Mbps
+    let liveWanHistoryTx = []; // Mbps
+    let liveWanChart = null;
+
+    function pushWanHistorySample(rxBps, txBps) {
+      const now = new Date();
+      const lbl = `${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      liveWanHistoryLabels.push(lbl);
+      liveWanHistoryRx.push(Number((Number(rxBps || 0) / 1000000).toFixed(2)));
+      liveWanHistoryTx.push(Number((Number(txBps || 0) / 1000000).toFixed(2)));
+      if (liveWanHistoryLabels.length > 30) {
+        liveWanHistoryLabels.shift();
+        liveWanHistoryRx.shift();
+        liveWanHistoryTx.shift();
+      }
+      const lblEl = document.getElementById('chart-wan-iface-lbl');
+      if (lblEl) lblEl.textContent = liveWanIface || '1ether1';
+      renderLiveWanChart();
+    }
+
+    function renderLiveWanChart() {
+      const canvas = document.getElementById('chart-live-wan');
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (!liveWanChart) {
+        liveWanChart = new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: liveWanHistoryLabels,
+            datasets: [
+              {
+                label: 'تحميل (Mbps)',
+                data: liveWanHistoryRx,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 0
+              },
+              {
+                label: 'رفع (Mbps)',
+                data: liveWanHistoryTx,
+                borderColor: '#0ea5e9',
+                backgroundColor: 'rgba(14, 165, 233, 0.08)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } } },
+            scales: {
+              x: { ticks: { maxTicksLimit: 6, font: { size: 9 } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { font: { size: 9 } } }
+            }
+          }
+        });
+      } else {
+        liveWanChart.data.labels = liveWanHistoryLabels;
+        liveWanChart.data.datasets[0].data = liveWanHistoryRx;
+        liveWanChart.data.datasets[1].data = liveWanHistoryTx;
+        liveWanChart.update('none');
+      }
+    }
+
+    function checkMikrotikHealthAlerts(cpuVal, voltVal, tempVal) {
+      const banner = document.getElementById('mt-alert-banner');
+      const txt = document.getElementById('mt-alert-text');
+      if (!banner || !txt) return;
+      const alerts = [];
+      const cpu = Number(cpuVal);
+      const volt = voltVal != null ? Number(voltVal) : null;
+      const temp = tempVal != null ? Number(tempVal) : null;
+      if (volt !== null && !isNaN(volt) && volt > 0 && volt < 22) alerts.push(`انخفاض الفولت: ${volt}V`);
+      if (temp !== null && !isNaN(temp) && temp > 55) alerts.push(`حرارة مرتفعة: ${temp}°C`);
+      if (!isNaN(cpu) && cpu >= 85) alerts.push(`ضغط المعالج: ${cpu}%`);
+      if (alerts.length > 0) {
+        txt.textContent = alerts.join('  •  ');
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function getRogueActiveSessions() {
+      const known = new Set(state.subscribers.map(s => String(s.username || '').trim().toLowerCase()));
+      return Object.entries(liveSessions)
+        .filter(([uname]) => !known.has(uname))
+        .map(([uname, sess]) => ({ username: uname, ...sess }));
+    }
+
+    function updateRogueBadgeUI() {
+      const badge = document.getElementById('tool-rogue-badge');
+      if (!badge) return;
+      const rogues = getRogueActiveSessions();
+      badge.textContent = `${rogues.length} حساب`;
+      badge.className = rogues.length > 0 ? 'text-[9.5px] font-extrabold text-rose-600' : 'text-[9.5px] font-bold text-emerald-600';
+    }
+
+    function openTopConsumersModal() {
+      const listEl = document.getElementById('top-consumers-list');
+      const entries = Object.entries(liveSessions)
+        .map(([uname, sess]) => {
+          const sub = state.subscribers.find(s => String(s.username || '').trim().toLowerCase() === uname);
+          return { uname, sub, sess };
+        })
+        .sort((a, b) => (b.sess.rxBps || 0) - (a.sess.rxBps || 0))
+        .slice(0, 10);
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-slate-400">لا توجد بيانات بث حي بعد. فعّل البث الحي أولاً وأنت متصل بالشبكة.</div>`;
+      } else {
+        const maxRx = Math.max(1, entries[0].sess.rxBps || 1);
+        listEl.innerHTML = entries.map((e, idx) => {
+          const pct = Math.min(100, Math.round(((e.sess.rxBps || 0) / maxRx) * 100));
+          const title = e.sub ? e.sub.name : e.uname;
+          const barCls = idx === 0 ? 'from-rose-500 to-orange-500' : idx < 3 ? 'from-orange-400 to-amber-400' : 'from-emerald-400 to-teal-500';
+          return `
+            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-[10px] font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+                  <div class="min-w-0">
+                    ${e.sub
+                      ? `<button type="button" data-action="detail-sub" data-sub-id="${e.sub.id}" class="font-extrabold text-blue-700 hover:underline truncate block text-right">${escHtml(title)}</button>`
+                      : `<div class="font-bold text-slate-800 truncate">${escHtml(title)}</div>`
+                    }
+                    <div class="text-[10px] font-mono text-slate-500 flex items-center gap-1.5" dir="ltr">
+                      <span>${escHtml(e.uname)}</span>
+                      ${e.sess.ip ? `<a href="http://${escHtml(e.sess.ip)}" target="_blank" rel="noopener" class="text-sky-600 underline font-bold">${escHtml(e.sess.ip)} ↗</a>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div class="text-left shrink-0">
+                  <div class="text-xs font-black text-emerald-700">↓ ${formatBps(e.sess.rxBps)}</div>
+                  <div class="text-[9.5px] font-bold text-sky-600">↑ ${formatBps(e.sess.txBps)}</div>${(e.sess.rxBytes || e.sess.txBytes) ? `<div class="text-[9px] font-mono text-slate-400">${formatBytes((e.sess.rxBytes || 0) + (e.sess.txBytes || 0))}</div>` : ''}
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-l ${barCls}" style="width:${Math.max(pct, e.sess.rxBps > 0 ? 5 : 0)}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      openModal('modal-top-consumers');
+    }
+
+    function openRogueSessionsModal() {
+      const listEl = document.getElementById('rogue-sessions-list');
+      const rogues = getRogueActiveSessions();
+      if (!liveHasData) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-slate-400">فعّل البث الحي أولاً لجلب قائمة المتصلين من الميكروتك.</div>`;
+      } else if (rogues.length === 0) {
+        listEl.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center text-emerald-800 font-bold">ممتاز! جميع الحسابات المتصلة حالياً مسجّلة في دفتر المحاسبة ✅</div>`;
+      } else {
+        listEl.innerHTML = rogues.map(r => `
+          <div class="bg-white rounded-2xl p-3 border border-rose-200 shadow-sm flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-mono font-extrabold text-rose-700 text-xs" dir="ltr">${escHtml(r.username)}</div>
+              <div class="text-[10px] text-slate-500 flex items-center gap-2 flex-wrap mt-0.5" dir="ltr">
+                ${r.ip ? `<a href="http://${escHtml(r.ip)}" target="_blank" rel="noopener" class="text-sky-600 underline font-bold">${escHtml(r.ip)} ↗</a>` : ''}
+                ${r.uptime ? `<span>${escHtml(r.uptime)}</span>` : ''}
+                ${r.callerId ? `<span>${escHtml(r.callerId)}</span>` : ''}
+              </div>
+            </div>
+            <button type="button" data-add-rogue="${escHtml(r.username)}" class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[10.5px] font-extrabold shrink-0 whitespace-nowrap">+ إضافة للدفتر</button>
+          </div>
+        `).join('');
+        listEl.querySelectorAll('[data-add-rogue]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const uname = btn.dataset.addRogue;
+            closeModal('modal-rogue-sessions');
+            openSubModal(null);
+            document.getElementById('sub-name').value = uname;
+            document.getElementById('sub-username').value = uname;
+          });
+        });
+      }
+      openModal('modal-rogue-sessions');
+    }
+
+    async function runMikrotikPing(target) {
+      const box = document.getElementById('ping-result-box');
+      const mt = state.mikrotik || {};
+      const host = (mt.host || '').trim();
+      const addr = String(target || '').trim();
+      if (!addr) { box.textContent = 'أدخل عنوان IP أو نطاقاً أولاً.'; return; }
+      if (!host) { box.textContent = 'أدخل عنوان IP الميكروتك في الإعدادات أولاً.'; return; }
+      box.textContent = `Pinging ${addr} (count=3) via ${host}...`;
+      const base = `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`;
+      const headers = {
+        'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`),
+        'Content-Type': 'application/json'
+      };
+      try {
+        const res = await mtFetchWithTimeout(`${base}/ping`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ address: addr, count: 3 })
+        }, 9000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        const arr = Array.isArray(rows) ? rows : [rows];
+        box.textContent = arr.map((r, i) => {
+          const seq = r.seq ?? i;
+          const time = r.time || r.status || 'timeout';
+          const loss = r['packet-loss'] != null ? ` | loss: ${r['packet-loss']}%` : '';
+          return `#${seq}  ${r.host || addr}  →  ${time}${loss}`;
+        }).join('\n') || 'لا توجد استجابة.';
+      } catch (err) {
+        box.textContent = `تعذّر تنفيذ Ping: ${err && err.message ? err.message : 'تحقق من الشبكة والصلاحية'}`;
+      }
+    }
+
+    async function syncMikrotikUpsertSecret(payload, password = '') {
+      const mt = state.mikrotik || {};
+      const host = (mt.host || '').trim();
+      if (!host || !payload || !payload.username) return;
+      const prof = getProfile(payload.profileId);
+      const base = `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`;
+      const headers = {
+        'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`),
+        'Content-Type': 'application/json'
+      };
+      try {
+        const listRes = await mtFetchWithTimeout(`${base}/ppp/secret?name=${encodeURIComponent(payload.username)}`, { headers });
+        const list = listRes.ok ? await listRes.json() : [];
+        const existing = Array.isArray(list) ? list[0] : null;
+        const body = {
+          name: payload.username,
+          service: 'pppoe',
+          profile: prof.name,
+          disabled: payload.status === 'disabled' ? 'yes' : 'no',
+          comment: payload.name + (payload.notes ? ' - ' + payload.notes : '')
+        };
+        if (password) body.password = password;
+        if (existing && existing['.id']) {
+          const pr = await mtFetchWithTimeout(`${base}/ppp/secret/${encodeURIComponent(existing['.id'])}`, {
+            method: 'PATCH', headers, body: JSON.stringify(body)
+          });
+          if (!pr.ok) throw new Error('HTTP ' + pr.status);
+          showToast(`تم تحديث ${payload.username} على الميكروتك ✅`);
+        } else {
+          if (!password) body.password = payload.username;
+          const cr = await mtFetchWithTimeout(`${base}/ppp/secret`, {
+            method: 'PUT', headers, body: JSON.stringify(body)
+          });
+          if (!cr.ok) throw new Error('HTTP ' + cr.status);
+          showToast(`تم إنشاء ${payload.username} على الميكروتك ✅`);
+        }
+      } catch (err) {
+        showToast('تم الحفظ محلياً (تحقق من صلاحية الكتابة على الميكروتك)', 'info');
+      }
+    }
+
+    // ==================== SUSPENSION PAGE, LOGS, INTERFACES & BACKUP ====================
+    let cachedMtLogs = [];
+
+    function buildSuspensionPageHtml() {
+      const brand = escHtml((document.getElementById('sus-brand')?.value || state.settings.brandName || 'العليوي نت').trim());
+      const phone = (document.getElementById('sus-phone')?.value || '').replace(/[^\d]/g, '');
+      const waLink = phone ? `https://wa.me/${phone}?text=${encodeURIComponent('مرحباً، أود تجديد اشتراكي في ' + brand)}` : '#';
+      return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${brand} — تنبيه انتهاء الاشتراك</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#0f172a,#1e1b4b,#7f1d1d);color:#fff;padding:20px}.card{max-width:400px;width:100%;background:rgba(255,255,255,.1);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.2);border-radius:28px;padding:30px 24px;text-align:center}.btn{display:inline-block;margin-top:18px;padding:12px 26px;background:#10b981;color:#fff;text-decoration:none;border-radius:16px;font-weight:800}</style></head><body><div class="card"><div style="font-size:48px">📡</div><h2>${brand}</h2><p style="line-height:1.8;opacity:.92">عزيزي المشترك، انتهت صلاحية اشتراكك الشهري أو لم يتم سداد الفاتورة بعد.<br>يرجى التجديد لإعادة تفعيل الخدمة فوراً.</p><a class="btn" href="${waLink}">تواصل عبر واتساب للتجديد</a></div></body></html>`;
+    }
+
+    function openSuspensionModal() {
+      const b = document.getElementById('sus-brand');
+      if (b) b.value = state.settings.brandName || 'العليوي نت';
+      const pb = document.getElementById('sus-prev-brand');
+      if (pb) pb.textContent = `${b.value} — تنبيه انتهاء الاشتراك`;
+      openModal('modal-suspend-page');
+    }
+
+    async function pushUnpaidAddressListToMikrotik() {
+      const mt = state.mikrotik || {};
+      const host = (mt.host || '').trim();
+      if (!host) { showToast('أدخل IP الميكروتك في الإعدادات أولاً', 'error'); return; }
+      const base = `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`;
+      const headers = {
+        'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`),
+        'Content-Type': 'application/json'
+      };
+      const unpaid = getMonthPaymentRows(currentMonth).filter(r => r.status !== 'paid');
+      let pushed = 0;
+      for (const r of unpaid) {
+        const sess = getLiveSession(r.sub.username);
+        if (!sess || !sess.ip) continue;
+        try {
+          const res = await mtFetchWithTimeout(`${base}/ip/firewall/address-list`, {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify({ list: 'unpaid', address: sess.ip, comment: `unpaid:${r.sub.username}` })
+          });
+          if (res.ok) pushed++;
+        } catch (e) { /* skip duplicate or offline */ }
+      }
+      showToast(`تم دفع ${pushed} عنوان IP لقائمة unpaid على الميكروتك ✅`);
+    }
+
+    function renderMtLogsList() {
+      const listEl = document.getElementById('mt-logs-list');
+      const q = (document.getElementById('mt-log-filter')?.value || '').trim().toLowerCase();
+      const rows = cachedMtLogs.filter(l => {
+        if (!q) return true;
+        return String(l.message || '').toLowerCase().includes(q) || String(l.topics || '').toLowerCase().includes(q);
+      });
+      if (rows.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-slate-400 py-6">لا توجد سجلات مطابقة.</div>`;
+        return;
+      }
+      listEl.innerHTML = rows.map(l => {
+        const topics = String(l.topics || '');
+        const cls = topics.includes('error') || topics.includes('critical') ? 'text-rose-300'
+          : topics.includes('warning') ? 'text-amber-300'
+          : topics.includes('pppoe') ? 'text-emerald-300' : 'text-slate-200';
+        return `<div class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 ${cls}"><span class="text-slate-400">${escHtml(l.time || '')}</span> [${escHtml(topics)}] ${escHtml(l.message || '')}</div>`;
+      }).join('');
+    }
+
+    async function loadMikrotikLogs() {
+      const listEl = document.getElementById('mt-logs-list');
+      const mt = state.mikrotik || {};
+      const host = (mt.host || '').trim();
+      if (!host) { listEl.innerHTML = `<div class="text-center text-amber-300 py-6">أدخل IP الميكروتك في الإعدادات أولاً.</div>`; return; }
+      listEl.innerHTML = `<div class="text-center text-slate-300 py-6">جارٍ جلب السجل...</div>`;
+      const base = `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`;
+      const headers = { 'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`) };
+      try {
+        const res = await mtFetchWithTimeout(`${base}/log`, { headers });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const arr = await res.json();
+        cachedMtLogs = (Array.isArray(arr) ? arr : []).slice(-50).reverse();
+        renderMtLogsList();
+      } catch (err) {
+        listEl.innerHTML = `<div class="text-center text-rose-300 py-6">تعذّر جلب السجل — تحقق من الشبكة والصلاحية.</div>`;
+      }
+    }
+
+    async function loadMikrotikInterfacesAndNetwatch() {
+      const nwEl = document.getElementById('mt-netwatch-section');
+      const ifEl = document.getElementById('mt-interfaces-list');
+      const mt = state.mikrotik || {};
+      const host = (mt.host || '').trim();
+      if (!host) { ifEl.innerHTML = `<div class="text-center text-amber-600 py-6">أدخل IP الميكروتك في الإعدادات أولاً.</div>`; return; }
+      ifEl.innerHTML = `<div class="text-center text-slate-400 py-4">جارٍ التحديث...</div>`;
+      const base = `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`;
+      const headers = { 'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`) };
+      try {
+        const nwRes = await mtFetchWithTimeout(`${base}/tool/netwatch`, { headers });
+        if (nwRes.ok) {
+          const nwArr = await nwRes.json();
+          if (Array.isArray(nwArr) && nwArr.length > 0) {
+            nwEl.innerHTML = `<div class="font-extrabold text-slate-800">مراقبة الخطوط (Netwatch)</div>` + nwArr.map(n => {
+              const up = n.status === 'up';
+              return `<div class="bg-white rounded-xl p-2.5 border ${up ? 'border-emerald-200' : 'border-rose-300'} flex items-center justify-between"><div class="min-w-0"><div class="font-mono font-bold text-slate-900" dir="ltr">${escHtml(n.host || '')}</div><div class="text-[10px] text-slate-500">${escHtml(n.comment || '')} • ${escHtml(n.since || '')}</div></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${up ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${up ? 'متصل UP' : 'منقطع DOWN'}</span></div>`;
+            }).join('');
+          } else { nwEl.innerHTML = ''; }
+        }
+      } catch (e) { nwEl.innerHTML = ''; }
+
+      try {
+        const ifRes = await mtFetchWithTimeout(`${base}/interface`, { headers });
+        if (!ifRes.ok) throw new Error('HTTP ' + ifRes.status);
+        const ifs = await ifRes.json();
+        const filtered = (Array.isArray(ifs) ? ifs : []).filter(i => !String(i.name || '').startsWith('<pppoe-'));
+        ifEl.innerHTML = `<div class="font-extrabold text-slate-800">المنافذ الرئيسية (${filtered.length})</div>` + filtered.map(i => {
+          const run = i.running === 'true' || i.running === true;
+          const errs = (Number(i['rx-error'] || 0) + Number(i['tx-drop'] || 0));
+          return `<div class="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-mono font-bold text-slate-900 truncate" dir="ltr">${escHtml(i.name || '')}</div><div class="text-[10px] text-slate-500">${escHtml(i.type || '')} • أخطاء/فقد: ${errs}</div></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${run ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${run ? 'UP' : 'DOWN'}</span></div>`;
+        }).join('');
+      } catch (err) {
+        ifEl.innerHTML = `<div class="text-center text-rose-600 py-4">تعذّر جلب المنافذ — تحقق من الشبكة.</div>`;
+      }
+    }
+
+    async function runMikrotikFlashBackup() {
+      const mt = state.mikrotik || {};
+      const host = (mt.host || '').trim();
+      if (!host) { showToast('أدخل IP الميكروتك في الإعدادات أولاً', 'error'); return; }
+      const name = `alolowi_${new Date().toISOString().slice(0, 10)}`;
+      const base = `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`;
+      const headers = {
+        'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`),
+        'Content-Type': 'application/json'
+      };
+      try {
+        const res = await mtFetchWithTimeout(`${base}/system/backup/save`, {
+          method: 'POST', headers, body: JSON.stringify({ name })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        showToast(`تم حفظ نسخة احتياطية على الراوتر باسم ${name}.backup ✅`);
+      } catch (err) {
+        showToast('تعذّر حفظ النسخة — تأكد من الشبكة وصلاحية الكتابة', 'error');
+      }
+    }
+
+    // ==================== IP NEIGHBORS MONITOR & DAILY AUTO-BACKUP ====================
+    let cachedMtNeighbors = [];
+    let selectedNbIface = 'all';
+
+    function renderMtNeighbors() {
+      const chipsEl = document.getElementById('mt-nb-iface-chips');
+      const listEl = document.getElementById('mt-neighbors-list');
+      if (!chipsEl || !listEl) return;
+
+      // Group counts by interface name
+      const ifaceCounts = {};
+      cachedMtNeighbors.forEach(n => {
+        const iface = String(n.interface || 'غير معروف').trim();
+        ifaceCounts[iface] = (ifaceCounts[iface] || 0) + 1;
+      });
+      const ifaces = Object.keys(ifaceCounts).sort((a, b) => a.localeCompare(b));
+      if (selectedNbIface !== 'all' && !ifaceCounts[selectedNbIface]) selectedNbIface = 'all';
+
+      chipsEl.innerHTML = [
+        `<button type="button" data-nb-iface="all" class="shrink-0 px-3 py-1 rounded-full ${selectedNbIface === 'all' ? 'bg-cyan-600 text-white' : 'bg-slate-100 text-slate-700'}">الكل (${cachedMtNeighbors.length})</button>`,
+        ...ifaces.map(ifc => `<button type="button" data-nb-iface="${escHtml(ifc)}" class="shrink-0 px-3 py-1 rounded-full font-mono ${selectedNbIface === ifc ? 'bg-cyan-600 text-white' : 'bg-slate-100 text-slate-700'}" dir="ltr">${escHtml(ifc)} (${ifaceCounts[ifc]})</button>`)
+      ].join('');
+      chipsEl.querySelectorAll('[data-nb-iface]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedNbIface = btn.dataset.nbIface;
+          renderMtNeighbors();
+        });
+      });
+
+      const q = (document.getElementById('mt-nb-search')?.value || '').trim().toLowerCase();
+      const rows = cachedMtNeighbors.filter(n => {
+        const iface = String(n.interface || 'غير معروف').trim();
+        if (selectedNbIface !== 'all' && iface !== selectedNbIface) return false;
+        if (!q) return true;
+        return [n.identity, n.address, n['mac-address'], n.platform, n.board, n.version, iface]
+          .some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      if (rows.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-slate-400">لا توجد قطع بث مطابقة على هذا المنفذ.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = rows.map(n => {
+        const ip = String(n.address || '').trim();
+        const mac = String(n['mac-address'] || '').trim();
+        const ident = String(n.identity || mac || 'جهاز شبكة').trim();
+        const model = [n.platform, n.board].filter(Boolean).join(' • ');
+        const iface = String(n.interface || '').trim();
+        return `
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold text-slate-900 truncate">${escHtml(ident)}</div>
+                <div class="text-[10.5px] text-slate-500 mt-0.5 truncate">${escHtml(model || 'Neighbor Device')}${n.version ? ` • v${escHtml(n.version)}` : ''}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-800 font-mono text-[10px] font-bold shrink-0" dir="ltr">${escHtml(iface || '—')}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+              <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                ${ip
+                  ? `<a href="http://${escHtml(ip)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-mono text-[11px] font-extrabold underline-offset-2" dir="ltr">${escHtml(ip)} ↗</a>`
+                  : `<span class="text-[10.5px] text-slate-400">بدون IP</span>`
+                }
+                ${mac ? `<span class="font-mono text-[9.5px] text-slate-400" dir="ltr">${escHtml(mac)}</span>` : ''}
+              </div>
+              ${ip ? `<button type="button" data-nb-ping="${escHtml(ip)}" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold shrink-0">Ping</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-nb-ping]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ip = btn.dataset.nbPing;
+          closeModal('modal-mt-neighbors');
+          document.getElementById('ping-target-input').value = ip;
+          openModal('modal-mt-ping');
+          runMikrotikPing(ip);
+        });
+      });
+    }
+
+    async function loadMikrotikNeighbors() {
+      const listEl = document.getElementById('mt-neighbors-list');
+      const mt = state.mikrotik || {};
+      const host = (mt.host || '').trim();
+      if (!host) {
+        if (listEl) listEl.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center text-amber-800 font-bold">أدخل عنوان IP الميكروتك في الإعدادات أولاً.</div>`;
+        return;
+      }
+      if (listEl) listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-slate-400">جارٍ اكتشاف قطع البث (IP Neighbors)...</div>`;
+      const base = `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`;
+      const headers = { 'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`) };
+      try {
+        const res = await mtFetchWithTimeout(`${base}/ip/neighbor`, { headers });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        cachedMtNeighbors = Array.isArray(data) ? data : [];
+        renderMtNeighbors();
+      } catch (err) {
+        if (listEl) listEl.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-6 text-center text-rose-700 font-bold">تعذّر جلب قطع البث — تحقق من الشبكة أو صلاحية القراءة.</div>`;
+      }
+    }
+
+    function updateMtBackupStatusUI() {
+      const chk = document.getElementById('chk-mt-auto-backup');
+      const box = document.getElementById('mt-backup-status-box');
+      if (chk) chk.checked = localStorage.getItem('alolowi_mt_auto_backup') === '1';
+      if (box) {
+        const lastDate = localStorage.getItem('alolowi_mt_last_backup_date') || '';
+        const lastMsg = localStorage.getItem('alolowi_mt_last_backup_msg') || 'لم يُنفَّذ بعد';
+        box.textContent = lastDate ? `آخر نسخة: ${lastDate} — ${lastMsg}` : `الحالة: ${lastMsg}`;
+      }
+    }
+
+    async function runMikrotikDailyBackupToDrive(silent = false) {
+      const mt = state.mikrotik || {};
+      const host = (mt.host || '').trim();
+      const gasUrl = (state.gdriveScriptUrl || document.getElementById('gdrive-script-url')?.value || '').trim();
+      if (!host) {
+        if (!silent) showToast('أدخل عنوان IP الميكروتك في الإعدادات أولاً', 'error');
+        return;
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      const bkpName = `alolowi_mt_${today}`;
+      const base = `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`;
+      const headers = {
+        'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`),
+        'Content-Type': 'application/json'
+      };
+      if (!silent) showToast('جارٍ حفظ نسخة الميكروتك ورفعها إلى Drive...', 'info');
+      let flashSaved = false;
+      try {
+        const res = await mtFetchWithTimeout(`${base}/system/backup/save`, {
+          method: 'POST', headers, body: JSON.stringify({ name: bkpName })
+        });
+        if (res.ok) flashSaved = true;
+      } catch (e) { /* continue to snapshot */ }
+
+      // Collect clean JSON config snapshot from RouterOS v7 REST API for Google Drive upload
+      const snapshot = {
+        app: 'AlolowiNet_MikroTik_Backup',
+        date: today,
+        routerHost: host,
+        flashBackupFile: flashSaved ? `${bkpName}.backup` : 'not-saved',
+        timestamp: new Date().toISOString()
+      };
+      const endpoints = ['system/resource', 'ppp/profile', 'ppp/secret', 'ip/pool', 'ip/firewall/nat', 'ip/firewall/address-list', 'queue/simple'];
+      for (const ep of endpoints) {
+        try {
+          const r = await mtFetchWithTimeout(`${base}/${ep}`, { headers: { 'Authorization': headers.Authorization } }, 5000);
+          if (r.ok) snapshot[ep] = await r.json();
+        } catch (e) { /* optional endpoint */ }
+      }
+
+      if (gasUrl) {
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              filename: `${bkpName}_config.json`,
+              content: JSON.stringify(snapshot, null, 2)
+            })
+          });
+          localStorage.setItem('alolowi_mt_last_backup_date', today);
+          localStorage.setItem('alolowi_mt_last_backup_msg', flashSaved ? 'تم الحفظ بالراوتر والرفع إلى Drive ✅' : 'تم الرفع إلى Drive ✅');
+          updateMtBackupStatusUI();
+          if (!silent) showToast(`تم حفظ نسخة ${today} ورفعها إلى Google Drive ✅`);
+          return;
+        } catch (e) {
+          localStorage.setItem('alolowi_mt_last_backup_date', today);
+          localStorage.setItem('alolowi_mt_last_backup_msg', flashSaved ? 'حُفظت بالراوتر (فشل رفع Drive)' : 'فشل الاتصال');
+          updateMtBackupStatusUI();
+          if (!silent) showToast('حُفظت النسخة بالراوتر لكن تعذّر الرفع إلى Drive', 'info');
+          return;
+        }
+      } else {
+        localStorage.setItem('alolowi_mt_last_backup_date', today);
+        localStorage.setItem('alolowi_mt_last_backup_msg', flashSaved ? 'حُفظت بالراوتر (أضف رابط Apps Script للرفع التلقائي)' : 'أضف رابط Apps Script أولاً');
+        updateMtBackupStatusUI();
+        if (!silent) showToast(flashSaved ? 'تم الحفظ على ذاكرة الراوتر — أضف رابط Drive في الإعدادات للرفع التلقائي' : 'أضف رابط Google Apps Script في الإعدادات', 'info');
+      }
+    }
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       updateLiveClock();
@@ -5114,6 +6117,74 @@ ${jsonStr}
       applyAppearance();
       populateMonthSelects();
       renderAll();
+      renderLiveWanChart();
+      const topBtn = document.getElementById('btn-open-top-consumers');
+      if (topBtn) topBtn.addEventListener('click', openTopConsumersModal);
+      const rogueBtn = document.getElementById('btn-open-rogue-sessions');
+      if (rogueBtn) rogueBtn.addEventListener('click', openRogueSessionsModal);
+      const pingModalBtn = document.getElementById('btn-open-mt-ping');
+      if (pingModalBtn) pingModalBtn.addEventListener('click', () => openModal('modal-mt-ping'));
+      const susBtn = document.getElementById('btn-open-suspend-page');
+      if (susBtn) susBtn.addEventListener('click', openSuspensionModal);
+      const susBrandInp = document.getElementById('sus-brand');
+      if (susBrandInp) susBrandInp.addEventListener('input', () => {
+        const pb = document.getElementById('sus-prev-brand');
+        if (pb) pb.textContent = `${susBrandInp.value || 'العليوي نت'} — تنبيه انتهاء الاشتراك`;
+      });
+      const copySusHtml = document.getElementById('btn-copy-sus-html');
+      if (copySusHtml) copySusHtml.addEventListener('click', () => copyTextSafe(buildSuspensionPageHtml()));
+      const copySusScript = document.getElementById('btn-copy-sus-script');
+      if (copySusScript) copySusScript.addEventListener('click', () => {
+        const script = `# تفعيل صفحة فصل الخدمة (RouterOS v7)\n/ip proxy set enabled=yes port=8080\n/ip firewall nat add chain=dstnat protocol=tcp dst-port=80 src-address-list=unpaid action=redirect to-ports=8080 comment="AlolowiNet Suspend Redirect"\n/ip proxy access add action=deny src-address-list=unpaid redirect-to="your-page-url-or-local-error.html"`;
+        copyTextSafe(script);
+      });
+      const copy128k = document.getElementById('btn-copy-128k-script');
+      if (copy128k) copy128k.addEventListener('click', () => {
+        const script = `# وضع التجديد بسرعة 128k لغير المسدّدين\n/ppp profile add name=renewal-128k rate-limit=128k/128k comment="AlolowiNet Renewal Mode"`;
+        copyTextSafe(script);
+      });
+      const pushUnpaidBtn = document.getElementById('btn-push-unpaid-list');
+      if (pushUnpaidBtn) pushUnpaidBtn.addEventListener('click', pushUnpaidAddressListToMikrotik);
+      const logsBtn = document.getElementById('btn-open-mt-logs');
+      if (logsBtn) logsBtn.addEventListener('click', () => { openModal('modal-mt-logs'); loadMikrotikLogs(); });
+      const refLogsBtn = document.getElementById('btn-refresh-mt-logs');
+      if (refLogsBtn) refLogsBtn.addEventListener('click', loadMikrotikLogs);
+      const logFilterInp = document.getElementById('mt-log-filter');
+      if (logFilterInp) logFilterInp.addEventListener('input', renderMtLogsList);
+      const ifBtn = document.getElementById('btn-open-mt-interfaces');
+      if (ifBtn) ifBtn.addEventListener('click', () => { openModal('modal-mt-interfaces'); loadMikrotikInterfacesAndNetwatch(); });
+      const refIfBtn = document.getElementById('btn-refresh-mt-ifaces');
+      if (refIfBtn) refIfBtn.addEventListener('click', loadMikrotikInterfacesAndNetwatch);
+      const nbBtn = document.getElementById('btn-open-mt-neighbors');
+      if (nbBtn) nbBtn.addEventListener('click', () => { openModal('modal-mt-neighbors'); loadMikrotikNeighbors(); });
+      const nbRefBtn = document.getElementById('btn-refresh-mt-neighbors');
+      if (nbRefBtn) nbRefBtn.addEventListener('click', loadMikrotikNeighbors);
+      const nbSearch = document.getElementById('mt-nb-search');
+      if (nbSearch) nbSearch.addEventListener('input', renderMtNeighbors);
+      const dailyBkpModalBtn = document.getElementById('btn-open-mt-daily-backup');
+      if (dailyBkpModalBtn) dailyBkpModalBtn.addEventListener('click', () => { updateMtBackupStatusUI(); openModal('modal-mt-daily-backup'); });
+      const chkAutoBkp = document.getElementById('chk-mt-auto-backup');
+      if (chkAutoBkp) chkAutoBkp.addEventListener('change', () => {
+        localStorage.setItem('alolowi_mt_auto_backup', chkAutoBkp.checked ? '1' : '0');
+        showToast(chkAutoBkp.checked ? 'تم تفعيل النسخ الاحتياطي اليومي التلقائي ✅' : 'تم إيقاف النسخ اليومي التلقائي');
+      });
+      const bkpNowBtn = document.getElementById('btn-run-mt-backup-now');
+      if (bkpNowBtn) bkpNowBtn.addEventListener('click', () => runMikrotikDailyBackupToDrive(false));
+      const copySchedBtn = document.getElementById('btn-copy-mt-daily-sched');
+      if (copySchedBtn) copySchedBtn.addEventListener('click', () => {
+        const script = `# نسخة احتياطية يومية تلقائية الساعة 3 فجراً (RouterOS v7)\n/system script add name=daily-backup source="/system backup save name=(\"alolowi_\".[/system clock get date]); /export file=(\"alolowi_\".[/system clock get date])"\n/system scheduler add name=daily-backup-sched start-time=03:00:00 interval=1d on-event=daily-backup`;
+        copyTextSafe(script);
+      });
+      const bkpBtn = document.getElementById('btn-run-mt-backup');
+      if (bkpBtn) bkpBtn.addEventListener('click', runMikrotikFlashBackup);
+      const runPingBtn = document.getElementById('btn-run-mt-ping');
+      if (runPingBtn) runPingBtn.addEventListener('click', () => runMikrotikPing(document.getElementById('ping-target-input').value));
+      document.querySelectorAll('[data-ping-preset]').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('ping-target-input').value = b.dataset.pingPreset;
+          runMikrotikPing(b.dataset.pingPreset);
+        });
+      });
       const liveBtn = document.getElementById('btn-live-toggle');
       if (liveBtn) {
         liveBtn.addEventListener('click', () => {
@@ -5154,6 +6225,10 @@ ${jsonStr}
         setTimeout(() => {
           startLiveMode(true);
           refreshLiveTelemetry();
+          const todayStr = new Date().toISOString().slice(0, 10);
+          if (localStorage.getItem('alolowi_mt_auto_backup') === '1' && localStorage.getItem('alolowi_mt_last_backup_date') !== todayStr) {
+            setTimeout(() => runMikrotikDailyBackupToDrive(true), 2500);
+          }
         }, 400);
       }
     });
