@@ -316,9 +316,9 @@
               </div>
               <button type="button" id="btn-dash-wan-iface" class="px-1.5 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 font-mono text-[10px] font-bold text-white shrink-0" title="تغيير منفذ الإنترنت">1ether1 ✎</button>
             </div>
-            <div class="mt-1.5 flex items-baseline justify-between gap-2 whitespace-nowrap">
-              <div class="text-lg sm:text-xl font-black text-emerald-300 leading-none tracking-tight">↓ <span id="mt-wan-rx">0</span></div>
-              <div class="text-xs font-extrabold text-sky-200 leading-none">↑ <span id="mt-wan-tx">0</span></div>
+            <div class="mt-1.5 flex flex-col gap-0.5 whitespace-nowrap">
+              <div class="text-lg sm:text-xl font-black text-emerald-300 leading-tight tracking-tight">↓ <span id="mt-wan-rx">0</span></div>
+              <div class="text-xs font-extrabold text-sky-200 leading-tight">↑ <span id="mt-wan-tx">0</span></div>
             </div>
             <div class="text-[9.5px] text-blue-100/80 mt-1 truncate" id="dash-wan-sub">جارٍ تفعيل البث الحي...</div>
           </div>
@@ -2434,14 +2434,23 @@
       return key;
     }
 
+    let _globalMonthInited = false;
     function populateMonthSelects() {
       const ids = ['global-month-select', 'pay-start-month', 'sch-month', 'exp-month'];
+      if (typeof MONTH_ORDER !== 'undefined' && currentMonth && !MONTH_ORDER.includes(currentMonth)) {
+        const [y, m] = currentMonth.split('-').map(Number);
+        MONTH_NAMES[currentMonth] = `${AR_MONTHS[m - 1]} ${y}`;
+        MONTH_ORDER.push(currentMonth);
+        MONTH_ORDER.sort();
+      }
       ids.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        const prev = el.value || currentMonth;
+        const useCurrent = (!_globalMonthInited && el.id === 'global-month-select');
+        const prev = useCurrent ? currentMonth : (el.value || currentMonth);
         el.innerHTML = MONTH_ORDER.map(k => `<option value="${k}">${MONTH_NAMES[k]}</option>`).join('');
         el.value = MONTH_ORDER.includes(prev) ? prev : currentMonth;
+        if (useCurrent) _globalMonthInited = true;
       });
     }
 
@@ -2550,7 +2559,32 @@
 
     let state = loadState();
     let currentTab = 'dashboard';
-    let currentMonth = '2026-12';
+    function getRealCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+    let _lastAutoRealMonth = getRealCurrentMonthKey();
+    let currentMonth = _lastAutoRealMonth;
+    function checkAutoRolloverMonth() {
+      const realMk = getRealCurrentMonthKey();
+      if (realMk !== _lastAutoRealMonth) {
+        _lastAutoRealMonth = realMk;
+        currentMonth = realMk;
+        if (typeof MONTH_NAMES !== 'undefined' && !MONTH_NAMES[realMk]) {
+          const [y, m] = realMk.split('-').map(Number);
+          MONTH_NAMES[realMk] = `${AR_MONTHS[m - 1]} ${y}`;
+          if (typeof MONTH_ORDER !== 'undefined' && !MONTH_ORDER.includes(realMk)) MONTH_ORDER.push(realMk);
+        }
+        if (typeof populateMonthSelects === 'function') populateMonthSelects();
+        const sel = document.getElementById('global-month-select');
+        if (sel) sel.value = realMk;
+        if (typeof generateMonthlyInvoices === 'function') generateMonthlyInvoices(realMk, true);
+        if (typeof renderAll === 'function') renderAll();
+        if (typeof showToast === 'function') showToast(`تم الانتقال تلقائياً إلى شهر ${MONTH_NAMES[realMk] || realMk} ✅`);
+      }
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAutoRolloverMonth(); });
+    setInterval(checkAutoRolloverMonth, 60000);
     let subFilter = 'all';
     let subSort = 'status';
     const expandedSubs = new Set();
@@ -2982,9 +3016,9 @@
         `;
       } else {
         const usagePct = maxBps > 0 ? Math.min(100, Math.round((sess.rxBps / maxBps) * 100)) : 0;
-        const barColor = usagePct >= 90 ? 'from-rose-500 to-red-600' : usagePct >= 60 ? 'from-orange-400 to-amber-500' : 'from-emerald-400 to-teal-500';
-        const badgeClass = usagePct >= 90 ? 'bg-rose-500/25 text-rose-200 border-rose-400/50' : usagePct >= 60 ? 'bg-orange-500/25 text-orange-200 border-orange-400/50' : 'bg-emerald-500/25 text-emerald-200 border-emerald-400/50';
-        const statusTxt = usagePct >= 90 ? 'استهلاك كامل' : usagePct >= 60 ? 'استهلاك مرتفع' : 'استهلاك طبيعي';
+        const barColor = usagePct >= 90 ? 'from-rose-500 to-red-600' : usagePct >= 70 ? 'from-orange-400 to-amber-500' : 'from-emerald-400 to-teal-500';
+        const badgeClass = usagePct >= 90 ? 'bg-rose-500/25 text-rose-200 border-rose-400/50' : usagePct >= 70 ? 'bg-orange-500/25 text-orange-200 border-orange-400/50' : 'bg-emerald-500/25 text-emerald-200 border-emerald-400/50';
+        const statusTxt = usagePct >= 90 ? 'استهلاك كامل' : usagePct >= 70 ? 'استهلاك مرتفع' : 'استهلاك طبيعي';
         const ipHtml = sess.ip
           ? `<a href="http://${escHtml(sess.ip)}" target="_blank" rel="noopener" class="font-mono font-extrabold text-sky-300 hover:text-sky-200 underline underline-offset-2 mt-0.5 inline-flex items-center gap-1" dir="ltr">${escHtml(sess.ip)} ↗</a>`
           : `<div class="font-mono font-bold text-white mt-0.5" dir="ltr">—</div>`;
@@ -3282,7 +3316,7 @@
         if (sess) {
           if (maxBps > 0) {
             if (usagePct >= 90) speedRingColor = 'border-rose-500 bg-rose-50 text-rose-800';
-            else if (usagePct >= 60) speedRingColor = 'border-orange-500 bg-orange-50 text-orange-800';
+            else if (usagePct >= 70) speedRingColor = 'border-orange-500 bg-orange-50 text-orange-800';
             else speedRingColor = 'border-emerald-500 bg-emerald-50 text-emerald-800';
           } else {
             speedRingColor = 'border-emerald-500 bg-emerald-50 text-emerald-800';
@@ -3306,43 +3340,53 @@
 
         return `
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition">
-            <!-- Compact Main Row: Responsive Speed Pill (Right) | Name & IP | Price Pill (Left) | Chevron -->
-            <div class="flex items-center justify-between gap-2 px-2 py-2">
-              <!-- RIGHT Badge: Live Subscriber Speed (Flexible width/height prevents textZoom overflow) -->
+            <!-- Compact Main Row: True Circular Speed Ring (Right) + Segmented Info Rectangle (Left) -->
+            <div class="flex items-center gap-2.5 p-2.5">
+              <!-- RIGHT True Circle: Live Subscriber Speed (Red >=90% | Orange >=70% | Green <70%) -->
               <button type="button" data-action="detail-sub" data-sub-id="${sub.id}"
-                class="min-w-[66px] max-w-[82px] min-h-[54px] px-1.5 py-1 rounded-2xl border-[3px] ${speedRingColor} shadow-sm flex flex-col items-center justify-center shrink-0 leading-none overflow-hidden">
-                <span class="text-[10px] font-black text-center whitespace-nowrap leading-tight">${speedMain}</span>
-                <span class="text-[8.5px] font-bold opacity-85 whitespace-nowrap mt-0.5 leading-tight">${speedSub}</span>
+                class="w-[68px] h-[68px] aspect-square rounded-full border-[4px] ${speedRingColor} shadow-sm flex flex-col items-center justify-center shrink-0 leading-none overflow-hidden px-1">
+                <span class="text-[10.5px] font-black text-center whitespace-nowrap leading-tight">${speedMain}</span>
+                <span class="text-[9px] font-extrabold opacity-90 whitespace-nowrap mt-0.5 leading-tight">${speedSub}</span>
               </button>
 
-              <!-- Name, IP, Username & Uptime -->
-              <button type="button" data-action="detail-sub" data-sub-id="${sub.id}" class="flex-1 min-w-0 text-right space-y-0.5">
-                <div class="text-[13px] font-bold text-sky-700 truncate leading-tight flex items-center gap-1">
-                  ${liveHasData ? `<span class="w-2 h-2 rounded-full shrink-0 ${sess ? 'bg-emerald-500' : 'bg-slate-300'}"></span>` : ''}
-                  <span class="truncate">${sub.name}</span>
+              <!-- LEFT Segmented Info Rectangle (No separate price circle) -->
+              <div class="flex-1 min-w-0 rounded-2xl border border-slate-200/90 bg-slate-50/70 divide-y divide-slate-200/80 overflow-hidden">
+                <!-- Segment 1: Name + Expand Chevron -->
+                <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 bg-white/80">
+                  <button type="button" data-action="detail-sub" data-sub-id="${sub.id}" class="flex-1 min-w-0 text-right flex items-center gap-1.5">
+                    ${liveHasData ? `<span class="w-2 h-2 rounded-full shrink-0 ${sess ? 'bg-emerald-500' : 'bg-slate-300'}"></span>` : ''}
+                    <span class="text-[13px] font-extrabold text-sky-700 truncate leading-tight">${sub.name}</span>
+                  </button>
+                  <button type="button" data-action="expand-sub" data-sub-id="${sub.id}"
+                    class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition">
+                    ${chevronSvg}
+                  </button>
                 </div>
-                <div class="flex items-center gap-1 flex-wrap text-[9.5px] leading-tight">
-                  ${sess && sess.ip ? `<a href="http://${escHtml(sess.ip)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" dir="ltr" class="font-mono text-[9.5px] text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded-lg font-bold shrink-0 whitespace-nowrap">${escHtml(sess.ip)} ↗</a>` : ''}
-                  <span class="font-mono text-slate-500 truncate max-w-[110px]" dir="ltr">${sub.username}</span>
-                </div>
-                <div class="text-[9px] text-slate-400 flex items-center gap-1 flex-wrap leading-tight">
-                  <span class="font-bold text-slate-600">${shortSpeed}</span>
-                  ${sess && sess.uptime ? `<span class="font-mono text-amber-600 font-bold whitespace-nowrap" dir="ltr">• ${escHtml(sess.uptime)}</span>` : ''}
-                </div>
-              </button>
 
-              <!-- LEFT Badge: Subscription Price & Payment Status -->
-              <button type="button" data-action="detail-sub" data-sub-id="${sub.id}"
-                class="min-w-[50px] min-h-[48px] px-1.5 py-1 rounded-2xl border-[3px] ${priceRingColor} shadow-sm flex flex-col items-center justify-center shrink-0 leading-none overflow-hidden">
-                <span class="text-[10.5px] font-black whitespace-nowrap leading-tight">${prof.price}${state.settings.currency}</span>
-                <span class="text-[8px] font-bold opacity-85 whitespace-nowrap mt-0.5 leading-tight">${priceRingSub}</span>
-              </button>
+                <!-- Segment 2: Price/Status | Package | Username -->
+                <button type="button" data-action="detail-sub" data-sub-id="${sub.id}"
+                  class="w-full grid grid-cols-3 divide-x divide-x-reverse divide-slate-200/80 text-center items-center">
+                  <div class="px-1.5 py-1 ${!isActive || bal < 0 || (!isPaidMonth && inv) ? 'bg-rose-50/90 text-rose-700' : bal > 0 ? 'bg-sky-50/90 text-sky-700' : 'bg-emerald-50/90 text-emerald-700'}">
+                    <div class="text-[10.5px] font-black leading-tight whitespace-nowrap">${prof.price}${state.settings.currency}</div>
+                    <div class="text-[8.5px] font-bold opacity-85 leading-tight whitespace-nowrap">${priceRingSub}</div>
+                  </div>
+                  <div class="px-1.5 py-1">
+                    <div class="text-[8px] text-slate-400 font-bold leading-tight">الباقة</div>
+                    <div class="text-[10px] font-extrabold text-slate-700 truncate leading-tight" dir="ltr">${shortSpeed || '—'}</div>
+                  </div>
+                  <div class="px-1.5 py-1 min-w-0">
+                    <div class="text-[8px] text-slate-400 font-bold leading-tight">اليوزر</div>
+                    <div class="text-[10px] font-mono font-bold text-slate-600 truncate leading-tight" dir="ltr">${sub.username}</div>
+                  </div>
+                </button>
 
-              <!-- Expand Chevron Button (Inline SVG for instant live re-render) -->
-              <button type="button" data-action="expand-sub" data-sub-id="${sub.id}"
-                class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition">
-                ${chevronSvg}
-              </button>
+                <!-- Segment 3: Live IP & Uptime (when connected) -->
+                ${sess && (sess.ip || sess.uptime) ? `
+                <div class="grid ${sess.ip && sess.uptime ? 'grid-cols-2 divide-x divide-x-reverse divide-slate-200/80' : 'grid-cols-1'} text-center items-center bg-white/60">
+                  ${sess.ip ? `<a href="http://${escHtml(sess.ip)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" dir="ltr" class="px-2 py-1 font-mono text-[10px] font-extrabold text-emerald-700 hover:bg-emerald-50 whitespace-nowrap truncate">${escHtml(sess.ip)} ↗</a>` : ''}
+                  ${sess.uptime ? `<div dir="ltr" class="px-2 py-1 font-mono text-[10px] font-bold text-amber-600 whitespace-nowrap truncate">${escHtml(sess.uptime)}</div>` : ''}
+                </div>` : ''}
+              </div>
             </div>
 
             <!-- Expandable Actions Panel -->
