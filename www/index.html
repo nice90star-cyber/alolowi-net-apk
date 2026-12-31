@@ -1136,17 +1136,30 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div id="invoice-print-area" class="border border-slate-200 rounded-2xl p-4 bg-white space-y-3 text-xs"></div>
-      <div class="grid grid-cols-3 gap-2 no-print">
-        <button id="btn-inv-print" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1">
-          <i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة
-        </button>
-        <button id="btn-inv-copy" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1">
-          <i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ
+      <div id="invoice-print-area" class="rounded-[24px] overflow-hidden shadow-lg border border-slate-200/80 bg-white"></div>
+      <div id="invoice-print-hint" class="hidden no-print rounded-2xl border border-indigo-200 bg-indigo-50/90 p-3 text-xs text-indigo-900 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="font-bold flex items-center gap-1.5"><span>🖨️</span><span>تم تجهيز الفاتورة للطباعة / PDF</span></div>
+          <button type="button" onclick="document.getElementById('invoice-print-hint').classList.add('hidden')" class="text-indigo-500 hover:text-indigo-800 font-bold text-sm leading-none">×</button>
+        </div>
+        <p class="text-[11px] leading-relaxed text-indigo-800">إن لم تفتح نافذة الطباعة تلقائياً (بسبب تشغيل المعاينة داخل التطبيق)، اضغط زر <strong>حفظ / مشاركة ملف الطباعة</strong> ثم افتحه بمتصفح Chrome واختر <strong>طباعة / حفظ كـ PDF</strong>.</p>
+        <div class="flex gap-2 pt-0.5">
+          <button type="button" id="btn-inv-download-print" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold rounded-xl">حفظ / مشاركة ملف الطباعة</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 no-print">
+        <button id="btn-inv-share" class="py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i> مشاركة
         </button>
         <a id="btn-inv-whatsapp" target="_blank" rel="noopener" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1">
           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> واتساب
         </a>
+        <button id="btn-inv-print" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF/طباعة
+        </button>
+        <button id="btn-inv-copy" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ
+        </button>
       </div>
     </div>
   </div>
@@ -1435,14 +1448,17 @@
         </button>
       </div>
       <div id="report-print-area" class="border border-slate-200 rounded-2xl p-4 bg-white text-slate-900 space-y-4 text-xs"></div>
-      <div class="grid grid-cols-3 gap-2 no-print">
-        <button id="btn-report-do-print" class="py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
-          <i data-lucide="printer" class="w-3.5 h-3.5"></i> حفظ PDF / طباعة
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 no-print">
+        <button id="btn-report-share-file" class="py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i> مشاركة التقرير
         </button>
-        <button id="btn-report-do-excel" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
-          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> تصدير Excel
+        <button id="btn-report-do-excel" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> مشاركة Excel
         </button>
-        <button id="btn-report-copy-text" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+        <button id="btn-report-do-print" class="py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة / PDF
+        </button>
+        <button id="btn-report-copy-text" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1">
           <i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ الملخص
         </button>
       </div>
@@ -1607,6 +1623,7 @@
     let payDoughnutChart = null;
     let payMonthlyChart = null;
     let activeInvoiceText = '';
+    let activeInvoiceData = null;
 
     // Helpers
     function fmtMoney(val) {
@@ -2559,42 +2576,244 @@
       openModal('modal-payment');
     }
 
-    function openInvoiceModal(inv) {
-      const sub = getSubscriber(inv.subId);
-      if (!sub) return;
-      const prof = getProfile(sub.profileId);
-      const paid = Number(inv.paid);
-      const amt = Number(inv.amount);
-      const rem = Math.max(0, amt - paid);
-      const monthLabel = MONTH_NAMES[inv.month] || inv.month;
+    function escHtml(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
-      document.getElementById('invoice-print-area').innerHTML = `
-        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+    function buildInvoiceCardData(inv) {
+      const sub = getSubscriber(inv.subId);
+      if (!sub) return null;
+      const prof = getProfile(sub.profileId);
+      const paid = Number(inv.paid || 0);
+      const amt = Number(inv.amount || 0);
+      const rem = Math.max(0, amt - paid);
+      const pct = amt > 0 ? Math.min(100, Math.round((paid / amt) * 100)) : 100;
+      const monthLabel = MONTH_NAMES[inv.month] || inv.month;
+      const status = rem === 0 && amt > 0 ? 'paid' : (paid > 0 && rem > 0 ? 'partial' : (amt === 0 ? 'paid' : 'unpaid'));
+      const statusLabel = status === 'paid' ? 'مدفوعة بالكامل' : (status === 'partial' ? 'مدفوعة جزئياً' : 'مستحقة الدفع');
+      const stampText = status === 'paid' ? 'خالص' : (status === 'partial' ? 'جزئي' : 'مستحق');
+      return { inv, sub, prof, paid, amt, rem, pct, monthLabel, status, statusLabel, stampText };
+    }
+
+    function buildStandaloneInvoiceHtml(d, withPrintBtn = true) {
+      const isPaid = d.status === 'paid';
+      const isPartial = d.status === 'partial';
+      const statusBg = isPaid ? 'rgba(16,185,129,0.22)' : (isPartial ? 'rgba(245,158,11,0.24)' : 'rgba(244,63,94,0.26)');
+      const statusColor = isPaid ? '#a7f3d0' : (isPartial ? '#fde68a' : '#fecdd3');
+      const statusBorder = isPaid ? 'rgba(167,243,208,0.45)' : (isPartial ? 'rgba(253,230,138,0.45)' : 'rgba(254,205,211,0.5)');
+      const barColor = isPaid ? '#10b981' : (isPartial ? '#f59e0b' : '#f43f5e');
+      const remColor = isPaid ? '#047857' : '#be123c';
+      const remBg = isPaid ? '#ecfdf5' : '#fff1f2';
+      const remBorder = isPaid ? '#a7f3d0' : '#fecdd3';
+      const stampBorder = isPaid ? '#10b981' : (isPartial ? '#f59e0b' : '#f43f5e');
+      const stampColor = isPaid ? '#059669' : (isPartial ? '#b45309' : '#e11d48');
+      const brand = escHtml(state.settings.brandName || 'العليوي نت');
+      const winStart = escHtml(state.settings.winStart || 1);
+      const winEnd = escHtml(state.settings.winEnd || 4);
+      const printBtnHtml = withPrintBtn
+        ? `<div class="actions"><button class="pbtn" onclick="window.print()">🖨️ طباعة / حفظ كـ PDF</button></div>`
+        : '';
+
+      return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فاتورة ${escHtml(d.inv.id)} — ${brand}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f1f5f9;color:#0f172a;padding:18px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:440px;margin:0 auto}
+  .card{background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 20px 45px -15px rgba(15,23,42,.22);border:1px solid #e2e8f0;position:relative}
+  .hero{background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 58%,#6366f1 100%);color:#fff;padding:22px 20px 20px;position:relative;overflow:hidden}
+  .orb1{position:absolute;top:-34px;left:-26px;width:120px;height:120px;border-radius:999px;background:rgba(255,255,255,.10)}
+  .orb2{position:absolute;bottom:-42px;right:-20px;width:130px;height:130px;border-radius:999px;background:rgba(99,102,241,.28)}
+  .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:relative;z-index:1}
+  .brand-row{display:flex;align-items:center;gap:10px}
+  .logo{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .brand-name{font-size:18px;font-weight:800;letter-spacing:-.2px}
+  .brand-sub{font-size:11px;opacity:.85;margin-top:2px}
+  .status-pill{padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;background:${statusBg};color:${statusColor};border:1px solid ${statusBorder};white-space:nowrap}
+  .hero-meta{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);font-size:11px;position:relative;z-index:1}
+  .inv-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;background:rgba(15,23,42,.35);padding:3px 9px;border-radius:8px;letter-spacing:.3px}
+  .cut{position:relative;height:0;border-top:2px dashed #cbd5e1;margin:0 18px}
+  .notch{position:absolute;top:-11px;width:20px;height:20px;border-radius:999px;background:#f1f5f9;border:1px solid #e2e8f0}
+  .notch.r{right:-29px}.notch.l{left:-29px}
+  .body{padding:18px 20px 20px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .tile{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px 12px}
+  .lbl{font-size:10px;color:#64748b;font-weight:600;margin-bottom:3px}
+  .val{font-size:13px;color:#0f172a;font-weight:800;word-break:break-word}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;text-align:right;font-size:12px}
+  .prog-wrap{margin:10px 0 14px}
+  .prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:#475569;margin-bottom:5px;font-weight:700}
+  .prog-track{height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+  .prog-fill{height:100%;width:${d.pct}%;background:${barColor};border-radius:999px}
+  .totals{background:#f8fafc;border:1px solid #e2e8f0;border-radius:18px;padding:13px 14px;position:relative;overflow:hidden}
+  .row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:5px 0;color:#334155}
+  .row strong{font-size:13px;font-weight:800;color:#0f172a}
+  .row.paid strong{color:#059669}
+  .rem-box{margin-top:8px;padding:10px 12px;border-radius:12px;background:${remBg};border:1px solid ${remBorder};display:flex;justify-content:space-between;align-items:center;font-weight:800;color:${remColor};font-size:13px}
+  .stamp-row{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;gap:10px}
+  .note{font-size:10.5px;color:#64748b;line-height:1.55}
+  .stamp{border:2px solid ${stampBorder};color:${stampColor};padding:4px 12px;border-radius:10px;font-size:12px;font-weight:900;transform:rotate(-8deg);letter-spacing:.5px;white-space:nowrap;opacity:.92}
+  .actions{margin-top:14px}
+  .pbtn{width:100%;padding:13px;border:0;border-radius:16px;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px -10px rgba(30,58,138,.55)}
+  @page{size:auto;margin:12mm}
+  @media print{
+    body{background:#fff;padding:0}
+    .card{box-shadow:none;border:1px solid #cbd5e1}
+    .notch{background:#fff}
+    .actions{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="hero">
+      <div class="orb1"></div>
+      <div class="orb2"></div>
+      <div class="hero-top">
+        <div class="brand-row">
+          <div class="logo">📡</div>
           <div>
-            <div class="text-base font-bold text-slate-900">${state.settings.brandName}</div>
-            <div class="text-[11px] text-slate-500">إيصال / فاتورة اشتراك بروباند</div>
-          </div>
-          <div class="text-left">
-            <div class="font-mono text-xs font-bold text-slate-700">${inv.id}</div>
-            <div class="text-[10px] text-slate-400">${inv.createdAt}</div>
+            <div class="brand-name">${brand}</div>
+            <div class="brand-sub">إيصال رسمي / فاتورة اشتراك برودباند</div>
           </div>
         </div>
-        <div class="space-y-1.5 text-xs">
-          <div class="flex justify-between"><span class="text-slate-500">المشترك:</span><strong class="text-slate-900">${sub.name}</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">حساب البروباند:</span><strong class="font-mono" dir="ltr">${sub.username}</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">الباقة:</span><strong>${prof.name} (${prof.speed})</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">الشهر:</span><strong>${monthLabel}</strong></div>
+        <div class="status-pill">${escHtml(d.statusLabel)}</div>
+      </div>
+      <div class="hero-meta">
+        <span>رقم الفاتورة: <span class="inv-id">${escHtml(d.inv.id)}</span></span>
+        <span dir="ltr">${escHtml(d.inv.createdAt)}</span>
+      </div>
+    </div>
+    <div class="cut"><span class="notch r"></span><span class="notch l"></span></div>
+    <div class="body">
+      <div class="grid">
+        <div class="tile"><div class="lbl">المشترك</div><div class="val">${escHtml(d.sub.name)}</div></div>
+        <div class="tile"><div class="lbl">حساب البرودباند</div><div class="val mono">${escHtml(d.sub.username)}</div></div>
+        <div class="tile"><div class="lbl">الباقة والسرعة</div><div class="val">${escHtml(d.prof.name)} (${escHtml(d.prof.speed)})</div></div>
+        <div class="tile"><div class="lbl">شهر الفاتورة</div><div class="val">${escHtml(d.monthLabel)}</div></div>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-lbl"><span>نسبة السداد</span><span>${d.pct}%</span></div>
+        <div class="prog-track"><div class="prog-fill"></div></div>
+      </div>
+      <div class="totals">
+        <div class="row"><span>قيمة الاشتراك الشهري</span><strong>${escHtml(fmtMoney(d.amt))}</strong></div>
+        <div class="row paid"><span>المبلغ المدفوع</span><strong>${escHtml(fmtMoney(d.paid))}</strong></div>
+        <div class="rem-box"><span>المتبقي المستحق</span><span>${escHtml(fmtMoney(d.rem))}</span></div>
+      </div>
+      <div class="stamp-row">
+        <div class="note">شكراً لاشتراككم في <strong>${brand}</strong><br>نافذة التحصيل من ${winStart} إلى ${winEnd} من كل شهر</div>
+        <div class="stamp">${escHtml(d.stampText)}</div>
+      </div>
+    </div>
+  </div>
+  ${printBtnHtml}
+</div>
+</body>
+</html>`;
+    }
+
+    function openInvoiceModal(inv) {
+      const d = buildInvoiceCardData(inv);
+      if (!d) return;
+      activeInvoiceData = d;
+      const isPaid = d.status === 'paid';
+      const isPartial = d.status === 'partial';
+      const pillClass = isPaid
+        ? 'bg-emerald-400/20 text-emerald-100 border-emerald-300/40'
+        : isPartial
+          ? 'bg-amber-400/20 text-amber-100 border-amber-300/40'
+          : 'bg-rose-400/25 text-rose-100 border-rose-300/40';
+      const barColor = isPaid ? 'bg-emerald-500' : isPartial ? 'bg-amber-500' : 'bg-rose-500';
+      const remClasses = isPaid
+        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+        : 'bg-rose-50 border-rose-200 text-rose-700';
+      const stampClasses = isPaid
+        ? 'border-emerald-500 text-emerald-600'
+        : isPartial
+          ? 'border-amber-500 text-amber-600'
+          : 'border-rose-500 text-rose-600';
+
+      document.getElementById('invoice-print-hint').classList.add('hidden');
+      document.getElementById('invoice-print-area').innerHTML = `
+        <div class="relative overflow-hidden p-4 text-white" style="background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 58%,#6366f1 100%)">
+          <div class="absolute -top-8 -left-6 w-28 h-28 rounded-full bg-white/10"></div>
+          <div class="absolute -bottom-10 -right-5 w-32 h-32 rounded-full bg-indigo-400/25"></div>
+          <div class="relative z-10 flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-lg">📡</div>
+              <div>
+                <div class="text-base font-extrabold leading-tight">${escHtml(state.settings.brandName)}</div>
+                <div class="text-[10.5px] text-blue-100/90 mt-0.5">إيصال رسمي / فاتورة اشتراك برودباند</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border whitespace-nowrap ${pillClass}">${escHtml(d.statusLabel)}</span>
+          </div>
+          <div class="relative z-10 mt-3.5 pt-2.5 border-t border-white/20 flex items-center justify-between text-[10.5px] text-blue-100">
+            <span>رقم الفاتورة: <span class="font-mono font-bold bg-slate-900/35 px-2 py-0.5 rounded-md text-white">${escHtml(d.inv.id)}</span></span>
+            <span dir="ltr" class="font-mono text-[10px] opacity-90">${escHtml(d.inv.createdAt)}</span>
+          </div>
         </div>
-        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5">
-          <div class="flex justify-between"><span>قيمة الاشتراك:</span><strong>${fmtMoney(amt)}</strong></div>
-          <div class="flex justify-between text-emerald-700"><span>المبلغ المدفوع:</span><strong>${fmtMoney(paid)}</strong></div>
-          <div class="flex justify-between text-rose-700 border-t border-slate-200 pt-1.5"><span>المتبقي المستحق:</span><strong>${fmtMoney(rem)}</strong></div>
+        <div class="relative border-t-2 border-dashed border-slate-300 mx-4">
+          <span class="absolute -top-2.5 -right-6 w-5 h-5 rounded-full bg-white border border-slate-200"></span>
+          <span class="absolute -top-2.5 -left-6 w-5 h-5 rounded-full bg-white border border-slate-200"></span>
         </div>
-        <div class="text-center text-[11px] text-slate-400 pt-1">شكراً لاشتراككم معنا — نافذة التحصيل من ${state.settings.winStart} إلى ${state.settings.winEnd} من كل شهر</div>
+        <div class="p-4 space-y-3 bg-white text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400 font-semibold">المشترك</div>
+              <div class="text-xs font-extrabold text-slate-900 mt-0.5 truncate">${escHtml(d.sub.name)}</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400 font-semibold">حساب البرودباند</div>
+              <div class="text-[11px] font-mono font-bold text-slate-800 mt-0.5 truncate" dir="ltr">${escHtml(d.sub.username)}</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400 font-semibold">الباقة والسرعة</div>
+              <div class="text-[11px] font-extrabold text-slate-900 mt-0.5 truncate">${escHtml(d.prof.name)} (${escHtml(d.prof.speed)})</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400 font-semibold">شهر الفاتورة</div>
+              <div class="text-[11px] font-extrabold text-slate-900 mt-0.5">${escHtml(d.monthLabel)}</div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[10.5px] font-bold text-slate-500 mb-1">
+              <span>نسبة السداد</span><span>${d.pct}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div class="h-full rounded-full ${barColor} transition-all" style="width:${d.pct}%"></div>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-1.5">
+            <div class="flex justify-between text-slate-600"><span>قيمة الاشتراك الشهري</span><strong class="text-slate-900">${escHtml(fmtMoney(d.amt))}</strong></div>
+            <div class="flex justify-between text-emerald-700"><span>المبلغ المدفوع</span><strong>${escHtml(fmtMoney(d.paid))}</strong></div>
+            <div class="mt-2 pt-2 px-2.5 py-2 rounded-xl border flex justify-between items-center font-extrabold ${remClasses}">
+              <span>المتبقي المستحق</span><span class="text-sm">${escHtml(fmtMoney(d.rem))}</span>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="text-[10px] text-slate-500 leading-relaxed">شكراً لاشتراككم في <strong class="text-slate-700">${escHtml(state.settings.brandName)}</strong><br>نافذة التحصيل من ${state.settings.winStart} إلى ${state.settings.winEnd} من كل شهر</div>
+            <div class="px-2.5 py-1 rounded-lg border-2 text-[11px] font-black -rotate-6 whitespace-nowrap ${stampClasses}">${escHtml(d.stampText)}</div>
+          </div>
+        </div>
       `;
 
-      activeInvoiceText = `${state.settings.brandName}\nفاتورة رقم: ${inv.id}\nالمشترك: ${sub.name} (${sub.username})\nالباقة: ${prof.name}\nالشهر: ${monthLabel}\nالقيمة: ${fmtMoney(amt)}\nالمدفوع: ${fmtMoney(paid)}\nالمتبقي: ${fmtMoney(rem)}`;
-      document.getElementById('btn-inv-whatsapp').href = buildWhatsAppUrl(sub, rem > 0 ? rem : amt, monthLabel);
+      activeInvoiceText = `${state.settings.brandName}
+فاتورة رقم: ${d.inv.id}
+الحالة: ${d.statusLabel}
+المشترك: ${d.sub.name} (${d.sub.username})
+الباقة: ${d.prof.name}
+الشهر: ${d.monthLabel}
+القيمة: ${fmtMoney(d.amt)}
+المدفوع: ${fmtMoney(d.paid)}
+المتبقي: ${fmtMoney(d.rem)}`;
+      document.getElementById('btn-inv-whatsapp').href = buildWhatsAppUrl(d.sub, d.rem > 0 ? d.rem : d.amt, d.monthLabel);
       openModal('modal-invoice');
     }
 
@@ -3141,7 +3360,36 @@
     });
 
     // Invoice buttons
-    document.getElementById('btn-inv-print').addEventListener('click', () => window.print());
+    function triggerInvoiceFileShare(filename, title, withPrintBtn = true) {
+      const htmlDoc = activeInvoiceData
+        ? buildStandaloneInvoiceHtml(activeInvoiceData, withPrintBtn)
+        : `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فاتورة</title></head><body>${document.getElementById('invoice-print-area').innerHTML}</body></html>`;
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      shareOrDownloadBlob(blob, filename, title, activeInvoiceText);
+    }
+
+    document.getElementById('btn-inv-share').addEventListener('click', () => {
+      const invId = activeInvoiceData ? activeInvoiceData.inv.id : Date.now().toString().slice(-4);
+      triggerInvoiceFileShare(`invoice_${invId}_${currentMonth}.html`, 'فاتورة اشتراك برودباند', true);
+    });
+    document.getElementById('btn-inv-download-print').addEventListener('click', () => {
+      const invId = activeInvoiceData ? activeInvoiceData.inv.id : Date.now().toString().slice(-4);
+      triggerInvoiceFileShare(`invoice_print_${invId}_${currentMonth}.html`, 'فاتورة جاهزة للطباعة / PDF', true);
+    });
+    document.getElementById('btn-inv-print').addEventListener('click', () => {
+      const invId = activeInvoiceData ? activeInvoiceData.inv.id : Date.now().toString().slice(-4);
+      const cap = window.Capacitor;
+      if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+        showToast('افتح الملف في Chrome ثم اضغط طباعة / حفظ كـ PDF', 'info');
+        triggerInvoiceFileShare(`invoice_print_${invId}_${currentMonth}.html`, 'فاتورة جاهزة للطباعة / PDF', true);
+        return;
+      }
+      const hint = document.getElementById('invoice-print-hint');
+      hint.classList.remove('hidden');
+      hint.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast('تم تجهيز قالب الطباعة العصري — افتح الملف بـ Chrome أو احفظه كـ PDF', 'info');
+      try { window.print(); } catch (e) { /* sandboxed WebView fallback handled by hint panel */ }
+    });
     document.getElementById('btn-inv-copy').addEventListener('click', () => copyTextSafe(activeInvoiceText));
 
     // Settings buttons
@@ -3337,7 +3585,7 @@
 
     document.getElementById('btn-export-json').addEventListener('click', () => {
       const jsonStr = getBackupJsonString();
-      downloadFile(`alolowi_net_backup_${currentMonth}.json`, jsonStr, 'application/json');
+      shareOrDownloadBlob(new Blob([jsonStr], { type: 'application/json' }), `alolowi_net_backup_${currentMonth}.json`, 'نسخة احتياطية — العليوي نت');
       renderSettings();
       showToast('تم تجهيز وتنزيل النسخة الاحتياطية JSON');
     });
@@ -3592,9 +3840,89 @@ ${jsonStr}
       reader.readAsText(file);
     });
 
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = String(reader.result || '');
+          const idx = res.indexOf(',');
+          resolve(idx >= 0 ? res.slice(idx + 1) : res);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function shareOrDownloadBlob(blob, filename, title = '', text = '') {
+      // 1. Native Android APK path (Capacitor Filesystem + Share plugins)
+      try {
+        const cap = window.Capacitor;
+        const Filesystem = cap && cap.Plugins && cap.Plugins.Filesystem;
+        const Share = cap && cap.Plugins && cap.Plugins.Share;
+        if (Filesystem && Share && cap.isNativePlatform && cap.isNativePlatform()) {
+          const base64Data = await blobToBase64(blob);
+          const written = await Filesystem.writeFile({
+            path: filename,
+            data: base64Data,
+            directory: 'CACHE'
+          });
+          // Also try saving a copy in Documents/AlolowiNet
+          try {
+            await Filesystem.writeFile({
+              path: 'AlolowiNet/' + filename,
+              data: base64Data,
+              directory: 'DOCUMENTS',
+              recursive: true
+            });
+          } catch (e) { /* optional Documents copy */ }
+          await Share.share({
+            title: title || filename,
+            text: text || '',
+            url: written.uri,
+            dialogTitle: 'مشاركة الملف عبر واتساب أو غيره'
+          });
+          showToast(`تم حفظ ومشاركة الملف: ${filename} ✅`);
+          return;
+        }
+      } catch (err) {
+        if (err && String(err).includes('cancel')) return;
+      }
+
+      // 2. Modern mobile browser Share Sheet fallback
+      try {
+        const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: title || filename, text: text || '', files: [file] });
+          showToast(`تمت مشاركة / حفظ الملف: ${filename} ✅`);
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+
+      // 3. Standard desktop browser download fallback
+      try {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(`تم تنزيل الملف: ${filename} ✅`);
+      } catch (e) {
+        if (text) {
+          copyTextSafe(text);
+          showToast('تم نسخ ملخص التقرير للمشاركة عبر واتساب', 'info');
+        }
+      }
+    }
+
     function exportCsv(filename, rows) {
       const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      downloadFile(filename, csv, 'text/csv;charset=utf-8');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      shareOrDownloadBlob(blob, filename, filename);
     }
 
     document.getElementById('btn-export-inv-csv').addEventListener('click', () => {
@@ -3841,8 +4169,11 @@ ${jsonStr}
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(invSheetData), 'الفواتير والدفعات');
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(subsSheetData), 'المشتركين');
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(expSheetData), 'المصاريف');
-        XLSX.writeFile(wb, `AlolowiNet_Report_${currentMonth}.xlsx`);
-        showToast(`تم تصدير تقرير Excel الشامل (${monthLabel}) ✅`);
+        const wbArray = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        const xlsxFileName = `AlolowiNet_Report_${currentMonth}.xlsx`;
+        const xlsxMime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+        const blob = new Blob([wbArray], { type: xlsxMime });
+        shareOrDownloadBlob(blob, xlsxFileName, `تقرير ${state.settings.brandName} — ${monthLabel}`, latestReportText || `تقرير Excel لشهر ${monthLabel}`);
       } else {
         exportCsv(`AlolowiNet_Report_${currentMonth}.csv`, invSheetData);
         showToast('تعذّر تحميل مكتبة Excel — تم التصدير بصيغة CSV المتوافقة مع Excel', 'info');
@@ -3968,7 +4299,23 @@ ${jsonStr}
     document.getElementById('btn-report-do-excel').addEventListener('click', exportFullExcelReport);
     document.getElementById('btn-open-pdf-report').addEventListener('click', openPdfReportModal);
     document.getElementById('btn-open-pdf-report-settings').addEventListener('click', openPdfReportModal);
-    document.getElementById('btn-report-do-print').addEventListener('click', () => window.print());
+    document.getElementById('btn-report-share-file').addEventListener('click', async () => {
+      const htmlDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير ${getMonthLabel(currentMonth)}</title><style>body{font-family:system-ui,Tahoma,Arial,sans-serif;padding:18px;background:#fff;color:#0f172a}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:6px;text-align:center;font-size:12px}th{background:#f1f5f9}</style></head><body>${document.getElementById('report-print-area').innerHTML}</body></html>`;
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      shareOrDownloadBlob(blob, `AlolowiNet_Report_${currentMonth}.html`, `تقرير ${state.settings.brandName} — ${getMonthLabel(currentMonth)}`, latestReportText);
+    });
+    document.getElementById('btn-report-do-print').addEventListener('click', () => {
+      const htmlDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير ${getMonthLabel(currentMonth)}</title><style>body{font-family:system-ui,Tahoma,Arial,sans-serif;padding:18px;background:#fff;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:6px;text-align:center;font-size:12px}th{background:#f1f5f9}.pbtn{display:block;width:100%;padding:12px;margin:14px 0;background:#e11d48;color:#fff;border:0;border-radius:12px;font-weight:bold;font-size:14px}@media print{.pbtn{display:none}}</style></head><body><button class="pbtn" onclick="window.print()">🖨️ طباعة / حفظ كـ PDF</button>${document.getElementById('report-print-area').innerHTML}</body></html>`;
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      const cap = window.Capacitor;
+      if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+        showToast('افتح الملف في Chrome ثم اضغط زر طباعة / حفظ PDF', 'info');
+        shareOrDownloadBlob(blob, `AlolowiNet_PDF_${currentMonth}.html`, `تقرير ${state.settings.brandName} — ${getMonthLabel(currentMonth)}`, latestReportText);
+        return;
+      }
+      showToast('تم تجهيز ملف الطباعة — إن لم تفتح النافذة استخدم زر "مشاركة التقرير"', 'info');
+      try { window.print(); } catch (e) {}
+    });
     document.getElementById('btn-report-copy-text').addEventListener('click', () => copyTextSafe(latestReportText));
 
     // Init
