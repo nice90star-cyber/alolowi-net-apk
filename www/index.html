@@ -454,17 +454,38 @@
 
     <!-- TAB 2: SUBSCRIBERS (/ppp secret) -->
     <section id="tab-subscribers" class="tab-view space-y-3">
-      <!-- Signature Purple Rounded Banner (Matching Reference Screenshot) -->
-      <div class="rounded-2xl px-4 py-3 bg-gradient-to-l from-purple-600 via-fuchsia-600 to-violet-700 text-white shadow-md flex items-center justify-between gap-2">
-        <button type="button" data-quick-nav="settings" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="الإعدادات والباقات">
+      <!-- Signature Purple Rounded Banner with Live MikroTik Toggle -->
+      <div class="rounded-2xl px-3.5 py-3 bg-gradient-to-l from-purple-600 via-fuchsia-600 to-violet-700 text-white shadow-md flex items-center justify-between gap-2">
+        <button type="button" data-quick-nav="settings" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition shrink-0" title="الإعدادات والباقات">
           <i data-lucide="settings" class="w-5 h-5 text-white"></i>
         </button>
-        <div class="text-center flex-1">
-          <h2 class="text-base font-extrabold tracking-tight">حسابات برودباند</h2>
+        <div class="text-center flex-1 min-w-0">
+          <h2 class="text-base font-extrabold tracking-tight truncate">حسابات برودباند</h2>
         </div>
-        <button type="button" id="btn-focus-sub-search" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="بحث سريع">
-          <i data-lucide="search" class="w-5 h-5 text-white"></i>
+        <button type="button" id="btn-live-toggle" class="px-2.5 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] font-extrabold flex items-center gap-1.5 transition shrink-0 whitespace-nowrap" title="تفعيل/إيقاف البث الحي من الميكروتك">
+          <span id="live-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <span id="live-toggle-label">بث حي</span>
         </button>
+      </div>
+      <!-- Compact Live Telemetry Strip (Online Count + Total ether1 WAN Traffic) -->
+      <div id="live-status-strip" class="hidden rounded-2xl px-3.5 py-2.5 bg-slate-900 text-white text-[11px] space-y-2 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span id="live-status-text" class="truncate font-bold">جارٍ الاتصال بالميكروتك...</span>
+          </div>
+          <span id="live-status-time" class="font-mono text-[10px] text-slate-300 shrink-0" dir="ltr"></span>
+        </div>
+        <div id="live-wan-bar" class="pt-1.5 border-t border-white/10 flex items-center justify-between gap-2 text-[10.5px]">
+          <button type="button" id="btn-set-wan-iface" class="flex items-center gap-1.5 text-slate-300 hover:text-white font-mono font-bold shrink-0" title="تغيير اسم منفذ الإنترنت (الافتراضي: ether1)">
+            <span class="px-1.5 py-0.5 rounded bg-white/10 text-[9.5px]" id="live-wan-name">ether1</span>
+            <span class="text-slate-400 text-[9.5px]">✎</span>
+          </button>
+          <div class="flex items-center gap-2.5 font-extrabold whitespace-nowrap">
+            <span class="text-emerald-300">↓ <span id="live-wan-rx">0</span></span>
+            <span class="text-sky-300">↑ <span id="live-wan-tx">0</span></span>
+          </div>
+        </div>
       </div>
 
       <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-3">
@@ -490,6 +511,8 @@
 
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="sub-filter-chips">
           <button data-filter="all" class="chip active shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">الكل</button>
+          <button data-filter="online" class="chip shrink-0 px-3 py-1.5 text-xs font-bold rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700" id="chip-online">متصل (0)</button>
+          <button data-filter="offline" class="chip shrink-0 px-3 py-1.5 text-xs font-bold rounded-full border border-slate-200 bg-slate-50 text-slate-600" id="chip-offline">غير متصل (0)</button>
           <button data-filter="active" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">مفعل</button>
           <button data-filter="disabled" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">مفصول</button>
           <button data-filter="unpaid" class="chip shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-700">غير مسدد</button>
@@ -507,6 +530,7 @@
             <button type="button" data-sort="name" class="sub-sort-btn px-2.5 py-1 rounded-lg bg-slate-50 text-slate-600 border border-slate-200 shrink-0">الاسم</button>
             <button type="button" data-sort="profile" class="sub-sort-btn px-2.5 py-1 rounded-lg bg-slate-50 text-slate-600 border border-slate-200 shrink-0">الملف</button>
             <button type="button" data-sort="balance" class="sub-sort-btn px-2.5 py-1 rounded-lg bg-slate-50 text-slate-600 border border-slate-200 shrink-0">الرصيد</button>
+            <button type="button" data-sort="speed" class="sub-sort-btn px-2.5 py-1 rounded-lg bg-slate-50 text-slate-600 border border-slate-200 shrink-0">السرعة</button>
           </div>
         </div>
       </div>
@@ -1332,6 +1356,7 @@
         </div>
       </div>
       <div class="overflow-y-auto p-4 space-y-4">
+        <div id="sub-detail-live"></div>
         <div id="sub-detail-progress"></div>
         <div id="sub-detail-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
         <div id="sub-detail-actions" class="grid grid-cols-2 gap-2"></div>
@@ -1940,13 +1965,308 @@
     }
 
     // Render Subscribers (Compact Expandable Rows + Circular Status Ring matching Reference)
+    // ==================== LIVE MIKROTIK AUTO-POLLING ====================
+    let liveModeEnabled = false;
+    let liveTimerId = null;
+    const LIVE_INTERVAL_MS = 4000;
+    let liveSessions = {}; // lowercase username -> { ip, uptime, callerId, rxBps, txBps }
+    let liveLastUpdated = '';
+    let liveFetching = false;
+    let liveHasData = false;
+    let liveLastError = '';
+    let liveActiveDetailSubId = null;
+    let liveWanIface = localStorage.getItem('alolowi_wan_iface') || 'ether1';
+    let liveWanRxBps = 0;
+    let liveWanTxBps = 0;
+
+    function formatBps(bps) {
+      const n = Math.max(0, Number(bps || 0));
+      if (n < 1000) return `${Math.round(n)} ب/ثا`;
+      if (n < 1000000) return `${Math.round(n / 1000)} ك/ثا`;
+      return `${(n / 1000000).toFixed(1)} م/ثا`;
+    }
+
+    function parseQueueRate(rateStr) {
+      // RouterOS Simple Queue rate format: "upload-bps/download-bps" (e.g. "125000/3900000")
+      const parts = String(rateStr || '').split('/');
+      const txBps = Number(parts[0]) || 0;
+      const rxBps = Number(parts[1]) || 0;
+      return { txBps, rxBps };
+    }
+
+    function getLiveSession(username) {
+      if (!username) return null;
+      return liveSessions[String(username).trim().toLowerCase()] || null;
+    }
+
+    function updateLiveHeaderUI() {
+      const btn = document.getElementById('btn-live-toggle');
+      const dot = document.getElementById('live-dot');
+      const lbl = document.getElementById('live-toggle-label');
+      const strip = document.getElementById('live-status-strip');
+      const txt = document.getElementById('live-status-text');
+      const timeEl = document.getElementById('live-status-time');
+
+      if (btn && dot && lbl) {
+        if (liveModeEnabled) {
+          btn.className = 'px-2.5 h-9 rounded-xl bg-emerald-500/90 hover:bg-emerald-500 border border-emerald-200/70 text-white text-[11px] font-extrabold flex items-center gap-1.5 transition shrink-0 whitespace-nowrap shadow-sm';
+          dot.className = 'w-2 h-2 rounded-full bg-white animate-pulse';
+          lbl.textContent = 'حي • إيقاف';
+        } else {
+          btn.className = 'px-2.5 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] font-extrabold flex items-center gap-1.5 transition shrink-0 whitespace-nowrap';
+          dot.className = 'w-2 h-2 rounded-full bg-slate-300';
+          lbl.textContent = 'بث حي';
+        }
+      }
+
+      if (strip && txt && timeEl) {
+        if (liveModeEnabled || liveHasData) {
+          strip.classList.remove('hidden');
+          const onlineCount = state.subscribers.filter(s => !!getLiveSession(s.username)).length;
+          const offlineCount = Math.max(0, state.subscribers.length - onlineCount);
+          if (liveLastError) {
+            txt.textContent = liveLastError;
+            strip.className = 'rounded-2xl px-3.5 py-2.5 bg-rose-700 text-white text-[11px] space-y-2 shadow-sm';
+          } else {
+            txt.textContent = `متصل الآن: ${onlineCount} • غير متصل: ${offlineCount}`;
+            strip.className = 'rounded-2xl px-3.5 py-2.5 bg-slate-900 text-white text-[11px] space-y-2 shadow-sm';
+          }
+          timeEl.textContent = liveLastUpdated ? liveLastUpdated : '';
+          const wnEl = document.getElementById('live-wan-name');
+          const wrxEl = document.getElementById('live-wan-rx');
+          const wtxEl = document.getElementById('live-wan-tx');
+          if (wnEl) wnEl.textContent = liveWanIface;
+          if (wrxEl) wrxEl.textContent = formatBps(liveWanRxBps);
+          if (wtxEl) wtxEl.textContent = formatBps(liveWanTxBps);
+        } else {
+          strip.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderLiveDetailBox(sub) {
+      const box = document.getElementById('sub-detail-live');
+      if (!box || !sub) return;
+      const sess = getLiveSession(sub.username);
+      if (!liveHasData && !liveModeEnabled) {
+        box.innerHTML = '';
+        return;
+      }
+      if (!sess) {
+        box.innerHTML = `
+          <div class="rounded-2xl bg-slate-100 border border-slate-200 px-3.5 py-2.5 flex items-center justify-between text-xs text-slate-600">
+            <div class="flex items-center gap-2 font-bold">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+              <span>غير متصل حالياً بالميكروتك</span>
+            </div>
+            <button type="button" id="btn-live-refresh-one" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700">فحص</button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="rounded-2xl bg-slate-900 text-white p-3.5 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-extrabold">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-emerald-300">متصل الآن (بث حي)</span>
+              </div>
+              <button type="button" id="btn-live-refresh-one" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-bold text-white">تحديث السرعة</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="rounded-xl bg-white/10 px-2.5 py-1.5">
+                <div class="text-[9.5px] text-slate-300">عنوان IP</div>
+                <div class="font-mono font-bold text-white mt-0.5" dir="ltr">${escHtml(sess.ip || '—')}</div>
+              </div>
+              <div class="rounded-xl bg-white/10 px-2.5 py-1.5">
+                <div class="text-[9.5px] text-slate-300">مدة الاتصال</div>
+                <div class="font-mono font-bold text-amber-300 mt-0.5" dir="ltr">${escHtml(sess.uptime || '—')}</div>
+              </div>
+              <div class="rounded-xl bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-1.5">
+                <div class="text-[9.5px] text-emerald-200">↓ التحميل الحي</div>
+                <div class="font-extrabold text-emerald-300 mt-0.5">${formatBps(sess.rxBps)}</div>
+              </div>
+              <div class="rounded-xl bg-sky-500/20 border border-sky-400/30 px-2.5 py-1.5">
+                <div class="text-[9.5px] text-sky-200">↑ الرفع الحي</div>
+                <div class="font-extrabold text-sky-300 mt-0.5">${formatBps(sess.txBps)}</div>
+              </div>
+            </div>
+            ${sess.callerId ? `<div class="text-[10px] text-slate-300 flex justify-between"><span>MAC / Caller-ID</span><span class="font-mono" dir="ltr">${escHtml(sess.callerId)}</span></div>` : ''}
+          </div>
+        `;
+      }
+      const refBtn = document.getElementById('btn-live-refresh-one');
+      if (refBtn) {
+        refBtn.addEventListener('click', () => refreshSingleSubscriberTraffic(sub));
+      }
+    }
+
+    async function refreshSingleSubscriberTraffic(sub) {
+      if (!sub || !sub.username) return;
+      const mt = state.mikrotik || {};
+      const host = (mt.host || '').trim();
+      if (!host) { showToast('أدخل عنوان IP الميكروتك في الإعدادات أولاً', 'error'); return; }
+      const base = `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`;
+      const headers = {
+        'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`),
+        'Content-Type': 'application/json'
+      };
+      try {
+        const res = await fetch(`${base}/interface/monitor-traffic`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ interface: `<pppoe-${sub.username}>`, once: true })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const row = Array.isArray(data) ? data[0] : data;
+          if (row) {
+            const key = sub.username.trim().toLowerCase();
+            liveSessions[key] = Object.assign(liveSessions[key] || { ip: '', uptime: '', callerId: '' }, {
+              rxBps: Number(row['tx-bits-per-second'] || row['rx-bits-per-second'] || 0),
+              txBps: Number(row['rx-bits-per-second'] || 0)
+            });
+            liveHasData = true;
+            renderLiveDetailBox(sub);
+            showToast('تم تحديث السرعة الحية للمشترك ✅');
+            return;
+          }
+        }
+      } catch (e) { /* fallback to full poll */ }
+      await pollMikrotikLiveSessions(false);
+      renderLiveDetailBox(sub);
+    }
+
+    async function pollMikrotikLiveSessions(silent = true) {
+      if (liveFetching) return;
+      const mt = state.mikrotik || {};
+      const host = (mt.host || '').trim();
+      if (!host) {
+        if (!silent) showToast('أدخل عنوان IP الميكروتك في تبويب الإعدادات أولاً', 'error');
+        if (liveModeEnabled) stopLiveMode();
+        return;
+      }
+      liveFetching = true;
+      const base = `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`;
+      const headers = { 'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`) };
+      try {
+        const activeRes = await fetch(`${base}/ppp/active`, { headers });
+        if (!activeRes.ok) throw new Error(`HTTP ${activeRes.status}`);
+        const activeList = await activeRes.json();
+        const nextMap = {};
+        if (Array.isArray(activeList)) {
+          activeList.forEach(item => {
+            const uname = String(item.name || '').trim().toLowerCase();
+            if (!uname) return;
+            nextMap[uname] = {
+              ip: item.address || '',
+              uptime: item.uptime || '',
+              callerId: item['caller-id'] || '',
+              rxBps: 0,
+              txBps: 0
+            };
+          });
+        }
+        // Lightweight bulk speed fetch from Simple Queues (optional — skips silently if none)
+        try {
+          const qRes = await fetch(`${base}/queue/simple`, { headers });
+          if (qRes.ok) {
+            const qList = await qRes.json();
+            if (Array.isArray(qList)) {
+              qList.forEach(q => {
+                const rawName = String(q.name || '').toLowerCase();
+                // RouterOS dynamic PPPoE queue names look like "<pppoe-username>"
+                const match = rawName.match(/<pppoe-(.+?)>/);
+                const uname = match ? match[1].trim() : rawName.trim();
+                if (uname && nextMap[uname] && q.rate) {
+                  const r = parseQueueRate(q.rate);
+                  nextMap[uname].txBps = r.txBps;
+                  nextMap[uname].rxBps = r.rxBps;
+                }
+              });
+            }
+          }
+        } catch (qe) { /* queues optional */ }
+
+        // Total WAN bandwidth via ether1 (or user-configured interface)
+        try {
+          const wanRes = await fetch(`${base}/interface/monitor-traffic`, {
+            method: 'POST',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+            body: JSON.stringify({ interface: liveWanIface || 'ether1', once: true })
+          });
+          if (wanRes.ok) {
+            const wanData = await wanRes.json();
+            const row = Array.isArray(wanData) ? wanData[0] : wanData;
+            if (row) {
+              // On WAN (ether1): rx = total Download into router, tx = total Upload out of router
+              liveWanRxBps = Number(row['rx-bits-per-second'] || 0);
+              liveWanTxBps = Number(row['tx-bits-per-second'] || 0);
+            }
+          }
+        } catch (we) { /* WAN monitor optional */ }
+
+        liveSessions = nextMap;
+        liveHasData = true;
+        liveLastError = '';
+        const now = new Date();
+        liveLastUpdated = [now.getHours(), now.getMinutes(), now.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
+        updateLiveHeaderUI();
+        renderSubscribers();
+        if (liveActiveDetailSubId) {
+          const detailModal = document.getElementById('modal-sub-detail');
+          if (detailModal && !detailModal.classList.contains('hidden')) {
+            const s = getSubscriber(liveActiveDetailSubId);
+            if (s) renderLiveDetailBox(s);
+          }
+        }
+      } catch (err) {
+        liveLastError = 'تعذّر الوصول للميكروتك — تحقق من الشبكة أو IP';
+        updateLiveHeaderUI();
+        if (!silent) showToast(liveLastError, 'error');
+      } finally {
+        liveFetching = false;
+      }
+    }
+
+    function startLiveMode() {
+      const host = (state.mikrotik && state.mikrotik.host || '').trim();
+      if (!host) {
+        showToast('أدخل عنوان IP الميكروتك في الإعدادات أولاً لتفعيل البث الحي', 'error');
+        return;
+      }
+      liveModeEnabled = true;
+      liveLastError = '';
+      updateLiveHeaderUI();
+      pollMikrotikLiveSessions(false);
+      if (liveTimerId) clearInterval(liveTimerId);
+      liveTimerId = setInterval(() => {
+        if (!document.hidden && liveModeEnabled) pollMikrotikLiveSessions(true);
+      }, LIVE_INTERVAL_MS);
+      showToast('تم تفعيل البث الحي (تحديث تلقائي كل 4 ثوانٍ) ✅');
+    }
+
+    function stopLiveMode() {
+      liveModeEnabled = false;
+      if (liveTimerId) {
+        clearInterval(liveTimerId);
+        liveTimerId = null;
+      }
+      updateLiveHeaderUI();
+    }
+
     function renderSubscribers() {
       const hasPhoneCount = state.subscribers.filter(s => (s.phone || '').trim().length >= 7).length;
       const noPhoneCount = state.subscribers.length - hasPhoneCount;
+      const onlineCount = state.subscribers.filter(s => !!getLiveSession(s.username)).length;
+      const offlineCount = state.subscribers.length - onlineCount;
       const hpEl = document.getElementById('chip-has-phone');
       const npEl = document.getElementById('chip-no-phone');
+      const onEl = document.getElementById('chip-online');
+      const offEl = document.getElementById('chip-offline');
       if (hpEl) hpEl.textContent = `له هاتف (${hasPhoneCount})`;
       if (npEl) npEl.textContent = `بدون هاتف (${noPhoneCount})`;
+      if (onEl) onEl.textContent = `متصل (${onlineCount})`;
+      if (offEl) offEl.textContent = `غير متصل (${offlineCount})`;
 
       const q = (document.getElementById('sub-search').value || '').trim().toLowerCase();
       const filtered = state.subscribers.filter(sub => {
@@ -1963,6 +2283,8 @@
         const isUnpaid = inv ? Number(inv.paid) < Number(inv.amount) : false;
         const hasPhone = (sub.phone || '').trim().length >= 7;
 
+        if (subFilter === 'online') return !!getLiveSession(sub.username);
+        if (subFilter === 'offline') return !getLiveSession(sub.username);
         if (subFilter === 'active') return sub.status === 'active';
         if (subFilter === 'disabled') return sub.status === 'disabled';
         if (subFilter === 'unpaid') return isUnpaid;
@@ -1977,6 +2299,10 @@
         if (subSort === 'name') return a.name.localeCompare(b.name, 'ar');
         if (subSort === 'profile') return getProfile(a.profileId).name.localeCompare(getProfile(b.profileId).name);
         if (subSort === 'balance') return getSubBalance(a.id) - getSubBalance(b.id);
+        if (subSort === 'speed') {
+          const sa = getLiveSession(a.username), sb = getLiveSession(b.username);
+          return ((sb ? sb.rxBps : -1) - (sa ? sa.rxBps : -1));
+        }
         // default: status (active unpaid first, then active paid, then disabled)
         return (a.status === 'active' ? 0 : 1) - (b.status === 'active' ? 0 : 1);
       });
@@ -2020,16 +2346,26 @@
                 <span class="text-[8px] font-bold opacity-85">${ringSub}</span>
               </button>
 
-              <!-- Name & Username -->
+              <!-- Name & Username (+ Live Dot & IP/Uptime) -->
               <button type="button" data-action="detail-sub" data-sub-id="${sub.id}" class="flex-1 min-w-0 text-right">
-                <div class="text-sm font-bold text-sky-700 truncate leading-tight">${sub.name}</div>
-                <div class="text-[11px] font-mono text-slate-500 truncate mt-0.5" dir="ltr">${sub.username}</div>
+                <div class="text-sm font-bold text-sky-700 truncate leading-tight flex items-center gap-1.5">
+                  ${liveHasData ? `<span class="w-2 h-2 rounded-full shrink-0 ${getLiveSession(sub.username) ? 'bg-emerald-500' : 'bg-slate-300'}"></span>` : ''}
+                  <span class="truncate">${sub.name}</span>
+                </div>
+                <div class="text-[11px] font-mono text-slate-500 truncate mt-0.5 flex items-center gap-1.5" dir="ltr">
+                  <span class="truncate">${sub.username}</span>
+                  ${getLiveSession(sub.username)?.ip ? `<span class="text-[9.5px] text-emerald-700 bg-emerald-50 px-1.5 rounded font-bold">${escHtml(getLiveSession(sub.username).ip)}</span>` : ''}
+                </div>
               </button>
 
-              <!-- Package / Profile -->
+              <!-- Package / Live Speed -->
               <div class="text-center shrink-0 px-1.5">
-                <div class="text-xs font-extrabold text-slate-700">${shortSpeed}</div>
-                <div class="text-[9px] text-slate-400">${bal < 0 ? fmtMoney(Math.abs(bal)) : bal > 0 ? '+' + fmtMoney(bal) : '—'}</div>
+                ${getLiveSession(sub.username)
+                  ? `<div class="text-[10.5px] font-black text-emerald-700 whitespace-nowrap">↓ ${formatBps(getLiveSession(sub.username).rxBps)}</div>
+                     <div class="text-[9px] font-mono text-slate-500" dir="ltr">${escHtml(getLiveSession(sub.username).uptime || shortSpeed)}</div>`
+                  : `<div class="text-xs font-extrabold text-slate-700">${shortSpeed}</div>
+                     <div class="text-[9px] text-slate-400">${bal < 0 ? fmtMoney(Math.abs(bal)) : bal > 0 ? '+' + fmtMoney(bal) : '—'}</div>`
+                }
               </div>
 
               <!-- Expand Chevron Button -->
@@ -2042,6 +2378,13 @@
             <!-- Expandable Actions Panel -->
             ${isExpanded ? `
               <div class="px-3 pb-3 pt-2 border-t border-slate-100 bg-slate-50/70 space-y-2.5">
+                ${getLiveSession(sub.username) ? `
+                  <div class="rounded-xl bg-slate-900 text-white px-2.5 py-2 grid grid-cols-3 gap-1.5 text-[10px]">
+                    <div><div class="text-slate-400">IP</div><div class="font-mono font-bold truncate" dir="ltr">${escHtml(getLiveSession(sub.username).ip || '—')}</div></div>
+                    <div><div class="text-slate-400">المدة</div><div class="font-mono font-bold text-amber-300 truncate" dir="ltr">${escHtml(getLiveSession(sub.username).uptime || '—')}</div></div>
+                    <div><div class="text-slate-400">السرعة ↓/↑</div><div class="font-bold text-emerald-300 truncate">${formatBps(getLiveSession(sub.username).rxBps)} / ${formatBps(getLiveSession(sub.username).txBps)}</div></div>
+                  </div>
+                ` : ''}
                 <div class="flex items-center justify-between text-[11px] text-slate-500">
                   <span dir="ltr">${sub.phone || 'بدون هاتف'}</span>
                   <span class="truncate max-w-[60%]">${sub.notes || prof.name}</span>
@@ -2435,6 +2778,7 @@
     function openSubDetailModal(subId) {
       const sub = getSubscriber(subId);
       if (!sub) return;
+      liveActiveDetailSubId = sub.id;
       const prof = getProfile(sub.profileId);
       const invs = state.invoices.filter(i => i.subId === sub.id).sort((a, b) => b.month.localeCompare(a.month));
       const logs = state.ledger.filter(l => l.subId === sub.id).reverse();
@@ -2582,6 +2926,7 @@
         }).join('');
       }
 
+      renderLiveDetailBox(sub);
       openModal('modal-sub-detail');
       if (window.lucide) lucide.createIcons();
     }
@@ -4512,6 +4857,29 @@ ${jsonStr}
       applyAppearance();
       populateMonthSelects();
       renderAll();
+      const liveBtn = document.getElementById('btn-live-toggle');
+      if (liveBtn) {
+        liveBtn.addEventListener('click', () => {
+          if (liveModeEnabled) { stopLiveMode(); showToast('تم إيقاف البث الحي'); }
+          else { startLiveMode(); }
+        });
+      }
+      const wanBtn = document.getElementById('btn-set-wan-iface');
+      if (wanBtn) {
+        wanBtn.addEventListener('click', () => {
+          const next = prompt('أدخل اسم منفذ الإنترنت في الميكروتك (الافتراضي: ether1):', liveWanIface || 'ether1');
+          if (next && next.trim()) {
+            liveWanIface = next.trim();
+            localStorage.setItem('alolowi_wan_iface', liveWanIface);
+            updateLiveHeaderUI();
+            if (liveModeEnabled) pollMikrotikLiveSessions(false);
+            showToast(`تم اعتماد المنفذ: ${liveWanIface} ✅`);
+          }
+        });
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && liveModeEnabled) pollMikrotikLiveSessions(true);
+      });
     });
   </script>
 </body>
