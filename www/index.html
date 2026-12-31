@@ -997,87 +997,133 @@
   </div>
 
   <!-- MODAL: Record Payment / Multi-month Distribution / Charge -->
-  <div id="modal-payment" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">تحصيل / تجديد متعدد الأشهر</h3>
-        <button data-close-modal="modal-payment" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+  <!-- MODAL: Payment / Renewal / Free Credit (Modern One UI / Fintech Card) -->
+  <div id="modal-payment" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[92vh] overflow-hidden flex flex-col">
+      <!-- Gradient Hero Header -->
+      <div class="relative shrink-0 overflow-hidden p-4 pb-4 text-white" style="background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 58%,#6366f1 100%)">
+        <div class="absolute -top-10 -left-8 w-32 h-32 rounded-full bg-white/10"></div>
+        <div class="absolute -bottom-12 -right-6 w-36 h-36 rounded-full bg-indigo-400/25"></div>
+        <div class="relative z-10 flex items-start justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-white shrink-0">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-base font-extrabold leading-tight">تحصيل / إضافة دفعة</h3>
+              <div class="text-[10.5px] text-blue-100/90 mt-0.5">تجديد حر لعدد غير محدود من الأشهر أو رصيد بدون شهر</div>
+            </div>
+          </div>
+          <button data-close-modal="modal-payment" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white shrink-0 backdrop-blur-sm transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="pay-sub-banner" class="relative z-10 mt-3 rounded-2xl bg-white/12 border border-white/20 px-3 py-2 text-[11px] text-white backdrop-blur-sm"></div>
       </div>
-      <div id="pay-sub-banner" class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs space-y-1"></div>
-      <form id="form-payment" class="space-y-3 text-xs">
+
+      <!-- Scrollable Body -->
+      <form id="form-payment" class="overflow-y-auto p-4 space-y-3.5 text-xs">
         <input type="hidden" id="pay-sub-id" />
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-slate-600 font-medium mb-1">نوع الحركة</label>
-            <select id="pay-type" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
-              <option value="payment">دفعة / تجديد (له)</option>
-              <option value="charge">قيد دين / رسم (عليه)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-600 font-medium mb-1">بدءاً من شهر</label>
-            <select id="pay-start-month" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"></select>
-          </div>
+        <input type="hidden" id="pay-type" value="payment" />
+
+        <!-- Modern Segmented Tabs for Movement Type -->
+        <div class="bg-slate-200/75 p-1 rounded-2xl grid grid-cols-3 gap-1" id="pay-type-tabs">
+          <button type="button" data-pay-type="payment" class="pay-tab-btn py-2 px-2 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap">
+            <i data-lucide="calendar-check" class="w-3.5 h-3.5 shrink-0"></i><span>تجديد شهر</span>
+          </button>
+          <button type="button" data-pay-type="credit_general" class="pay-tab-btn py-2 px-2 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5 shrink-0"></i><span>دفعة حرة</span>
+          </button>
+          <button type="button" data-pay-type="charge" class="pay-tab-btn py-2 px-2 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap">
+            <i data-lucide="minus-circle" class="w-3.5 h-3.5 shrink-0"></i><span>قيد عليه</span>
+          </button>
         </div>
 
-        <!-- Quick Duration Presets -->
-        <div id="pay-multi-row" class="space-y-2">
+        <div id="pay-general-hint" class="hidden rounded-2xl border border-indigo-200 bg-indigo-50 p-3 text-[11px] leading-relaxed text-indigo-900">
+          💡 <strong>دفعة حرة (بدون شهر):</strong> تُضاف مباشرةً إلى رصيد المشترك <strong>(له)</strong> دون ربطها بشهر محدد، وتظهر في سجل الدفعات وتُخصم تلقائياً عند إصدار الفواتير القادمة.
+        </div>
+
+        <!-- Start Month -->
+        <div id="pay-start-month-wrap" class="bg-white border border-slate-200/80 rounded-2xl p-3 shadow-sm">
+          <label class="block text-slate-500 font-bold text-[10.5px] mb-1.5">بدءاً من شهر</label>
+          <select id="pay-start-month" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 focus:outline-none focus:border-blue-500"></select>
+        </div>
+
+        <!-- Multi-Month Unrestricted Stepper + Pricing -->
+        <div id="pay-multi-row" class="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-slate-700 font-extrabold text-[11.5px]">مدة التجديد (اكتب أي عدد أشهر)</label>
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10.5px] font-extrabold whitespace-nowrap" id="pay-months-badge">شهر واحد</span>
+          </div>
+
+          <!-- Unrestricted Stepper -->
+          <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-1.5">
+            <button type="button" id="btn-pay-months-minus" class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-black text-lg flex items-center justify-center shadow-sm active:scale-95 transition">−</button>
+            <div class="flex-1 text-center">
+              <input id="pay-months-count" type="number" min="1" step="1" value="1" inputmode="numeric" class="w-full bg-transparent text-center text-lg font-black text-slate-900 focus:outline-none" />
+              <div class="text-[9.5px] text-slate-400 font-semibold -mt-0.5">عدد الأشهر (حر بدون حد)</div>
+            </div>
+            <button type="button" id="btn-pay-months-plus" class="w-10 h-10 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-lg flex items-center justify-center shadow-sm active:scale-95 transition">+</button>
+          </div>
+
+          <!-- Quick Shortcut Chips -->
+          <div class="flex items-center justify-between gap-1.5" id="pay-preset-chips">
+            <button type="button" data-months="1" class="chip flex-1 py-1.5 text-[10.5px] font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 whitespace-nowrap">شهر</button>
+            <button type="button" data-months="2" class="chip flex-1 py-1.5 text-[10.5px] font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 whitespace-nowrap">شهرين</button>
+            <button type="button" data-months="3" class="chip flex-1 py-1.5 text-[10.5px] font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 whitespace-nowrap">3</button>
+            <button type="button" data-months="6" class="chip flex-1 py-1.5 text-[10.5px] font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 whitespace-nowrap">6</button>
+            <button type="button" data-months="12" class="chip flex-1 py-1.5 text-[10.5px] font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 whitespace-nowrap">سنة</button>
+          </div>
+
+          <!-- Price & Discount -->
+          <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+            <div>
+              <label class="block text-slate-500 font-bold text-[10.5px] mb-1">سعر الشهر الواحد</label>
+              <input id="pay-unit-price" type="number" step="0.01" min="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-extrabold text-center text-slate-900 focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-slate-500 font-bold text-[10.5px] mb-1">خصم (اختياري)</label>
+              <input id="pay-discount" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 bg-amber-50/70 border border-amber-200 rounded-xl font-extrabold text-center text-amber-800 focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <!-- Distribution Preview -->
+          <div id="pay-distribution-preview" class="bg-sky-50/90 border border-sky-200/80 rounded-xl p-2.5 text-[11px] text-sky-900 space-y-1"></div>
+        </div>
+
+        <!-- Amount Card (Full Width, Prominent) -->
+        <div class="bg-white border border-emerald-200 rounded-2xl p-3 shadow-sm space-y-1.5">
           <div class="flex items-center justify-between">
-            <label class="text-slate-600 font-medium">مدة التجديد (توزيع تلقائي على الأشهر القادمة)</label>
-            <span class="text-[11px] font-bold text-sky-700" id="pay-months-badge">شهر واحد</span>
+            <label class="text-emerald-800 font-extrabold text-[11px]">المبلغ الإجمالي المقبوض *</label>
+            <span class="text-[10px] text-slate-400">قابل للتعديل بحرية</span>
           </div>
-          <div class="flex flex-wrap gap-1.5" id="pay-preset-chips">
-            <button type="button" data-months="1" class="chip active px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700">شهر</button>
-            <button type="button" data-months="2" class="chip px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700">شهرين</button>
-            <button type="button" data-months="3" class="chip px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700">3 أشهر</button>
-            <button type="button" data-months="6" class="chip px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700">6 أشهر</button>
-            <button type="button" data-months="12" class="chip px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700">12 شهر</button>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="block text-slate-500 text-[11px] mb-1">عدد الأشهر</label>
-              <input id="pay-months-count" type="number" min="1" max="24" value="1" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center" />
-            </div>
-            <div>
-              <label class="block text-slate-500 text-[11px] mb-1">سعر الشهر الواحد</label>
-              <input id="pay-unit-price" type="number" step="0.01" min="0" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center" />
-            </div>
-            <div>
-              <label class="block text-slate-500 text-[11px] mb-1">خصم (اختياري)</label>
-              <input id="pay-discount" type="number" step="0.01" min="0" value="0" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center text-amber-700" />
-            </div>
-          </div>
-          <div id="pay-distribution-preview" class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-[11px] text-sky-900 space-y-1"></div>
+          <input id="pay-amount" required type="number" step="0.01" min="0.1" placeholder="أدخل المبلغ" class="w-full px-3.5 py-2.5 bg-emerald-50 border border-emerald-300 rounded-xl font-black text-emerald-900 text-lg text-center focus:outline-none focus:border-emerald-500" />
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-slate-600 font-medium mb-1">المبلغ الإجمالي المقبوض *</label>
-            <input id="pay-amount" required type="number" step="0.01" min="0.1" class="w-full px-3 py-2.5 bg-emerald-50 border border-emerald-300 rounded-xl font-bold text-emerald-900 text-sm" />
-          </div>
-          <div>
-            <label class="block text-slate-600 font-medium mb-1">التاريخ والوقت (دقيق)</label>
-            <input id="pay-datetime" type="datetime-local" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" dir="ltr" />
-          </div>
+        <!-- Datetime (Full Width so digits never overlap!) -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-3 shadow-sm">
+          <label class="block text-slate-500 font-bold text-[10.5px] mb-1.5">التاريخ والوقت (دقيق)</label>
+          <input id="pay-datetime" type="datetime-local" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-800" dir="ltr" />
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Auto-enable & Note -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-3 shadow-sm space-y-2.5">
           <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input id="pay-auto-enable" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
-            <span class="text-slate-700 font-medium">تفعيل الحساب تلقائياً</span>
+            <input id="pay-auto-enable" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+            <span class="text-slate-800 font-bold text-[11.5px]">تفعيل الحساب تلقائياً بعد التسجيل</span>
           </label>
-          <span class="text-[10px] text-slate-400">يمكنك تعديل المبلغ الإجمالي بحرية (دفع جزئي أو مسبق).</span>
+          <div>
+            <label class="block text-slate-500 font-bold text-[10.5px] mb-1">ملاحظة (اختياري)</label>
+            <input id="pay-note" type="text" placeholder="مثال: تجديد 5 أشهر نقداً أو دفعة على الحساب" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-blue-500" />
+          </div>
         </div>
 
-        <div>
-          <label class="block text-slate-600 font-medium mb-1">ملاحظة</label>
-          <input id="pay-note" type="text" placeholder="مثال: تجديد لشهرين نقداً مع خصم" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
-        </div>
-        <div class="flex gap-2 pt-1">
-          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition">تأكيد وتسجيل الحركة</button>
-          <button type="button" data-close-modal="modal-payment" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl">إلغاء</button>
+        <!-- Action Buttons -->
+        <div class="flex gap-2 pt-1 pb-1">
+          <button type="submit" id="btn-pay-submit" class="flex-1 py-3 bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i><span>تأكيد وتسجيل الحركة</span>
+          </button>
+          <button type="button" data-close-modal="modal-payment" class="px-4 py-3 bg-white border border-slate-200 text-slate-700 font-bold rounded-2xl hover:bg-slate-100">إلغاء</button>
         </div>
       </form>
     </div>
@@ -1272,30 +1318,37 @@
     </div>
   </div>
 
-  <!-- MODAL: Subscriber Full Detail (Invoices + Payment Stats + Ledger) -->
-  <div id="modal-sub-detail" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
-      <div class="flex items-start justify-between gap-2">
-        <div id="sub-detail-header" class="min-w-0"></div>
-        <button data-close-modal="modal-sub-detail" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+  <!-- MODAL: Subscriber Full Detail (Modern One UI / Fintech Card) -->
+  <div id="modal-sub-detail" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[92vh] overflow-hidden flex flex-col">
+      <div class="relative shrink-0 overflow-hidden p-4 pb-5 text-white" style="background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 58%,#6366f1 100%)">
+        <div class="absolute -top-10 -left-8 w-32 h-32 rounded-full bg-white/10"></div>
+        <div class="absolute -bottom-12 -right-6 w-36 h-36 rounded-full bg-indigo-400/25"></div>
+        <div class="relative z-10 flex items-start justify-between gap-3">
+          <div id="sub-detail-header" class="min-w-0 flex-1"></div>
+          <button data-close-modal="modal-sub-detail" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white shrink-0 backdrop-blur-sm transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
-      <div id="sub-detail-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
-      <div id="sub-detail-actions" class="grid grid-cols-3 gap-2"></div>
-      <div class="space-y-2">
-        <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-          <i data-lucide="receipt" class="w-3.5 h-3.5 text-sky-600"></i>
-          سجل الفواتير
-        </h4>
-        <div id="sub-detail-invoices" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
-      </div>
-      <div class="space-y-2">
-        <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-          <i data-lucide="book-open-check" class="w-3.5 h-3.5 text-emerald-600"></i>
-          سجل الدفعات والحركات (له / عليه)
-        </h4>
-        <div id="sub-detail-ledger" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
+      <div class="overflow-y-auto p-4 space-y-4">
+        <div id="sub-detail-progress"></div>
+        <div id="sub-detail-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+        <div id="sub-detail-actions" class="grid grid-cols-2 gap-2"></div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm space-y-2.5">
+          <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="receipt" class="w-3.5 h-3.5"></i></span>
+            سجل الفواتير
+          </h4>
+          <div id="sub-detail-invoices" class="space-y-2 max-h-56 overflow-y-auto"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm space-y-2.5">
+          <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="book-open-check" class="w-3.5 h-3.5"></i></span>
+            سجل الدفعات والحركات (له / عليه)
+          </h4>
+          <div id="sub-detail-ledger" class="space-y-2 max-h-56 overflow-y-auto"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -2304,7 +2357,7 @@
                 <div class="text-xs font-bold text-slate-900 truncate">${sub ? sub.name : 'مشترك'}</div>
                 <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
                   <span dir="ltr" class="font-mono">${item.datetime}</span>
-                  <span>• ${MONTH_NAMES[item.month] || item.month}</span>
+                  <span>• ${((item.isGeneral || !item.month) ? 'بدون شهر (رصيد حر)' : (MONTH_NAMES[item.month] || item.month))}</span>
                   ${item.monthsCount > 1 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-semibold">${item.monthsCount} أشهر</span>` : ''}
                 </div>
                 ${item.note ? `<div class="text-[11px] text-slate-400 truncate mt-0.5">${item.note}</div>` : ''}
@@ -2389,68 +2442,118 @@
       const totalPaid = invs.reduce((a, i) => a + Number(i.paid), 0);
       const paidCount = invs.filter(i => Number(i.paid) >= Number(i.amount) && Number(i.amount) > 0).length;
       const unpaidCount = invs.length - paidCount;
+      const payPct = totalBilled > 0 ? Math.min(100, Math.round((totalPaid / totalBilled) * 100)) : 100;
       const bal = getSubBalance(sub.id);
       const lastPay = logs.find(l => l.type === 'payment');
       const isActive = sub.status === 'active';
+      const initials = (sub.name || '?').trim().charAt(0).toUpperCase();
+      const statusPill = isActive
+        ? 'bg-emerald-400/20 text-emerald-100 border-emerald-300/40'
+        : 'bg-rose-400/25 text-rose-100 border-rose-300/40';
+      const progBarColor = payPct >= 100 ? 'bg-emerald-500' : (payPct > 0 ? 'bg-amber-500' : 'bg-rose-500');
 
       document.getElementById('sub-detail-header').innerHTML = `
-        <div class="flex items-center gap-2 flex-wrap">
-          <h3 class="text-base font-bold text-slate-900">${sub.name}</h3>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${isActive ? 'مفعل' : 'مفصول'}</span>
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-lg font-black text-white shrink-0 shadow-sm">${escHtml(initials)}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-base font-extrabold text-white leading-snug break-words">${escHtml(sub.name)}</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${statusPill}">${isActive ? 'مفعّل' : 'مفصول'}</span>
+            </div>
+            <div class="mt-1.5 flex items-center gap-1.5 flex-wrap text-[10.5px]">
+              <span class="font-mono font-bold bg-slate-900/35 border border-white/15 px-2 py-0.5 rounded-lg text-white" dir="ltr">${escHtml(sub.username)}</span>
+              <span class="bg-white/15 px-2 py-0.5 rounded-lg text-blue-50 font-semibold whitespace-nowrap">${escHtml(prof.name)} • ${escHtml(fmtMoney(prof.price))}/شهر</span>
+              ${sub.phone ? `<span class="bg-white/15 px-2 py-0.5 rounded-lg text-blue-50 font-mono" dir="ltr">${escHtml(sub.phone)}</span>` : ''}
+            </div>
+          </div>
         </div>
-        <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-2 flex-wrap">
-          <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-700" dir="ltr">${sub.username}</span>
-          <span>${prof.name} (${fmtMoney(prof.price)}/شهر)</span>
-          ${sub.phone ? `<span dir="ltr">• ${sub.phone}</span>` : ''}
+      `;
+
+      document.getElementById('sub-detail-progress').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200/80 px-3.5 py-2.5 shadow-sm">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1.5">
+            <span>نسبة التزام السداد</span>
+            <span class="${payPct >= 100 ? 'text-emerald-600' : payPct > 0 ? 'text-amber-600' : 'text-rose-600'}">${payPct}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full rounded-full ${progBarColor} transition-all" style="width:${payPct}%"></div>
+          </div>
         </div>
       `;
 
       document.getElementById('sub-detail-stats').innerHTML = `
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
-          <div class="text-[10px] text-emerald-700">إجمالي المدفوع</div>
-          <div class="text-sm font-bold text-emerald-800 mt-0.5">${fmtMoney(totalPaid)}</div>
-          <div class="text-[10px] text-emerald-600 mt-0.5">${paidCount} فاتورة خالصة</div>
+        <div class="bg-white border border-emerald-200/80 rounded-2xl p-3 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold text-emerald-700">إجمالي المدفوع</span>
+            <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <div class="text-base font-black text-emerald-700 mt-1.5">${escHtml(fmtMoney(totalPaid))}</div>
+          <div class="text-[10px] text-emerald-600/90 mt-0.5">${paidCount} فاتورة خالصة</div>
         </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-          <div class="text-[10px] text-slate-500">إجمالي الفواتير</div>
-          <div class="text-sm font-bold text-slate-900 mt-0.5">${fmtMoney(totalBilled)}</div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-3 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold text-slate-500">إجمالي الفواتير</span>
+            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="receipt" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <div class="text-base font-black text-slate-900 mt-1.5">${escHtml(fmtMoney(totalBilled))}</div>
           <div class="text-[10px] text-slate-500 mt-0.5">${invs.length} فاتورة (${unpaidCount} مستحقة)</div>
         </div>
-        <div class="${bal < 0 ? 'bg-rose-50 border-rose-200' : bal > 0 ? 'bg-sky-50 border-sky-200' : 'bg-slate-50 border-slate-200'} border rounded-xl p-2.5">
-          <div class="text-[10px] text-slate-600">الرصيد الصافي</div>
-          <div class="text-sm font-bold ${bal < 0 ? 'text-rose-700' : bal > 0 ? 'text-sky-700' : 'text-emerald-700'} mt-0.5">${bal < 0 ? 'عليه ' + fmtMoney(Math.abs(bal)) : bal > 0 ? 'له ' + fmtMoney(bal) : 'خالص'}</div>
+        <div class="bg-white border ${bal < 0 ? 'border-rose-200/90' : bal > 0 ? 'border-sky-200/90' : 'border-emerald-200/90'} rounded-2xl p-3 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold text-slate-600">الرصيد الصافي</span>
+            <span class="w-6 h-6 rounded-lg ${bal < 0 ? 'bg-rose-50 text-rose-600' : bal > 0 ? 'bg-sky-50 text-sky-600' : 'bg-emerald-50 text-emerald-600'} flex items-center justify-center"><i data-lucide="wallet" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <div class="text-sm font-black ${bal < 0 ? 'text-rose-700' : bal > 0 ? 'text-sky-700' : 'text-emerald-700'} mt-1.5 whitespace-nowrap">${bal < 0 ? 'عليه ' + escHtml(fmtMoney(Math.abs(bal))) : bal > 0 ? 'له ' + escHtml(fmtMoney(bal)) : 'خالص ✓'}</div>
           <div class="text-[10px] text-slate-500 mt-0.5">${logs.length} حركة مسجلة</div>
         </div>
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
-          <div class="text-[10px] text-amber-800">آخر دفعة</div>
-          <div class="text-sm font-bold text-amber-900 mt-0.5">${lastPay ? fmtMoney(lastPay.amount) : '-'}</div>
-          <div class="text-[10px] text-amber-700 mt-0.5 truncate" dir="ltr">${lastPay ? lastPay.datetime.split(' ')[0] : 'لا يوجد'}</div>
+        <div class="bg-white border border-amber-200/80 rounded-2xl p-3 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold text-amber-700">آخر دفعة</span>
+            <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="clock" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <div class="text-base font-black text-amber-900 mt-1.5">${lastPay ? escHtml(fmtMoney(lastPay.amount)) : '—'}</div>
+          <div class="text-[10px] text-amber-700/90 mt-0.5 truncate" dir="ltr">${lastPay ? escHtml(lastPay.datetime.split(' ')[0]) : 'لا يوجد'}</div>
         </div>
       `;
 
       document.getElementById('sub-detail-actions').innerHTML = `
-        <button data-action="pay" data-sub-id="${sub.id}" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">تحصيل / تجديد</button>
-        <button data-action="edit-sub" data-sub-id="${sub.id}" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">تعديل المشترك</button>
+        <button data-action="pay-general" data-sub-id="${sub.id}" class="py-2.5 px-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap transition">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5 shrink-0"></i><span>إضافة دفعة</span>
+        </button>
+        <button data-action="pay" data-sub-id="${sub.id}" class="py-2.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap transition">
+          <i data-lucide="calendar-check" class="w-3.5 h-3.5 shrink-0"></i><span>تجديد شهر</span>
+        </button>
+        <button data-action="edit-sub" data-sub-id="${sub.id}" class="py-2.5 px-3 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap transition">
+          <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i><span>تعديل</span>
+        </button>
         <a href="${buildWhatsAppUrl(sub, bal < 0 ? Math.abs(bal) : prof.price, getMonthLabel(currentMonth))}" target="_blank" rel="noopener"
-           class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold flex items-center justify-center gap-1">واتساب</a>
+           class="py-2.5 px-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap transition">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i><span>واتساب</span>
+        </a>
       `;
 
       const invEl = document.getElementById('sub-detail-invoices');
       if (invs.length === 0) {
-        invEl.innerHTML = `<div class="text-[11px] text-slate-400 bg-slate-50 rounded-xl p-3 text-center">لا توجد فواتير مسجلة لهذا المشترك.</div>`;
+        invEl.innerHTML = `<div class="text-[11px] text-slate-400 bg-slate-50 rounded-xl p-3.5 text-center border border-dashed border-slate-200">لا توجد فواتير مسجلة لهذا المشترك.</div>`;
       } else {
         invEl.innerHTML = invs.map(inv => {
           const paid = Number(inv.paid), amt = Number(inv.amount), rem = Math.max(0, amt - paid);
-          const badge = paid >= amt ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">مدفوعة</span>'
-            : paid > 0 ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">جزئية</span>'
-            : '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">غير مدفوعة</span>';
+          const isP = paid >= amt && amt > 0;
+          const isPart = paid > 0 && paid < amt;
+          const borderAccent = isP ? 'border-r-4 border-r-emerald-500' : isPart ? 'border-r-4 border-r-amber-500' : 'border-r-4 border-r-rose-500';
+          const badge = isP ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">مدفوعة</span>'
+            : isPart ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">جزئية</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">غير مدفوعة</span>';
           return `
-            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-              <div>
-                <div class="font-bold text-slate-800">${getMonthLabel(inv.month)} ${badge}</div>
-                <div class="text-[11px] text-slate-500">القيمة: ${fmtMoney(amt)} • المدفوع: ${fmtMoney(paid)}${rem > 0 ? ` • المتبقي: ${fmtMoney(rem)}` : ''}</div>
+            <div class="flex items-center justify-between gap-2 bg-slate-50/90 border border-slate-200/80 ${borderAccent} rounded-xl px-3 py-2.5 text-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-extrabold text-slate-900">${escHtml(getMonthLabel(inv.month))}</span>
+                  ${badge}
+                </div>
+                <div class="text-[10.5px] text-slate-500 mt-1">القيمة: <strong class="text-slate-700">${escHtml(fmtMoney(amt))}</strong> • المدفوع: <strong class="text-emerald-700">${escHtml(fmtMoney(paid))}</strong>${rem > 0 ? ` • المتبقي: <strong class="text-rose-700">${escHtml(fmtMoney(rem))}</strong>` : ''}</div>
               </div>
-              <button data-action="view-inv" data-inv-id="${inv.id}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold">معاينة</button>
+              <button data-action="view-inv" data-inv-id="${inv.id}" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[10.5px] font-bold whitespace-nowrap shrink-0 shadow-sm">معاينة</button>
             </div>
           `;
         }).join('');
@@ -2458,17 +2561,22 @@
 
       const logEl = document.getElementById('sub-detail-ledger');
       if (logs.length === 0) {
-        logEl.innerHTML = `<div class="text-[11px] text-slate-400 bg-slate-50 rounded-xl p-3 text-center">لا توجد دفعات أو حركات مالية لهذا المشترك.</div>`;
+        logEl.innerHTML = `<div class="text-[11px] text-slate-400 bg-slate-50 rounded-xl p-3.5 text-center border border-dashed border-slate-200">لا توجد دفعات أو حركات مالية لهذا المشترك.</div>`;
       } else {
         logEl.innerHTML = logs.map(item => {
           const isPay = item.type === 'payment';
           return `
-            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-              <div class="min-w-0">
-                <div class="font-bold ${isPay ? 'text-emerald-700' : 'text-rose-700'}">${isPay ? 'دفعة (له)' : 'قيد (عليه)'} • ${getMonthLabel(item.month)} ${item.monthsCount > 1 ? `(${item.monthsCount} أشهر)` : ''}</div>
-                <div class="text-[10px] text-slate-500 truncate"><span dir="ltr">${item.datetime}</span>${item.note ? ' • ' + item.note : ''}</div>
+            <div class="flex items-center justify-between gap-2.5 bg-slate-50/90 border border-slate-200/80 rounded-xl px-3 py-2.5 text-xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center ${isPay ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                  <i data-lucide="${isPay ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="font-bold ${isPay ? 'text-emerald-800' : 'text-rose-800'} truncate">${isPay ? (item.isGeneral || !item.month ? 'دفعة عامة (بدون شهر)' : 'دفعة (له)') : 'قيد (عليه)'} • ${item.isGeneral || !item.month ? '<span class="text-indigo-600">رصيد حر</span>' : escHtml(getMonthLabel(item.month))}${item.monthsCount > 1 ? ` (${item.monthsCount} أشهر)` : ''}</div>
+                  <div class="text-[10px] text-slate-500 truncate mt-0.5"><span dir="ltr">${escHtml(item.datetime)}</span>${item.note ? ' • ' + escHtml(item.note) : ''}</div>
+                </div>
               </div>
-              <div class="font-bold ${isPay ? 'text-emerald-700' : 'text-rose-700'} shrink-0">${isPay ? '+' : '-'}${fmtMoney(item.amount)}</div>
+              <div class="font-black text-sm ${isPay ? 'text-emerald-700' : 'text-rose-700'} shrink-0 whitespace-nowrap">${isPay ? '+' : '-'}${escHtml(fmtMoney(item.amount))}</div>
             </div>
           `;
         }).join('');
@@ -2513,39 +2621,82 @@
       openModal('modal-subscriber');
     }
 
+    function addMonthsKey(baseMonth, offset) {
+      const parts = String(baseMonth || currentMonth).split('-');
+      const d = new Date(Number(parts[0]) || 2026, (Number(parts[1]) || 1) - 1 + Number(offset || 0), 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function syncPayTypeTabs(activeType) {
+      document.querySelectorAll('#pay-type-tabs .pay-tab-btn').forEach(btn => {
+        const isAct = btn.dataset.payType === activeType;
+        btn.className = 'pay-tab-btn py-2 px-2 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap ';
+        if (isAct && activeType === 'payment') {
+          btn.className += 'bg-emerald-600 text-white shadow-sm';
+        } else if (isAct && activeType === 'credit_general') {
+          btn.className += 'bg-indigo-600 text-white shadow-sm';
+        } else if (isAct && activeType === 'charge') {
+          btn.className += 'bg-rose-600 text-white shadow-sm';
+        } else {
+          btn.className += 'text-slate-600 hover:bg-white/60';
+        }
+      });
+    }
+
+    function formatMonthsAr(n) {
+      if (n === 1) return 'شهر واحد';
+      if (n === 2) return 'شهرين';
+      if (n === 12) return 'سنة كاملة (12 شهر)';
+      if (n >= 3 && n <= 10) return `${n} أشهر`;
+      return `${n} شهراً`;
+    }
+
     function updatePayPreview(recalcAmount = true) {
       const subId = document.getElementById('pay-sub-id').value;
       const startMonth = document.getElementById('pay-start-month').value || currentMonth;
-      const monthsCount = Math.max(1, Math.min(24, Number(document.getElementById('pay-months-count').value || 1)));
+      const monthsInput = document.getElementById('pay-months-count');
+      const monthsCount = Math.max(1, Math.floor(Number(monthsInput.value || 1)));
       const unitPrice = Math.max(0, Number(document.getElementById('pay-unit-price').value || 0));
       const discount = Math.max(0, Number(document.getElementById('pay-discount').value || 0));
-      const type = document.getElementById('pay-type').value;
+      const type = document.getElementById('pay-type').value || 'payment';
 
+      syncPayTypeTabs(type);
+      const isGeneral = type === 'credit_general';
+      const monthWrap = document.getElementById('pay-start-month-wrap');
+      const genHint = document.getElementById('pay-general-hint');
+      if (monthWrap) monthWrap.style.display = isGeneral ? 'none' : 'block';
+      if (genHint) genHint.classList.toggle('hidden', !isGeneral);
       document.getElementById('pay-multi-row').style.display = type === 'payment' ? 'block' : 'none';
-      document.getElementById('pay-months-badge').textContent = monthsCount === 1 ? 'شهر واحد' : monthsCount === 2 ? 'شهرين' : `${monthsCount} أشهر`;
+      document.getElementById('pay-months-badge').textContent = formatMonthsAr(monthsCount);
       document.querySelectorAll('#pay-preset-chips .chip').forEach(c => {
         c.classList.toggle('active', Number(c.dataset.months) === monthsCount);
       });
 
       const rawTotal = Math.max(0, (unitPrice * monthsCount) - discount);
-      if (recalcAmount) {
+      if (recalcAmount && type === 'payment') {
         document.getElementById('pay-amount').value = Number.isInteger(rawTotal) ? rawTotal : rawTotal.toFixed(2);
+      } else if (recalcAmount && isGeneral) {
+        document.getElementById('pay-amount').value = '';
       }
 
       const previewEl = document.getElementById('pay-distribution-preview');
       if (type !== 'payment') { previewEl.innerHTML = ''; return; }
-      const startIdx = Math.max(0, MONTH_ORDER.indexOf(startMonth));
       const lines = [];
       let left = Number(document.getElementById('pay-amount').value || 0);
+      const maxVisible = 6;
       for (let i = 0; i < monthsCount; i++) {
-        const m = MONTH_ORDER[startIdx + i] || startMonth;
+        const m = addMonthsKey(startMonth, i);
         const inv = getMonthInvoiceForSub(subId, m);
         const alreadyPaid = inv ? Number(inv.paid) : 0;
         const target = inv ? Number(inv.amount) : unitPrice;
         const need = Math.max(0, target - alreadyPaid);
         const alloc = Math.min(left, need);
         left = Math.max(0, left - alloc);
-        lines.push(`<div class="flex justify-between"><span>• ${getMonthLabel(m)}</span><span class="font-bold">${alloc > 0 ? 'تسديد ' + fmtMoney(alloc) : alreadyPaid >= target && target > 0 ? 'مسدد مسبقاً' : '0'}</span></div>`);
+        if (i < maxVisible || i === monthsCount - 1) {
+          lines.push(`<div class="flex justify-between"><span>• ${escHtml(getMonthLabel(m))}</span><span class="font-bold">${alloc > 0 ? 'تسديد ' + fmtMoney(alloc) : alreadyPaid >= target && target > 0 ? 'مسدد مسبقاً' : '0'}</span></div>`);
+        } else if (i === maxVisible) {
+          lines.push(`<div class="text-center text-[10px] text-sky-600 font-bold py-0.5">... (+${monthsCount - maxVisible - 1} أشهر إضافية) ...</div>`);
+        }
       }
       if (left > 0) {
         lines.push(`<div class="flex justify-between text-emerald-700 font-bold border-t border-sky-200 pt-1"><span>رصيد إضافي مسبق (له):</span><span>+${fmtMoney(left)}</span></div>`);
@@ -2553,7 +2704,7 @@
       previewEl.innerHTML = lines.join('');
     }
 
-    function openPayModal(subId) {
+    function openPayModal(subId, defaultType = 'payment') {
       const sub = getSubscriber(subId);
       if (!sub) return;
       populateMonthSelects();
@@ -2561,7 +2712,7 @@
       const bal = getSubBalance(sub.id);
 
       document.getElementById('pay-sub-id').value = sub.id;
-      document.getElementById('pay-type').value = 'payment';
+      document.getElementById('pay-type').value = defaultType;
       document.getElementById('pay-start-month').value = currentMonth;
       document.getElementById('pay-months-count').value = 1;
       document.getElementById('pay-unit-price').value = prof.price;
@@ -2569,11 +2720,15 @@
       document.getElementById('pay-datetime').value = nowDatetimeLocal();
       document.getElementById('pay-note').value = '';
       document.getElementById('pay-sub-banner').innerHTML = `
-        <div class="font-bold text-slate-900">${sub.name} <span class="font-mono font-normal text-slate-500">(${sub.username})</span></div>
-        <div class="text-slate-600">الباقة: ${prof.name} (${fmtMoney(prof.price)}/شهر) • الرصيد الحالي: <strong class="${bal < 0 ? 'text-rose-600' : bal > 0 ? 'text-sky-600' : 'text-emerald-600'}">${bal < 0 ? 'عليه ' + fmtMoney(Math.abs(bal)) : bal > 0 ? 'له ' + fmtMoney(bal) : 'خالص'}</strong></div>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="font-extrabold text-white">${escHtml(sub.name)} <span class="font-mono font-normal text-blue-100/90 text-[10px]" dir="ltr">(${escHtml(sub.username)})</span></div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${bal < 0 ? 'bg-rose-400/25 text-rose-100' : bal > 0 ? 'bg-emerald-400/25 text-emerald-100' : 'bg-white/20 text-white'}">${bal < 0 ? 'عليه ' + escHtml(fmtMoney(Math.abs(bal))) : bal > 0 ? 'له ' + escHtml(fmtMoney(bal)) : 'خالص ✓'}</span>
+        </div>
+        <div class="text-[10.5px] text-blue-100/90 mt-0.5">الباقة: ${escHtml(prof.name)} (${escHtml(fmtMoney(prof.price))}/شهر)</div>
       `;
       updatePayPreview(true);
       openModal('modal-payment');
+      if (window.lucide) lucide.createIcons();
     }
 
     function escHtml(v) {
@@ -2933,7 +3088,8 @@
       const action = btn.dataset.action;
       const subId = btn.dataset.subId;
 
-      if (action === 'pay') openPayModal(subId);
+      if (action === 'pay') openPayModal(subId, 'payment');
+        if (action === 'pay-general') openPayModal(subId, 'credit_general');
       if (action === 'edit-sub') openSubModal(getSubscriber(subId));
       if (action === 'delete-sub') {
         state.subscribers = state.subscribers.filter(s => s.id !== subId);
@@ -3073,9 +3229,8 @@
       const unitPrice = customUnitPrice !== null && customUnitPrice > 0 ? Number(customUnitPrice) : Number(prof.price);
       let left = Number(amount);
 
-      const startIdx = Math.max(0, MONTH_ORDER.indexOf(startMonth));
       for (let i = 0; i < monthsCount; i++) {
-        const m = MONTH_ORDER[startIdx + i] || startMonth;
+        const m = addMonthsKey(startMonth, i);
         let inv = getMonthInvoiceForSub(subId, m);
         if (!inv) {
           inv = { id: `inv-${m.replace('-', '').slice(2)}${Math.floor(100 + Math.random() * 899)}`, subId, month: m, amount: unitPrice, paid: 0, createdAt: dt };
@@ -3120,6 +3275,22 @@
       if (type === 'payment') {
         applyPayment(subId, amount, startMonth, monthsCount, dt, note, autoEnable, unitPrice > 0 ? unitPrice : null);
         showToast(`تم تسجيل تجديد ${monthsCount === 1 ? 'شهر' : monthsCount === 2 ? 'شهرين' : monthsCount + ' أشهر'} وتوزيع المبلغ`);
+      } else if (type === 'credit_general') {
+        const sub = getSubscriber(subId);
+        state.credits[subId] = Number(state.credits[subId] || 0) + amount;
+        if (autoEnable && sub) sub.status = 'active';
+        state.ledger.push({
+          id: 'l' + Date.now(),
+          subId,
+          type: 'payment',
+          isGeneral: true,
+          amount: Number(amount),
+          month: '',
+          monthsCount: 0,
+          datetime: dt,
+          note: note || 'دفعة عامة بدون شهر (رصيد حر)'
+        });
+        showToast(`تم تسجيل دفعة عامة بقيمة ${fmtMoney(amount)} في رصيد المشترك ✅`);
       } else {
         let inv = getMonthInvoiceForSub(subId, startMonth);
         if (!inv) {
@@ -3512,14 +3683,30 @@
     document.getElementById('btn-direct-sync-settings').addEventListener('click', () => syncDirectFromMikrotik('mt-sync-status'));
     document.getElementById('btn-direct-sync-modal').addEventListener('click', () => syncDirectFromMikrotik(null));
 
-    // Payment modal dynamic listeners
+    // Payment modal dynamic listeners (Tabs + Unrestricted Stepper)
+    document.querySelectorAll('#pay-type-tabs .pay-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('pay-type').value = btn.dataset.payType;
+        updatePayPreview(true);
+      });
+    });
+    document.getElementById('btn-pay-months-minus').addEventListener('click', () => {
+      const inp = document.getElementById('pay-months-count');
+      inp.value = Math.max(1, Math.floor(Number(inp.value || 1)) - 1);
+      updatePayPreview(true);
+    });
+    document.getElementById('btn-pay-months-plus').addEventListener('click', () => {
+      const inp = document.getElementById('pay-months-count');
+      inp.value = Math.max(1, Math.floor(Number(inp.value || 1)) + 1);
+      updatePayPreview(true);
+    });
     document.querySelectorAll('#pay-preset-chips .chip').forEach(ch => {
       ch.addEventListener('click', () => {
         document.getElementById('pay-months-count').value = ch.dataset.months;
         updatePayPreview(true);
       });
     });
-    ['pay-months-count', 'pay-unit-price', 'pay-discount', 'pay-start-month', 'pay-type'].forEach(id => {
+    ['pay-months-count', 'pay-unit-price', 'pay-discount', 'pay-start-month'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => updatePayPreview(true));
       document.getElementById(id).addEventListener('change', () => updatePayPreview(true));
     });
