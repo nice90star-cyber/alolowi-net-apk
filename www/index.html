@@ -1934,12 +1934,19 @@
         </div>
         <button data-close-modal="modal-mt-interfaces" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
       </div>
-      <div class="p-4 overflow-y-auto space-y-3 text-xs flex-1">
-        <div class="flex justify-end">
-          <button type="button" id="btn-refresh-mt-ifaces" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white font-bold text-[11px]">تحديث الآن</button>
+      <div class="p-3 bg-white border-b border-slate-200 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-toggle-ifaces-live" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-[11px] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+            <span id="ifaces-live-label">بث حي: يعمل</span>
+          </button>
+          <span id="ifaces-live-time" class="text-[10px] font-mono text-slate-500"></span>
         </div>
+        <button type="button" id="btn-refresh-mt-ifaces" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white font-bold text-[11px]">تحديث الآن</button>
+      </div>
+      <div class="p-3.5 overflow-y-auto space-y-3 text-xs flex-1">
         <div id="mt-netwatch-section" class="space-y-1.5"></div>
-        <div id="mt-interfaces-list" class="space-y-1.5"></div>
+        <div id="mt-interfaces-list" class="space-y-2"></div>
       </div>
     </div>
   </div>
@@ -3299,36 +3306,36 @@
 
         return `
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition">
-            <!-- Compact Main Row: Speed Ring (Right) | Name & IP | Price Ring (Left) | Chevron -->
-            <div class="flex items-center justify-between gap-2 px-2.5 py-2.5">
-              <!-- RIGHT Circle: Live Subscriber Speed -->
+            <!-- Compact Main Row: Responsive Speed Pill (Right) | Name & IP | Price Pill (Left) | Chevron -->
+            <div class="flex items-center justify-between gap-2 px-2 py-2">
+              <!-- RIGHT Badge: Live Subscriber Speed (Flexible width/height prevents textZoom overflow) -->
               <button type="button" data-action="detail-sub" data-sub-id="${sub.id}"
-                class="w-[54px] h-[54px] rounded-full border-[4px] ${speedRingColor} shadow-sm flex flex-col items-center justify-center shrink-0 leading-tight px-0.5">
-                <span class="text-[9.5px] font-black text-center leading-tight">${speedMain}</span>
-                <span class="text-[8px] font-bold opacity-80">${speedSub}</span>
+                class="min-w-[66px] max-w-[82px] min-h-[54px] px-1.5 py-1 rounded-2xl border-[3px] ${speedRingColor} shadow-sm flex flex-col items-center justify-center shrink-0 leading-none overflow-hidden">
+                <span class="text-[10px] font-black text-center whitespace-nowrap leading-tight">${speedMain}</span>
+                <span class="text-[8.5px] font-bold opacity-85 whitespace-nowrap mt-0.5 leading-tight">${speedSub}</span>
               </button>
 
-              <!-- Name, Username, IP & Uptime -->
-              <button type="button" data-action="detail-sub" data-sub-id="${sub.id}" class="flex-1 min-w-0 text-right">
-                <div class="text-[13.5px] font-bold text-sky-700 truncate leading-tight flex items-center gap-1.5">
+              <!-- Name, IP, Username & Uptime -->
+              <button type="button" data-action="detail-sub" data-sub-id="${sub.id}" class="flex-1 min-w-0 text-right space-y-0.5">
+                <div class="text-[13px] font-bold text-sky-700 truncate leading-tight flex items-center gap-1">
                   ${liveHasData ? `<span class="w-2 h-2 rounded-full shrink-0 ${sess ? 'bg-emerald-500' : 'bg-slate-300'}"></span>` : ''}
                   <span class="truncate">${sub.name}</span>
                 </div>
-                <div class="text-[10.5px] font-mono text-slate-500 truncate mt-0.5 flex items-center gap-1.5" dir="ltr">
-                  <span class="truncate">${sub.username}</span>
-                  ${sess && sess.ip ? `<a href="http://${escHtml(sess.ip)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[9px] text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-1.5 rounded font-bold shrink-0 underline-offset-2">${escHtml(sess.ip)} ↗</a>` : ''}
+                <div class="flex items-center gap-1 flex-wrap text-[9.5px] leading-tight">
+                  ${sess && sess.ip ? `<a href="http://${escHtml(sess.ip)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" dir="ltr" class="font-mono text-[9.5px] text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded-lg font-bold shrink-0 whitespace-nowrap">${escHtml(sess.ip)} ↗</a>` : ''}
+                  <span class="font-mono text-slate-500 truncate max-w-[110px]" dir="ltr">${sub.username}</span>
                 </div>
-                <div class="text-[9.5px] text-slate-400 mt-0.5 flex items-center gap-1.5">
+                <div class="text-[9px] text-slate-400 flex items-center gap-1 flex-wrap leading-tight">
                   <span class="font-bold text-slate-600">${shortSpeed}</span>
-                  ${sess && sess.uptime ? `<span class="font-mono text-amber-600 font-bold" dir="ltr">• ${escHtml(sess.uptime)}</span>` : ''}
+                  ${sess && sess.uptime ? `<span class="font-mono text-amber-600 font-bold whitespace-nowrap" dir="ltr">• ${escHtml(sess.uptime)}</span>` : ''}
                 </div>
               </button>
 
-              <!-- LEFT Circle: Subscription Price & Payment Status -->
+              <!-- LEFT Badge: Subscription Price & Payment Status -->
               <button type="button" data-action="detail-sub" data-sub-id="${sub.id}"
-                class="w-[46px] h-[46px] rounded-full border-[3.5px] ${priceRingColor} shadow-sm flex flex-col items-center justify-center shrink-0 leading-tight">
-                <span class="text-[10.5px] font-black">${prof.price}${state.settings.currency}</span>
-                <span class="text-[7.5px] font-bold opacity-85">${priceRingSub}</span>
+                class="min-w-[50px] min-h-[48px] px-1.5 py-1 rounded-2xl border-[3px] ${priceRingColor} shadow-sm flex flex-col items-center justify-center shrink-0 leading-none overflow-hidden">
+                <span class="text-[10.5px] font-black whitespace-nowrap leading-tight">${prof.price}${state.settings.currency}</span>
+                <span class="text-[8px] font-bold opacity-85 whitespace-nowrap mt-0.5 leading-tight">${priceRingSub}</span>
               </button>
 
               <!-- Expand Chevron Button (Inline SVG for instant live re-render) -->
@@ -6387,40 +6394,149 @@ ${jsonStr}
       }
     }
 
-    async function loadMikrotikInterfacesAndNetwatch() {
+    let _ifacesLiveEnabled = true;
+    let _ifacesLiveTimer = null;
+    let _ifacesPrevBytes = {}; // name -> { rx, tx, ts }
+
+    function setIfacesLiveBtnUI() {
+      const btn = document.getElementById('btn-toggle-ifaces-live');
+      const lbl = document.getElementById('ifaces-live-label');
+      if (!btn || !lbl) return;
+      if (_ifacesLiveEnabled) {
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-[11px] flex items-center gap-1.5';
+        lbl.textContent = 'بث حي: يعمل';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 font-extrabold text-[11px] flex items-center gap-1.5';
+        lbl.textContent = 'بث حي: متوقف';
+      }
+    }
+
+    function stopIfacesLivePoll() {
+      if (_ifacesLiveTimer) { clearInterval(_ifacesLiveTimer); _ifacesLiveTimer = null; }
+    }
+
+    function startIfacesLivePoll() {
+      stopIfacesLivePoll();
+      setIfacesLiveBtnUI();
+      if (!_ifacesLiveEnabled) return;
+      _ifacesLiveTimer = setInterval(() => {
+        const m = document.getElementById('modal-mt-interfaces');
+        if (!m || m.classList.contains('hidden')) { stopIfacesLivePoll(); return; }
+        loadMikrotikInterfacesAndNetwatch(true);
+      }, 3000);
+    }
+
+    async function loadMikrotikInterfacesAndNetwatch(silent = false) {
       const nwEl = document.getElementById('mt-netwatch-section');
       const ifEl = document.getElementById('mt-interfaces-list');
+      const timeEl = document.getElementById('ifaces-live-time');
       const mt = state.mikrotik || {};
       const host = (mt.host || '').trim();
       if (!host) { ifEl.innerHTML = `<div class="text-center text-amber-600 py-6">أدخل IP الميكروتك في الإعدادات أولاً.</div>`; return; }
-      ifEl.innerHTML = `<div class="text-center text-slate-400 py-4">جارٍ التحديث...</div>`;
+      if (!silent) {
+        ifEl.innerHTML = `<div class="text-center text-slate-400 py-4">جارٍ التحديث...</div>`;
+        startIfacesLivePoll();
+      }
       const base = `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`;
-      const headers = { 'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`) };
-      try {
-        const nwRes = await mtFetchWithTimeout(`${base}/tool/netwatch`, { headers });
-        if (nwRes.ok) {
-          const nwArr = await nwRes.json();
-          if (Array.isArray(nwArr) && nwArr.length > 0) {
-            nwEl.innerHTML = `<div class="font-extrabold text-slate-800">مراقبة الخطوط (Netwatch)</div>` + nwArr.map(n => {
-              const up = n.status === 'up';
-              return `<div class="bg-white rounded-xl p-2.5 border ${up ? 'border-emerald-200' : 'border-rose-300'} flex items-center justify-between"><div class="min-w-0"><div class="font-mono font-bold text-slate-900" dir="ltr">${escHtml(n.host || '')}</div><div class="text-[10px] text-slate-500">${escHtml(n.comment || '')} • ${escHtml(n.since || '')}</div></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${up ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${up ? 'متصل UP' : 'منقطع DOWN'}</span></div>`;
-            }).join('');
-          } else { nwEl.innerHTML = ''; }
-        }
-      } catch (e) { nwEl.innerHTML = ''; }
+      const headers = { 'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`), 'Content-Type': 'application/json' };
+
+      if (!silent) {
+        try {
+          const nwRes = await mtFetchWithTimeout(`${base}/tool/netwatch`, { headers: { 'Authorization': headers.Authorization } });
+          if (nwRes.ok) {
+            const nwArr = await nwRes.json();
+            if (Array.isArray(nwArr) && nwArr.length > 0) {
+              nwEl.innerHTML = `<div class="font-extrabold text-slate-800">مراقبة الخطوط (Netwatch)</div>` + nwArr.map(n => {
+                const up = n.status === 'up';
+                return `<div class="bg-white rounded-xl p-2.5 border ${up ? 'border-emerald-200' : 'border-rose-300'} flex items-center justify-between"><div class="min-w-0"><div class="font-mono font-bold text-slate-900" dir="ltr">${escHtml(n.host || '')}</div><div class="text-[10px] text-slate-500">${escHtml(n.comment || '')} • ${escHtml(n.since || '')}</div></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${up ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${up ? 'متصل UP' : 'منقطع DOWN'}</span></div>`;
+              }).join('');
+            } else { nwEl.innerHTML = ''; }
+          }
+        } catch (e) { nwEl.innerHTML = ''; }
+      }
 
       try {
-        const ifRes = await mtFetchWithTimeout(`${base}/interface`, { headers });
+        const ifRes = await mtFetchWithTimeout(`${base}/interface`, { headers: { 'Authorization': headers.Authorization } }, 5000);
         if (!ifRes.ok) throw new Error('HTTP ' + ifRes.status);
         const ifs = await ifRes.json();
         const filtered = (Array.isArray(ifs) ? ifs : []).filter(i => !String(i.name || '').startsWith('<pppoe-'));
-        ifEl.innerHTML = `<div class="font-extrabold text-slate-800">المنافذ الرئيسية (${filtered.length})</div>` + filtered.map(i => {
+
+        // Live Rx/Tx per interface via RouterOS v7 monitor-traffic (with byte-delta fallback)
+        const rateMap = {};
+        const namesList = filtered.map(i => i.name).filter(Boolean).slice(0, 24);
+        if (namesList.length > 0) {
+          try {
+            const mtRes = await mtFetchWithTimeout(`${base}/interface/monitor-traffic`, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({ interface: namesList.join(','), once: '' })
+            }, 4500);
+            if (mtRes.ok) {
+              const mtArr = await mtRes.json();
+              (Array.isArray(mtArr) ? mtArr : [mtArr]).forEach(row => {
+                if (row && row.name) {
+                  rateMap[row.name] = {
+                    rx: Number(row['rx-bits-per-second'] || 0),
+                    tx: Number(row['tx-bits-per-second'] || 0)
+                  };
+                }
+              });
+            }
+          } catch (e) { /* fallback to rx/tx byte delta below */ }
+        }
+
+        const nowTs = Date.now();
+        let maxTotal = 1;
+        const enriched = filtered.map(i => {
+          const nm = String(i.name || '');
+          const rxBytes = Number(i['rx-byte'] || 0);
+          const txBytes = Number(i['tx-byte'] || 0);
+          let rx = rateMap[nm]?.rx ?? null;
+          let tx = rateMap[nm]?.tx ?? null;
+          if (rx === null || tx === null) {
+            const prev = _ifacesPrevBytes[nm];
+            if (prev && nowTs > prev.ts && rxBytes >= prev.rx && txBytes >= prev.tx) {
+              const dt = (nowTs - prev.ts) / 1000;
+              rx = ((rxBytes - prev.rx) * 8) / dt;
+              tx = ((txBytes - prev.tx) * 8) / dt;
+            } else {
+              rx = 0; tx = 0;
+            }
+          }
+          _ifacesPrevBytes[nm] = { rx: rxBytes, tx: txBytes, ts: nowTs };
+          if ((rx + tx) > maxTotal) maxTotal = rx + tx;
+          return { i, nm, rx, tx };
+        });
+
+        if (timeEl) timeEl.textContent = new Date().toLocaleTimeString('en-GB');
+
+        ifEl.innerHTML = `<div class="font-extrabold text-slate-800">المنافذ والترافيك المباشر (${enriched.length})</div>` + enriched.map(({ i, nm, rx, tx }) => {
           const run = i.running === 'true' || i.running === true;
-          const errs = (Number(i['rx-error'] || 0) + Number(i['tx-drop'] || 0));
-          return `<div class="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-mono font-bold text-slate-900 truncate" dir="ltr">${escHtml(i.name || '')}</div><div class="text-[10px] text-slate-500">${escHtml(i.type || '')} • أخطاء/فقد: ${errs}</div></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${run ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${run ? 'UP' : 'DOWN'}</span></div>`;
+          const errs = Number(i['rx-error'] || 0) + Number(i['tx-drop'] || 0);
+          const pct = Math.min(100, Math.round(((rx + tx) / maxTotal) * 100));
+          return `
+            <div class="bg-white rounded-2xl p-3 border ${run ? 'border-slate-200' : 'border-rose-200 bg-rose-50/30'} space-y-1.5 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-mono font-extrabold text-slate-900 truncate flex items-center gap-1.5" dir="ltr">
+                    <span class="w-2 h-2 rounded-full shrink-0 ${run ? 'bg-emerald-500' : 'bg-rose-400'}"></span>
+                    <span class="truncate">${escHtml(nm)}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500">${escHtml(i.type || '')} • أخطاء/فقد: ${errs}${i.comment ? ` • ${escHtml(i.comment)}` : ''}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${run ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${run ? 'UP' : 'DOWN'}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px] font-black bg-slate-50 rounded-xl px-2.5 py-1.5" dir="ltr">
+                <span class="text-emerald-700 whitespace-nowrap">↓ ${formatBps(rx)}</span>
+                <span class="text-blue-700 whitespace-nowrap">↑ ${formatBps(tx)}</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-l from-blue-500 to-emerald-500 transition-all duration-300" style="width:${run ? Math.max(2, pct) : 0}%"></div>
+              </div>
+            </div>`;
         }).join('');
       } catch (err) {
-        ifEl.innerHTML = `<div class="text-center text-rose-600 py-4">تعذّر جلب المنافذ — تحقق من الشبكة.</div>`;
+        if (!silent) ifEl.innerHTML = `<div class="text-center text-rose-600 py-4">تعذّر جلب المنافذ — تحقق من الشبكة.</div>`;
       }
     }
 
@@ -7575,6 +7691,18 @@ ${jsonStr}
       applyCollectorModeUI();
     });
 
+  
+    document.addEventListener('DOMContentLoaded', () => {
+      const btnTgIf = document.getElementById('btn-toggle-ifaces-live');
+      if (btnTgIf) {
+        btnTgIf.addEventListener('click', () => {
+          _ifacesLiveEnabled = !_ifacesLiveEnabled;
+          setIfacesLiveBtnUI();
+          if (_ifacesLiveEnabled) { loadMikrotikInterfacesAndNetwatch(true); startIfacesLivePoll(); }
+          else stopIfacesLivePoll();
+        });
+      }
+    });
   </script>
 </body>
 </html>
