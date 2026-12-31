@@ -261,6 +261,29 @@
           </div>
         </div>
 
+        <!-- Total Live WAN Traffic Tile (ether1) -->
+        <div class="rounded-2xl p-3 bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white shadow-sm flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-300">
+              <span class="w-2 h-2 rounded-full bg-slate-400" id="dash-wan-dot"></span>
+              <span>السرعة الإجمالية</span>
+              <button type="button" id="btn-dash-wan-iface" class="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 font-mono text-[9.5px] text-white" title="تغيير منفذ الإنترنت">ether1 ✎</button>
+            </div>
+            <div class="text-[9.5px] text-slate-400 mt-0.5 truncate" id="dash-wan-sub">اضغط «تحديث حي» أو فعّل البث الحي</div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0 font-black whitespace-nowrap">
+            <div class="text-center">
+              <div class="text-[9px] text-emerald-300 font-bold">↓ تحميل</div>
+              <div class="text-sm text-emerald-300" id="mt-wan-rx">0</div>
+            </div>
+            <div class="w-px h-7 bg-white/15"></div>
+            <div class="text-center">
+              <div class="text-[9px] text-sky-300 font-bold">↑ رفع</div>
+              <div class="text-sm text-sky-300" id="mt-wan-tx">0</div>
+            </div>
+          </div>
+        </div>
+
         <!-- Row 3: Storage Bar + Live Clock -->
         <div class="space-y-1.5">
           <div class="bg-slate-100 rounded-xl px-3 py-1.5 border border-slate-200">
@@ -2038,6 +2061,16 @@
           if (wnEl) wnEl.textContent = liveWanIface;
           if (wrxEl) wrxEl.textContent = formatBps(liveWanRxBps);
           if (wtxEl) wtxEl.textContent = formatBps(liveWanTxBps);
+      const dwrx = document.getElementById('mt-wan-rx');
+      const dwtx = document.getElementById('mt-wan-tx');
+      const dwname = document.getElementById('btn-dash-wan-iface');
+      const dwdot = document.getElementById('dash-wan-dot');
+      const dwsub = document.getElementById('dash-wan-sub');
+      if (dwrx) dwrx.textContent = formatBps(liveWanRxBps);
+      if (dwtx) dwtx.textContent = formatBps(liveWanTxBps);
+      if (dwname) dwname.textContent = `${liveWanIface} ✎`;
+      if (dwdot) dwdot.className = (liveHasData && !liveLastError) ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' : 'w-2 h-2 rounded-full bg-slate-400';
+      if (dwsub) dwsub.textContent = liveLastError ? liveLastError : (liveLastUpdated ? `آخر تحديث: ${liveLastUpdated}` : 'اضغط «تحديث حي» أو فعّل البث الحي');
         } else {
           strip.classList.add('hidden');
         }
@@ -2114,7 +2147,7 @@
         const res = await fetch(`${base}/interface/monitor-traffic`, {
           method: 'POST',
           headers,
-          body: JSON.stringify({ interface: `<pppoe-${sub.username}>`, once: true })
+          body: JSON.stringify({ interface: `<pppoe-${sub.username}>`, once: '' })
         });
         if (res.ok) {
           const data = await res.json();
@@ -2187,23 +2220,8 @@
           }
         } catch (qe) { /* queues optional */ }
 
-        // Total WAN bandwidth via ether1 (or user-configured interface)
-        try {
-          const wanRes = await fetch(`${base}/interface/monitor-traffic`, {
-            method: 'POST',
-            headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
-            body: JSON.stringify({ interface: liveWanIface || 'ether1', once: true })
-          });
-          if (wanRes.ok) {
-            const wanData = await wanRes.json();
-            const row = Array.isArray(wanData) ? wanData[0] : wanData;
-            if (row) {
-              // On WAN (ether1): rx = total Download into router, tx = total Upload out of router
-              liveWanRxBps = Number(row['rx-bits-per-second'] || 0);
-              liveWanTxBps = Number(row['tx-bits-per-second'] || 0);
-            }
-          }
-        } catch (we) { /* WAN monitor optional */ }
+        // Total WAN bandwidth via ether1 (RouterOS v7 safe: once="" + fallback)
+        await fetchWanTraffic(base, headers);
 
         liveSessions = nextMap;
         liveHasData = true;
@@ -3373,10 +3391,13 @@
     });
     document.getElementById('btn-see-all-subs').addEventListener('click', () => switchTab('subscribers'));
 
-    document.getElementById('btn-focus-sub-search').addEventListener('click', () => {
-      const inp = document.getElementById('sub-search');
-      if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => inp.focus(), 180); }
-    });
+    const btnFocusSubSearch = document.getElementById('btn-focus-sub-search');
+    if (btnFocusSubSearch) {
+      btnFocusSubSearch.addEventListener('click', () => {
+        const inp = document.getElementById('sub-search');
+        if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => inp.focus(), 180); }
+      });
+    }
     document.getElementById('sub-search').addEventListener('input', renderSubscribers);
     document.querySelectorAll('.sub-sort-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -4545,6 +4566,56 @@ ${jsonStr}
       el.textContent = `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}  ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
 
+    // RouterOS v7 safe fetch with 6s timeout
+    async function mtFetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const tid = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+      } finally {
+        clearTimeout(tid);
+      }
+    }
+
+    async function fetchWanTraffic(base, headers) {
+      const iface = (liveWanIface || 'ether1').trim();
+      // Method 1: RouterOS v7 monitor-traffic with once: "" (works across all v7.x)
+      try {
+        const wanRes = await mtFetchWithTimeout(`${base}/interface/monitor-traffic`, {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+          body: JSON.stringify({ interface: iface, once: '' })
+        });
+        if (wanRes.ok) {
+          const wanData = await wanRes.json();
+          const row = Array.isArray(wanData) ? wanData[0] : wanData;
+          if (row && (row['rx-bits-per-second'] !== undefined || row['tx-bits-per-second'] !== undefined)) {
+            liveWanRxBps = Number(row['rx-bits-per-second'] || 0);
+            liveWanTxBps = Number(row['tx-bits-per-second'] || 0);
+            return true;
+          }
+        }
+      } catch (e) { /* try fallback */ }
+      // Method 2: Fallback using once: true for older v7 builds
+      try {
+        const wanRes2 = await mtFetchWithTimeout(`${base}/interface/monitor-traffic`, {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+          body: JSON.stringify({ interface: iface, once: true })
+        });
+        if (wanRes2.ok) {
+          const wanData2 = await wanRes2.json();
+          const row2 = Array.isArray(wanData2) ? wanData2[0] : wanData2;
+          if (row2 && (row2['rx-bits-per-second'] !== undefined || row2['tx-bits-per-second'] !== undefined)) {
+            liveWanRxBps = Number(row2['rx-bits-per-second'] || 0);
+            liveWanTxBps = Number(row2['tx-bits-per-second'] || 0);
+            return true;
+          }
+        }
+      } catch (e2) { /* ignore */ }
+      return false;
+    }
+
     // Live MikroTik Telemetry Pull (Local Network REST API inside APK)
     async function refreshLiveTelemetry() {
       const host = (state.mikrotik && state.mikrotik.host || '').trim();
@@ -4553,20 +4624,19 @@ ${jsonStr}
       const user = (state.mikrotik && state.mikrotik.user) || 'admin';
       const pass = (state.mikrotik && state.mikrotik.pass) || '';
       if (!host) {
-        showToast('أدخل بيانات الراوتر في الإعدادات أولاً', 'error');
+        liveLastError = 'أدخل IP الميكروتك في الإعدادات أولاً';
+        updateLiveHeaderUI();
+        showToast(liveLastError, 'error');
         return;
       }
       const headers = { 'Authorization': 'Basic ' + btoa(`${user}:${pass}`) };
       const base = `${proto}://${host}:${port}/rest`;
-      showToast('جاري تحديث بيانات الراوتر المباشرة...', 'info');
+      showToast('جارٍ الاتصال بالميكروتك...', 'info');
       try {
-        const [resR, resA] = await Promise.all([
-          fetch(`${base}/system/resource`, { headers }),
-          fetch(`${base}/ppp/active`, { headers })
-        ]);
-        if (!resR.ok) throw new Error('HTTP ' + resR.status);
+        const resR = await mtFetchWithTimeout(`${base}/system/resource`, { headers });
+        if (resR.status === 401) throw new Error('بيانات الدخول خاطئة (401)');
+        if (!resR.ok) throw new Error(`HTTP ${resR.status}`);
         const resource = await resR.json();
-        const activeArr = resA.ok ? await resA.json() : [];
 
         document.getElementById('mt-cpu-val').textContent = (resource['cpu-load'] ?? '0') + '%';
         document.getElementById('mt-uptime-val').textContent = resource.uptime || '-';
@@ -4582,9 +4652,20 @@ ${jsonStr}
         document.getElementById('mt-live-badge').textContent = 'متصل مباشر';
         document.getElementById('mt-live-badge').className = 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
 
-        // Try optional health endpoint (voltage / temp)
+        // Active PPPoE count
         try {
-          const resH = await fetch(`${base}/system/health`, { headers });
+          const resA = await mtFetchWithTimeout(`${base}/ppp/active`, { headers });
+          if (resA.ok) {
+            const activeArr = await resA.json();
+            state.liveActiveCount = Array.isArray(activeArr) ? activeArr.length : 0;
+            const activeTile = document.getElementById('tile-active-count');
+            if (activeTile) activeTile.textContent = state.liveActiveCount;
+          }
+        } catch (ae) { /* optional */ }
+
+        // Optional health endpoint (voltage / temp)
+        try {
+          const resH = await mtFetchWithTimeout(`${base}/system/health`, { headers });
           if (resH.ok) {
             const h = await resH.json();
             const arr = Array.isArray(h) ? h : [h];
@@ -4593,14 +4674,28 @@ ${jsonStr}
             if (voltItem && voltItem.value != null) document.getElementById('mt-volt-val').textContent = voltItem.value + ' V';
             if (tempItem && tempItem.value != null) document.getElementById('mt-temp-val').textContent = tempItem.value + '°C';
           }
-        } catch (e) { /* health optional */ }
+        } catch (he) { /* optional */ }
 
-        state.liveActiveCount = Array.isArray(activeArr) ? activeArr.length : 0;
-        const activeTile = document.getElementById('tile-active-count');
-        if (activeTile) activeTile.textContent = state.liveActiveCount;
-        showToast(`تم تحديث البيانات المباشرة (${state.liveActiveCount} متصل الآن) ✅`);
+        // Total WAN speed (ether1)
+        await fetchWanTraffic(base, headers);
+
+        liveHasData = true;
+        liveLastError = '';
+        const now = new Date();
+        liveLastUpdated = [now.getHours(), now.getMinutes(), now.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
+        updateLiveHeaderUI();
+        showToast(`متصل بالراوتر (${state.liveActiveCount || 0} متصل • ↓ ${formatBps(liveWanRxBps)}) ✅`);
       } catch (err) {
-        showToast('تعذّر جلب بيانات الراوتر المباشرة — تحقق من الشبكة وخدمة www', 'error');
+        const msg = err && err.name === 'AbortError'
+          ? 'انتهت مهلة الاتصال — تأكد من الشبكة و IP الميكروتك'
+          : (err && String(err.message || '').includes('401'))
+            ? 'اسم المستخدم أو كلمة مرور الميكروتك غير صحيحة'
+            : 'تعذّر الاتصال المباشر — يعمل من داخل APK على نفس الشبكة';
+        liveLastError = msg;
+        document.getElementById('mt-live-badge').textContent = 'غير متصل';
+        document.getElementById('mt-live-badge').className = 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 shrink-0';
+        updateLiveHeaderUI();
+        showToast(msg, 'error');
       }
     }
 
@@ -4862,6 +4957,18 @@ ${jsonStr}
         liveBtn.addEventListener('click', () => {
           if (liveModeEnabled) { stopLiveMode(); showToast('تم إيقاف البث الحي'); }
           else { startLiveMode(); }
+        });
+      }
+      const dashWanBtn = document.getElementById('btn-dash-wan-iface');
+      if (dashWanBtn) {
+        dashWanBtn.addEventListener('click', () => {
+          const next = prompt('أدخل اسم منفذ الإنترنت في الميكروتك (الافتراضي: ether1):', liveWanIface || 'ether1');
+          if (next && next.trim()) {
+            liveWanIface = next.trim();
+            localStorage.setItem('alolowi_wan_iface', liveWanIface);
+            updateLiveHeaderUI();
+            refreshLiveTelemetry();
+          }
         });
       }
       const wanBtn = document.getElementById('btn-set-wan-iface');
