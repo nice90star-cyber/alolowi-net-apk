@@ -289,6 +289,31 @@
         </div>
       </div>
 
+      <!-- Interactive Current-Month Payment Summary Card (Tap any stat to open details) -->
+      <div class="bg-white rounded-3xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-extrabold text-slate-900">إحصائية التحصيل — <span id="dash-month-stats-label">الشهر الحالي</span></div>
+          <button type="button" data-quick-nav="invoices" class="text-[10.5px] font-bold text-blue-600 hover:text-blue-500 whitespace-nowrap">عرض الكل ←</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <button type="button" data-dash-inv-filter="paid" class="rounded-2xl p-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition active:scale-95">
+            <div class="text-[10px] font-bold text-emerald-700">مسدّد ✓</div>
+            <div class="text-lg font-black text-emerald-800 leading-tight mt-0.5" id="dash-cnt-paid">0</div>
+            <div class="text-[9.5px] font-bold text-emerald-600 mt-0.5 truncate" id="dash-amt-paid">0</div>
+          </button>
+          <button type="button" data-dash-inv-filter="partial" class="rounded-2xl p-2.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition active:scale-95">
+            <div class="text-[10px] font-bold text-amber-700">جزئي ◐</div>
+            <div class="text-lg font-black text-amber-800 leading-tight mt-0.5" id="dash-cnt-partial">0</div>
+            <div class="text-[9.5px] font-bold text-amber-600 mt-0.5 truncate" id="dash-amt-partial">0</div>
+          </button>
+          <button type="button" data-dash-inv-filter="unpaid" class="rounded-2xl p-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition active:scale-95">
+            <div class="text-[10px] font-bold text-rose-700">غير مسدّد</div>
+            <div class="text-lg font-black text-rose-800 leading-tight mt-0.5" id="dash-cnt-unpaid">0</div>
+            <div class="text-[9.5px] font-bold text-rose-600 mt-0.5 truncate" id="dash-amt-unpaid">0</div>
+          </button>
+        </div>
+      </div>
+
       <!-- 2-Column ISP Quick Action Grid (Matching Reference Design) -->
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" data-quick-nav="subscribers" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-sky-300">
@@ -1913,6 +1938,21 @@
       if (activeTile) activeTile.textContent = state.liveActiveCount != null ? state.liveActiveCount : activeSubs;
       const salesTile = document.getElementById('tile-sales-rate');
       if (salesTile) salesTile.textContent = `${rate}% تحصيل`;
+      const mRows = getMonthPaymentRows(currentMonth);
+      const pRows = mRows.filter(r => r.status === 'paid');
+      const ptRows = mRows.filter(r => r.status === 'partial');
+      const uRows = mRows.filter(r => r.status === 'unpaid');
+      const lblM = document.getElementById('dash-month-stats-label');
+      if (lblM) lblM.textContent = getMonthLabel(currentMonth);
+      const cp = document.getElementById('dash-cnt-paid'), ap = document.getElementById('dash-amt-paid');
+      const cpt = document.getElementById('dash-cnt-partial'), apt = document.getElementById('dash-amt-partial');
+      const cu = document.getElementById('dash-cnt-unpaid'), au = document.getElementById('dash-amt-unpaid');
+      if (cp) cp.textContent = pRows.length;
+      if (ap) ap.textContent = fmtMoney(pRows.reduce((a, r) => a + r.paid, 0));
+      if (cpt) cpt.textContent = ptRows.length;
+      if (apt) apt.textContent = fmtMoney(ptRows.reduce((a, r) => a + r.rem, 0)) + ' باقي';
+      if (cu) cu.textContent = uRows.length;
+      if (au) au.textContent = fmtMoney(uRows.reduce((a, r) => a + r.rem, 0)) + ' مستحق';
       const waTile = document.getElementById('tile-wa-unpaid');
       if (waTile) waTile.textContent = `${unpaidInvs.length} بانتظار التذكير`;
 
@@ -2092,6 +2132,8 @@
       const box = document.getElementById('sub-detail-live');
       if (!box || !sub) return;
       const sess = getLiveSession(sub.username);
+      const prof = getProfile(sub.profileId);
+      const maxBps = parseProfileMaxDownloadBps(prof);
       if (!liveHasData && !liveModeEnabled) {
         box.innerHTML = '';
         return;
@@ -2107,34 +2149,54 @@
           </div>
         `;
       } else {
+        const usagePct = maxBps > 0 ? Math.min(100, Math.round((sess.rxBps / maxBps) * 100)) : 0;
+        const barColor = usagePct >= 90 ? 'from-rose-500 to-red-600' : usagePct >= 60 ? 'from-orange-400 to-amber-500' : 'from-emerald-400 to-teal-500';
+        const badgeClass = usagePct >= 90 ? 'bg-rose-500/25 text-rose-200 border-rose-400/50' : usagePct >= 60 ? 'bg-orange-500/25 text-orange-200 border-orange-400/50' : 'bg-emerald-500/25 text-emerald-200 border-emerald-400/50';
+        const statusTxt = usagePct >= 90 ? 'استهلاك كامل' : usagePct >= 60 ? 'استهلاك مرتفع' : 'استهلاك طبيعي';
+        const ipHtml = sess.ip
+          ? `<a href="http://${escHtml(sess.ip)}" target="_blank" rel="noopener" class="font-mono font-extrabold text-sky-300 hover:text-sky-200 underline underline-offset-2 mt-0.5 inline-flex items-center gap-1" dir="ltr">${escHtml(sess.ip)} ↗</a>`
+          : `<div class="font-mono font-bold text-white mt-0.5" dir="ltr">—</div>`;
+
         box.innerHTML = `
-          <div class="rounded-2xl bg-slate-900 text-white p-3.5 space-y-2.5 shadow-sm">
+          <div class="rounded-2xl bg-slate-900 text-white p-3.5 space-y-3 shadow-md">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 text-xs font-extrabold">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-emerald-300">متصل الآن (بث حي)</span>
+                <span class="text-emerald-300">متصل الآن — بث حي</span>
               </div>
-              <button type="button" id="btn-live-refresh-one" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-bold text-white">تحديث السرعة</button>
+              <button type="button" id="btn-live-refresh-one" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-bold text-white transition">تحديث السرعة</button>
             </div>
-            <div class="grid grid-cols-2 gap-2 text-[11px]">
-              <div class="rounded-xl bg-white/10 px-2.5 py-1.5">
-                <div class="text-[9.5px] text-slate-300">عنوان IP</div>
-                <div class="font-mono font-bold text-white mt-0.5" dir="ltr">${escHtml(sess.ip || '—')}</div>
+
+            <!-- Prominent Live Speed & Consumption Percentage Gauge -->
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 space-y-2">
+              <div class="flex items-end justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-slate-300 font-bold">السحب الفعلي الآن (Download)</div>
+                  <div class="text-2xl font-black text-white leading-tight mt-0.5">↓ ${formatBps(sess.rxBps)}</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">من أصل باقة: <strong class="text-slate-200">${maxBps > 0 ? formatBps(maxBps) : escHtml(prof.name)}</strong> • رفع: <strong class="text-sky-300">↑ ${formatBps(sess.txBps)}</strong></div>
+                </div>
+                <div class="text-center shrink-0">
+                  <div class="px-2.5 py-1 rounded-xl border text-base font-black leading-none ${badgeClass}">${usagePct}%</div>
+                  <div class="text-[9.5px] text-slate-300 font-bold mt-1">${statusTxt}</div>
+                </div>
               </div>
-              <div class="rounded-xl bg-white/10 px-2.5 py-1.5">
+              <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-l ${barColor} transition-all duration-300" style="width:${Math.max(usagePct, sess.rxBps > 0 ? 4 : 0)}%"></div>
+              </div>
+            </div>
+
+            <!-- Clickable IP & Session Meta -->
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="rounded-xl bg-white/10 px-2.5 py-2">
+                <div class="text-[9.5px] text-slate-300">عنوان IP (اضغط لفتحه)</div>
+                ${ipHtml}
+              </div>
+              <div class="rounded-xl bg-white/10 px-2.5 py-2">
                 <div class="text-[9.5px] text-slate-300">مدة الاتصال</div>
                 <div class="font-mono font-bold text-amber-300 mt-0.5" dir="ltr">${escHtml(sess.uptime || '—')}</div>
               </div>
-              <div class="rounded-xl bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-1.5">
-                <div class="text-[9.5px] text-emerald-200">↓ التحميل الحي</div>
-                <div class="font-extrabold text-emerald-300 mt-0.5">${formatBps(sess.rxBps)}</div>
-              </div>
-              <div class="rounded-xl bg-sky-500/20 border border-sky-400/30 px-2.5 py-1.5">
-                <div class="text-[9.5px] text-sky-200">↑ الرفع الحي</div>
-                <div class="font-extrabold text-sky-300 mt-0.5">${formatBps(sess.txBps)}</div>
-              </div>
             </div>
-            ${sess.callerId ? `<div class="text-[10px] text-slate-300 flex justify-between"><span>MAC / Caller-ID</span><span class="font-mono" dir="ltr">${escHtml(sess.callerId)}</span></div>` : ''}
+            ${sess.callerId ? `<div class="text-[10px] text-slate-300 flex justify-between pt-0.5 border-t border-white/10"><span>MAC / Caller-ID</span><span class="font-mono" dir="ltr">${escHtml(sess.callerId)}</span></div>` : ''}
           </div>
         `;
       }
@@ -2409,7 +2471,7 @@
                 </div>
                 <div class="text-[10.5px] font-mono text-slate-500 truncate mt-0.5 flex items-center gap-1.5" dir="ltr">
                   <span class="truncate">${sub.username}</span>
-                  ${sess && sess.ip ? `<span class="text-[9px] text-emerald-700 bg-emerald-50 px-1.5 rounded font-bold shrink-0">${escHtml(sess.ip)}</span>` : ''}
+                  ${sess && sess.ip ? `<a href="http://${escHtml(sess.ip)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[9px] text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-1.5 rounded font-bold shrink-0 underline-offset-2">${escHtml(sess.ip)} ↗</a>` : ''}
                 </div>
                 <div class="text-[9.5px] text-slate-400 mt-0.5 flex items-center gap-1.5">
                   <span class="font-bold text-slate-600">${shortSpeed}</span>
@@ -2436,7 +2498,7 @@
               <div class="px-3 pb-3 pt-2 border-t border-slate-100 bg-slate-50/70 space-y-2.5">
                 ${getLiveSession(sub.username) ? `
                   <div class="rounded-xl bg-slate-900 text-white px-2.5 py-2 grid grid-cols-3 gap-1.5 text-[10px]">
-                    <div><div class="text-slate-400">IP</div><div class="font-mono font-bold truncate" dir="ltr">${escHtml(getLiveSession(sub.username).ip || '—')}</div></div>
+                    <div><div class="text-slate-400">IP (فتح بالمتصفح)</div>${getLiveSession(sub.username).ip ? `<a href="http://${escHtml(getLiveSession(sub.username).ip)}" target="_blank" rel="noopener" class="font-mono font-bold text-sky-300 hover:text-sky-200 underline truncate block" dir="ltr">${escHtml(getLiveSession(sub.username).ip)} ↗</a>` : '<div class="font-mono font-bold">—</div>'}</div>
                     <div><div class="text-slate-400">المدة</div><div class="font-mono font-bold text-amber-300 truncate" dir="ltr">${escHtml(getLiveSession(sub.username).uptime || '—')}</div></div>
                     <div><div class="text-slate-400">السرعة ↓/↑</div><div class="font-bold text-emerald-300 truncate">${formatBps(getLiveSession(sub.username).rxBps)} / ${formatBps(getLiveSession(sub.username).txBps)}</div></div>
                   </div>
@@ -3505,10 +3567,11 @@
       if (action === 'toggle') {
         const sub = getSubscriber(subId);
         if (sub) {
-          sub.status = sub.status === 'active' ? 'disabled' : 'active';
+          const nextStatus = sub.status === 'active' ? 'disabled' : 'active';
+          sub.status = nextStatus;
           saveState();
           renderAll();
-          showToast(sub.status === 'active' ? `تم تفعيل ${sub.username}` : `تم فصل ${sub.username}`, sub.status === 'active' ? 'success' : 'info');
+          syncMikrotikSecretDisabled(sub.username, nextStatus === 'disabled');
         }
       }
       if (action === 'invoice') {
@@ -4654,6 +4717,55 @@ ${jsonStr}
       return false;
     }
 
+    // Direct MikroTik RouterOS v7 PPPoE Enable/Disable Sync
+    async function syncMikrotikSecretDisabled(username, shouldDisable) {
+      const mt = state.mikrotik || {};
+      const host = (mt.host || '').trim();
+      const actionTxt = shouldDisable ? `فصل ${username}` : `تفعيل ${username}`;
+      if (!host) {
+        showToast(`تم ${actionTxt} محلياً`);
+        return;
+      }
+      const base = `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`;
+      const headers = {
+        'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`),
+        'Content-Type': 'application/json'
+      };
+      try {
+        const listRes = await mtFetchWithTimeout(`${base}/ppp/secret?name=${encodeURIComponent(username)}`, { headers });
+        if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
+        const list = await listRes.json();
+        const item = Array.isArray(list) ? list[0] : null;
+        if (!item || !item['.id']) {
+          showToast(`تم ${actionTxt} محلياً (لم يُعثر على اليوزر بالراوتر)`, 'info');
+          return;
+        }
+        const patchRes = await mtFetchWithTimeout(`${base}/ppp/secret/${encodeURIComponent(item['.id'])}`, {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ disabled: shouldDisable ? 'yes' : 'no' })
+        });
+        if (!patchRes.ok) throw new Error('HTTP ' + patchRes.status);
+        if (shouldDisable) {
+          try {
+            const actRes = await mtFetchWithTimeout(`${base}/ppp/active?name=${encodeURIComponent(username)}`, { headers });
+            if (actRes.ok) {
+              const acts = await actRes.json();
+              for (const a of (Array.isArray(acts) ? acts : [])) {
+                if (a['.id']) {
+                  await mtFetchWithTimeout(`${base}/ppp/active/${encodeURIComponent(a['.id'])}`, { method: 'DELETE', headers });
+                }
+              }
+            }
+          } catch (ke) { /* optional kick */ }
+        }
+        showToast(`تم ${actionTxt} على الميكروتك بنجاح ✅`);
+        if (liveModeEnabled) pollMikrotikLiveSessions(true);
+      } catch (err) {
+        showToast(`تم ${actionTxt} محلياً (تأكد من صلاحية الكتابة للميكروتك)`, 'info');
+      }
+    }
+
     // Live MikroTik Telemetry Pull (Local Network REST API inside APK)
     async function refreshLiveTelemetry() {
       const host = (state.mikrotik && state.mikrotik.host || '').trim();
@@ -4738,7 +4850,19 @@ ${jsonStr}
     }
 
     document.getElementById('btn-refresh-telemetry').addEventListener('click', refreshLiveTelemetry);
-    document.getElementById('tile-active-btn').addEventListener('click', refreshLiveTelemetry);
+    document.querySelectorAll('[data-dash-inv-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        invFilter = btn.dataset.dashInvFilter;
+        document.querySelectorAll('#inv-filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.invFilter === invFilter));
+        switchTab('invoices');
+      });
+    });
+    document.getElementById('tile-active-btn').addEventListener('click', () => {
+      refreshLiveTelemetry();
+      subFilter = 'online';
+      document.querySelectorAll('#sub-filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === 'online'));
+      switchTab('subscribers');
+    });
 
     document.querySelectorAll('[data-quick-nav]').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.quickNav));
