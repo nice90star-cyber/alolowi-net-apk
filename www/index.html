@@ -5637,35 +5637,82 @@ ${jsonStr}
         'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`),
         'Content-Type': 'application/json'
       };
+      const commentTag = `unpaid:${username}`;
       try {
-        const listRes = await mtFetchWithTimeout(`${base}/ppp/secret?name=${encodeURIComponent(username)}`, { headers });
-        if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
-        const list = await listRes.json();
-        const item = Array.isArray(list) ? list[0] : null;
-        if (!item || !item['.id']) {
-          showToast(`تم ${actionTxt} محلياً (لم يُعثر على اليوزر بالراوتر)`, 'info');
+        // Check active PPPoE session IP first
+        let activeIp = (typeof getLiveSession === 'function' && getLiveSession(username)?.ip) || '';
+        try {
+          const actRes = await mtFetchWithTimeout(`${base}/ppp/active?name=${encodeURIComponent(username)}`, { headers });
+          if (actRes.ok) {
+            const acts = await actRes.json();
+            if (Array.isArray(acts) && acts[0] && acts[0].address) activeIp = acts[0].address;
+          }
+        } catch (ae) { /* fallback to cached session ip */ }
+
+        if (shouldDisable) {
+          // If connected, keep PPPoE alive and add IP to address-list=unpaid so the suspension page shows!
+          if (activeIp) {
+            // Avoid duplicate entry
+            try {
+              const exRes = await mtFetchWithTimeout(`${base}/ip/firewall/address-list?list=unpaid&address=${encodeURIComponent(activeIp)}`, { headers });
+              const exArr = exRes.ok ? await exRes.json() : [];
+              if (!Array.isArray(exArr) || exArr.length === 0) {
+                await mtFetchWithTimeout(`${base}/ip/firewall/address-list`, {
+                  method: 'PUT',
+                  headers,
+                  body: JSON.stringify({ list: 'unpaid', address: activeIp, comment: commentTag })
+                });
+              }
+            } catch (pe) {
+              await mtFetchWithTimeout(`${base}/ip/firewall/address-list`, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify({ list: 'unpaid', address: activeIp, comment: commentTag })
+              });
+            }
+            showToast(`تم تحويل ${username} (${activeIp}) لصفحة فصل الخدمة ✅`);
+            if (liveModeEnabled) pollMikrotikLiveSessions(true);
+            return;
+          }
+          // If offline, disable PPPoE secret directly
+          const listRes = await mtFetchWithTimeout(`${base}/ppp/secret?name=${encodeURIComponent(username)}`, { headers });
+          if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
+          const list = await listRes.json();
+          const item = Array.isArray(list) ? list[0] : null;
+          if (item && item['.id']) {
+            await mtFetchWithTimeout(`${base}/ppp/secret/${encodeURIComponent(item['.id'])}`, {
+              method: 'PATCH', headers, body: JSON.stringify({ disabled: 'yes' })
+            });
+          }
+          showToast(`تم تعطيل ${username} على الميكروتك (غير متصل حالياً) ✅`);
+          if (liveModeEnabled) pollMikrotikLiveSessions(true);
           return;
         }
-        const patchRes = await mtFetchWithTimeout(`${base}/ppp/secret/${encodeURIComponent(item['.id'])}`, {
-          method: 'PATCH',
-          headers,
-          body: JSON.stringify({ disabled: shouldDisable ? 'yes' : 'no' })
-        });
-        if (!patchRes.ok) throw new Error('HTTP ' + patchRes.status);
-        if (shouldDisable) {
-          try {
-            const actRes = await mtFetchWithTimeout(`${base}/ppp/active?name=${encodeURIComponent(username)}`, { headers });
-            if (actRes.ok) {
-              const acts = await actRes.json();
-              for (const a of (Array.isArray(acts) ? acts : [])) {
-                if (a['.id']) {
-                  await mtFetchWithTimeout(`${base}/ppp/active/${encodeURIComponent(a['.id'])}`, { method: 'DELETE', headers });
-                }
+
+        // Re-enable: remove from unpaid address-list + ensure PPPoE secret is enabled
+        try {
+          const alRes = await mtFetchWithTimeout(`${base}/ip/firewall/address-list?list=unpaid`, { headers });
+          if (alRes.ok) {
+            const alArr = await alRes.json();
+            for (const entry of (Array.isArray(alArr) ? alArr : [])) {
+              if (entry['.id'] && (entry.comment === commentTag || (activeIp && entry.address === activeIp))) {
+                await mtFetchWithTimeout(`${base}/ip/firewall/address-list/${encodeURIComponent(entry['.id'])}`, { method: 'DELETE', headers });
               }
             }
-          } catch (ke) { /* optional kick */ }
+          }
+        } catch (re) { /* continue enabling secret */ }
+
+        const listRes = await mtFetchWithTimeout(`${base}/ppp/secret?name=${encodeURIComponent(username)}`, { headers });
+        if (listRes.ok) {
+          const list = await listRes.json();
+          const item = Array.isArray(list) ? list[0] : null;
+          if (item && item['.id']) {
+            await mtFetchWithTimeout(`${base}/ppp/secret/${encodeURIComponent(item['.id'])}`, {
+              method: 'PATCH', headers, body: JSON.stringify({ disabled: 'no' })
+            });
+          }
         }
-        showToast(`تم ${actionTxt} على الميكروتك بنجاح ✅`);
+        showToast(`تم تفعيل ${username} وإزالة صفحة الفصل بنجاح ✅`);
         if (liveModeEnabled) pollMikrotikLiveSessions(true);
       } catch (err) {
         showToast(`تم ${actionTxt} محلياً (تأكد من صلاحية الكتابة للميكروتك)`, 'info');
@@ -6816,7 +6863,7 @@ ${jsonStr}
       if (copySusHtml) copySusHtml.addEventListener('click', () => copyTextSafe(buildSuspensionPageHtml()));
       const copySusScript = document.getElementById('btn-copy-sus-script');
       if (copySusScript) copySusScript.addEventListener('click', () => {
-        const script = `# تفعيل صفحة فصل الخدمة (RouterOS v7)\n/ip proxy set enabled=yes port=8080\n/ip firewall nat add chain=dstnat protocol=tcp dst-port=80 src-address-list=unpaid action=redirect to-ports=8080 comment="AlolowiNet Suspend Redirect"\n/ip proxy access add action=deny comment="AlolowiNet Suspend Page"\n# ملاحظة: ارفع ملف HTML داخل Files بالمسار webproxy/error.html\n# أو إن كان لديك رابط صفحة خارجي استخدم:\n# /ip proxy access add action=deny redirect-to="http://YOUR-URL" comment="AlolowiNet Suspend Redirect URL"`;
+        const script = `# تفعيل صفحة فصل الخدمة (RouterOS v7)\n/ip proxy set enabled=yes port=8080\n/ip firewall nat add chain=dstnat protocol=tcp dst-port=80 dst-address-type=!local src-address-list=unpaid action=redirect to-ports=8080 comment="AlolowiNet Suspend Redirect"\n/ip proxy access add action=deny comment="AlolowiNet Suspend Page"\n# ملاحظة: ارفع ملف HTML داخل Files بالمسار webproxy/error.html\n# أو إن كان لديك رابط صفحة خارجي استخدم:\n# /ip proxy access add action=deny redirect-to="http://YOUR-URL" comment="AlolowiNet Suspend Redirect URL"`;
         copyTextSafe(script);
       });
       const copy128k = document.getElementById('btn-copy-128k-script');
@@ -7750,3 +7797,4 @@ ${jsonStr}
   </script>
 </body>
 </html>
+            document.
