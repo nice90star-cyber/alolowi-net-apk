@@ -2006,6 +2006,28 @@
       return { txBps, rxBps };
     }
 
+    function parseProfileMaxDownloadBps(prof) {
+      if (!prof) return 0;
+      const parseUnit = (s) => {
+        const m = String(s || '').trim().match(/(\d+(?:\.\d+)?)\s*([kKmMgG])?/);
+        if (!m) return 0;
+        const val = Number(m[1]);
+        const u = (m[2] || 'm').toLowerCase();
+        if (u === 'g') return val * 1000000000;
+        if (u === 'k') return val * 1000;
+        return val * 1000000;
+      };
+      const raw = String(prof.speed || '').trim();
+      if (raw.includes('/')) {
+        const parts = raw.split('/');
+        const dl = parseUnit(parts[1] || parts[0]);
+        if (dl > 0) return dl;
+      }
+      const fromSpeed = parseUnit(raw);
+      if (fromSpeed > 0) return fromSpeed;
+      return parseUnit(prof.name);
+    }
+
     function getLiveSession(username) {
       if (!username) return null;
       return liveSessions[String(username).trim().toLowerCase()] || null;
@@ -2221,7 +2243,7 @@
         const now = new Date();
         liveLastUpdated = [now.getHours(), now.getMinutes(), now.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
         updateLiveHeaderUI();
-        renderSubscribers();
+        try { renderSubscribers(); } catch (re) { console.error('renderSubscribers error:', re); }
         if (liveActiveDetailSubId) {
           const detailModal = document.getElementById('modal-sub-detail');
           if (detailModal && !detailModal.classList.contains('hidden')) {
@@ -2334,13 +2356,24 @@
         const isPaidMonth = inv ? Number(inv.paid) >= Number(inv.amount) : false;
         const isExpanded = expandedSubs.has(sub.id);
 
-        // Live session data
+        const shortSpeed = (prof.name || '').split('-')[0] || prof.speed || '';
+        // Live session data & package utilization color rule:
+        // >= 90% (full speed) = Red | >= 60% = Orange | < 60% = Green
         const sess = getLiveSession(sub.username);
+        const maxBps = parseProfileMaxDownloadBps(prof);
+        const usagePct = (sess && maxBps > 0) ? Math.min(100, Math.round((sess.rxBps / maxBps) * 100)) : 0;
         const speedMain = sess ? formatBps(sess.rxBps) : (isActive ? shortSpeed : 'مفصول');
-        const speedSub = sess ? (sess.rxBps > 0 ? 'سحب' : 'متصل') : 'باقة';
-        const speedRingColor = sess
-          ? (sess.rxBps >= 2000000 ? 'border-rose-500 bg-rose-50 text-rose-800' : sess.rxBps > 0 ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-sky-400 bg-sky-50 text-sky-800')
-          : 'border-slate-300 bg-slate-100 text-slate-600';
+        const speedSub = sess ? (maxBps > 0 ? `${usagePct}%` : (sess.rxBps > 0 ? 'سحب' : 'متصل')) : 'باقة';
+        let speedRingColor = 'border-slate-300 bg-slate-100 text-slate-600';
+        if (sess) {
+          if (maxBps > 0) {
+            if (usagePct >= 90) speedRingColor = 'border-rose-500 bg-rose-50 text-rose-800';
+            else if (usagePct >= 60) speedRingColor = 'border-orange-500 bg-orange-50 text-orange-800';
+            else speedRingColor = 'border-emerald-500 bg-emerald-50 text-emerald-800';
+          } else {
+            speedRingColor = 'border-emerald-500 bg-emerald-50 text-emerald-800';
+          }
+        }
 
         // Price/balance circle moved to the LEFT
         let priceRingColor = 'border-emerald-500 bg-emerald-50 text-emerald-800';
