@@ -249,38 +249,26 @@
           </div>
         </div>
 
-        <!-- Row 2: Uptime + Active PPPoE -->
-        <div class="grid grid-cols-2 gap-2">
-          <div class="rounded-2xl p-2.5 bg-gradient-to-br from-violet-400 to-purple-500 text-white shadow-sm">
-            <div class="text-[10px] font-semibold opacity-90">مدة التشغيل</div>
-            <div class="text-xs font-extrabold mt-1 truncate" id="mt-uptime-val">4 يوم و 14 ساعة</div>
-          </div>
-          <div class="rounded-2xl p-2.5 bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-sm">
-            <div class="text-[10px] font-semibold opacity-90">الذاكرة الحرة (RAM)</div>
-            <div class="text-xs font-extrabold mt-1 truncate" id="mt-ram-val">84% متاح</div>
-          </div>
-        </div>
-
-        <!-- Total Live WAN Traffic Tile (ether1) -->
-        <div class="rounded-2xl p-3 bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white shadow-sm flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-300">
-              <span class="w-2 h-2 rounded-full bg-slate-400" id="dash-wan-dot"></span>
-              <span>السرعة الإجمالية</span>
-              <button type="button" id="btn-dash-wan-iface" class="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 font-mono text-[9.5px] text-white" title="تغيير منفذ الإنترنت">ether1 ✎</button>
+        <!-- Row 2: Big Clear Total Live Speed (1ether1) replacing RAM + Uptime -->
+        <div class="grid grid-cols-5 gap-2">
+          <div class="col-span-3 rounded-2xl p-3 bg-gradient-to-br from-blue-600 via-indigo-600 to-slate-900 text-white shadow-md flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5 text-[10.5px] font-bold text-blue-100">
+                <span class="w-2 h-2 rounded-full bg-slate-300" id="dash-wan-dot"></span>
+                <span>السرعة الإجمالية</span>
+              </div>
+              <button type="button" id="btn-dash-wan-iface" class="px-1.5 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 font-mono text-[10px] font-bold text-white shrink-0" title="تغيير منفذ الإنترنت">1ether1 ✎</button>
             </div>
-            <div class="text-[9.5px] text-slate-400 mt-0.5 truncate" id="dash-wan-sub">اضغط «تحديث حي» أو فعّل البث الحي</div>
+            <div class="mt-1.5 flex items-baseline justify-between gap-2 whitespace-nowrap">
+              <div class="text-lg sm:text-xl font-black text-emerald-300 leading-none tracking-tight">↓ <span id="mt-wan-rx">0</span></div>
+              <div class="text-xs font-extrabold text-sky-200 leading-none">↑ <span id="mt-wan-tx">0</span></div>
+            </div>
+            <div class="text-[9.5px] text-blue-100/80 mt-1 truncate" id="dash-wan-sub">جارٍ تفعيل البث الحي...</div>
           </div>
-          <div class="flex items-center gap-3 shrink-0 font-black whitespace-nowrap">
-            <div class="text-center">
-              <div class="text-[9px] text-emerald-300 font-bold">↓ تحميل</div>
-              <div class="text-sm text-emerald-300" id="mt-wan-rx">0</div>
-            </div>
-            <div class="w-px h-7 bg-white/15"></div>
-            <div class="text-center">
-              <div class="text-[9px] text-sky-300 font-bold">↑ رفع</div>
-              <div class="text-sm text-sky-300" id="mt-wan-tx">0</div>
-            </div>
+          <div class="col-span-2 rounded-2xl p-3 bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-md flex flex-col justify-between">
+            <div class="text-[10.5px] font-bold opacity-90">مدة التشغيل</div>
+            <div class="text-xs font-black mt-1 leading-snug break-words" id="mt-uptime-val">4 يوم و 14 ساعة</div>
+            <div class="text-[9.5px] text-purple-100/90 mt-1 truncate">RAM: <span id="mt-ram-val">84% متاح</span></div>
           </div>
         </div>
 
@@ -500,8 +488,8 @@
           <span id="live-status-time" class="font-mono text-[10px] text-slate-300 shrink-0" dir="ltr"></span>
         </div>
         <div id="live-wan-bar" class="pt-1.5 border-t border-white/10 flex items-center justify-between gap-2 text-[10.5px]">
-          <button type="button" id="btn-set-wan-iface" class="flex items-center gap-1.5 text-slate-300 hover:text-white font-mono font-bold shrink-0" title="تغيير اسم منفذ الإنترنت (الافتراضي: ether1)">
-            <span class="px-1.5 py-0.5 rounded bg-white/10 text-[9.5px]" id="live-wan-name">ether1</span>
+          <button type="button" id="btn-set-wan-iface" class="flex items-center gap-1.5 text-slate-300 hover:text-white font-mono font-bold shrink-0" title="تغيير اسم منفذ الإنترنت (الافتراضي: 1ether1)">
+            <span class="px-1.5 py-0.5 rounded bg-white/10 text-[9.5px]" id="live-wan-name">1ether1</span>
             <span class="text-slate-400 text-[9.5px]">✎</span>
           </button>
           <div class="flex items-center gap-2.5 font-extrabold whitespace-nowrap">
@@ -1998,7 +1986,8 @@
     let liveHasData = false;
     let liveLastError = '';
     let liveActiveDetailSubId = null;
-    let liveWanIface = localStorage.getItem('alolowi_wan_iface') || 'ether1';
+    let liveWanIface = localStorage.getItem('alolowi_wan_iface') || '1ether1';
+    if (liveWanIface === 'ether1') { liveWanIface = '1ether1'; localStorage.setItem('alolowi_wan_iface', '1ether1'); }
     let liveWanRxBps = 0;
     let liveWanTxBps = 0;
 
@@ -2225,6 +2214,9 @@
 
         liveSessions = nextMap;
         liveHasData = true;
+        state.liveActiveCount = Object.keys(nextMap).length;
+        const activeTileEl = document.getElementById('tile-active-count');
+        if (activeTileEl) activeTileEl.textContent = state.liveActiveCount;
         liveLastError = '';
         const now = new Date();
         liveLastUpdated = [now.getHours(), now.getMinutes(), now.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
@@ -2246,21 +2238,22 @@
       }
     }
 
-    function startLiveMode() {
+    function startLiveMode(silent = false) {
       const host = (state.mikrotik && state.mikrotik.host || '').trim();
       if (!host) {
-        showToast('أدخل عنوان IP الميكروتك في الإعدادات أولاً لتفعيل البث الحي', 'error');
+        if (!silent) showToast('أدخل عنوان IP الميكروتك في الإعدادات أولاً لتفعيل البث الحي', 'error');
         return;
       }
       liveModeEnabled = true;
       liveLastError = '';
       updateLiveHeaderUI();
-      pollMikrotikLiveSessions(false);
+      pollMikrotikLiveSessions(silent);
+      if (!silent) refreshLiveTelemetry();
       if (liveTimerId) clearInterval(liveTimerId);
       liveTimerId = setInterval(() => {
         if (!document.hidden && liveModeEnabled) pollMikrotikLiveSessions(true);
       }, LIVE_INTERVAL_MS);
-      showToast('تم تفعيل البث الحي (تحديث تلقائي كل 4 ثوانٍ) ✅');
+      if (!silent) showToast('تم تفعيل البث الحي (تحديث تلقائي كل 4 ثوانٍ) ✅');
     }
 
     function stopLiveMode() {
@@ -2341,55 +2334,67 @@
         const isPaidMonth = inv ? Number(inv.paid) >= Number(inv.amount) : false;
         const isExpanded = expandedSubs.has(sub.id);
 
-        // Circular status/price ring (Green = paid/active, Red = unpaid/debt/disabled, Blue = advance credit)
-        let ringColor = 'border-emerald-500 bg-emerald-50 text-emerald-800';
-        let ringSub = 'خالص';
+        // Live session data
+        const sess = getLiveSession(sub.username);
+        const speedMain = sess ? formatBps(sess.rxBps) : (isActive ? shortSpeed : 'مفصول');
+        const speedSub = sess ? (sess.rxBps > 0 ? 'سحب' : 'متصل') : 'باقة';
+        const speedRingColor = sess
+          ? (sess.rxBps >= 2000000 ? 'border-rose-500 bg-rose-50 text-rose-800' : sess.rxBps > 0 ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-sky-400 bg-sky-50 text-sky-800')
+          : 'border-slate-300 bg-slate-100 text-slate-600';
+
+        // Price/balance circle moved to the LEFT
+        let priceRingColor = 'border-emerald-500 bg-emerald-50 text-emerald-800';
+        let priceRingSub = 'خالص';
         if (!isActive || bal < 0 || (!isPaidMonth && inv)) {
-          ringColor = 'border-rose-500 bg-rose-50 text-rose-800';
-          ringSub = !isActive ? 'مفصول' : bal < 0 ? 'عليه' : 'مستحق';
+          priceRingColor = 'border-rose-500 bg-rose-50 text-rose-800';
+          priceRingSub = !isActive ? 'مفصول' : bal < 0 ? 'عليه' : 'مستحق';
         } else if (bal > 0) {
-          ringColor = 'border-sky-500 bg-sky-50 text-sky-800';
-          ringSub = 'له';
+          priceRingColor = 'border-sky-500 bg-sky-50 text-sky-800';
+          priceRingSub = 'له';
         }
-        const shortSpeed = (prof.name || '').split('-')[0] || prof.speed;
+
+        const chevronSvg = isExpanded
+          ? '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>'
+          : '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 
         return `
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition">
-            <!-- Compact Main Row -->
-            <div class="flex items-center justify-between gap-2 px-3 py-2.5">
-              <!-- Circular Ring -->
+            <!-- Compact Main Row: Speed Ring (Right) | Name & IP | Price Ring (Left) | Chevron -->
+            <div class="flex items-center justify-between gap-2 px-2.5 py-2.5">
+              <!-- RIGHT Circle: Live Subscriber Speed -->
               <button type="button" data-action="detail-sub" data-sub-id="${sub.id}"
-                class="w-13 h-13 w-[52px] h-[52px] rounded-full border-[4px] ${ringColor} shadow-sm flex flex-col items-center justify-center shrink-0 leading-tight">
-                <span class="text-[11px] font-black">${prof.price}${state.settings.currency}</span>
-                <span class="text-[8px] font-bold opacity-85">${ringSub}</span>
+                class="w-[54px] h-[54px] rounded-full border-[4px] ${speedRingColor} shadow-sm flex flex-col items-center justify-center shrink-0 leading-tight px-0.5">
+                <span class="text-[9.5px] font-black text-center leading-tight">${speedMain}</span>
+                <span class="text-[8px] font-bold opacity-80">${speedSub}</span>
               </button>
 
-              <!-- Name & Username (+ Live Dot & IP/Uptime) -->
+              <!-- Name, Username, IP & Uptime -->
               <button type="button" data-action="detail-sub" data-sub-id="${sub.id}" class="flex-1 min-w-0 text-right">
-                <div class="text-sm font-bold text-sky-700 truncate leading-tight flex items-center gap-1.5">
-                  ${liveHasData ? `<span class="w-2 h-2 rounded-full shrink-0 ${getLiveSession(sub.username) ? 'bg-emerald-500' : 'bg-slate-300'}"></span>` : ''}
+                <div class="text-[13.5px] font-bold text-sky-700 truncate leading-tight flex items-center gap-1.5">
+                  ${liveHasData ? `<span class="w-2 h-2 rounded-full shrink-0 ${sess ? 'bg-emerald-500' : 'bg-slate-300'}"></span>` : ''}
                   <span class="truncate">${sub.name}</span>
                 </div>
-                <div class="text-[11px] font-mono text-slate-500 truncate mt-0.5 flex items-center gap-1.5" dir="ltr">
+                <div class="text-[10.5px] font-mono text-slate-500 truncate mt-0.5 flex items-center gap-1.5" dir="ltr">
                   <span class="truncate">${sub.username}</span>
-                  ${getLiveSession(sub.username)?.ip ? `<span class="text-[9.5px] text-emerald-700 bg-emerald-50 px-1.5 rounded font-bold">${escHtml(getLiveSession(sub.username).ip)}</span>` : ''}
+                  ${sess && sess.ip ? `<span class="text-[9px] text-emerald-700 bg-emerald-50 px-1.5 rounded font-bold shrink-0">${escHtml(sess.ip)}</span>` : ''}
+                </div>
+                <div class="text-[9.5px] text-slate-400 mt-0.5 flex items-center gap-1.5">
+                  <span class="font-bold text-slate-600">${shortSpeed}</span>
+                  ${sess && sess.uptime ? `<span class="font-mono text-amber-600 font-bold" dir="ltr">• ${escHtml(sess.uptime)}</span>` : ''}
                 </div>
               </button>
 
-              <!-- Package / Live Speed -->
-              <div class="text-center shrink-0 px-1.5">
-                ${getLiveSession(sub.username)
-                  ? `<div class="text-[10.5px] font-black text-emerald-700 whitespace-nowrap">↓ ${formatBps(getLiveSession(sub.username).rxBps)}</div>
-                     <div class="text-[9px] font-mono text-slate-500" dir="ltr">${escHtml(getLiveSession(sub.username).uptime || shortSpeed)}</div>`
-                  : `<div class="text-xs font-extrabold text-slate-700">${shortSpeed}</div>
-                     <div class="text-[9px] text-slate-400">${bal < 0 ? fmtMoney(Math.abs(bal)) : bal > 0 ? '+' + fmtMoney(bal) : '—'}</div>`
-                }
-              </div>
+              <!-- LEFT Circle: Subscription Price & Payment Status -->
+              <button type="button" data-action="detail-sub" data-sub-id="${sub.id}"
+                class="w-[46px] h-[46px] rounded-full border-[3.5px] ${priceRingColor} shadow-sm flex flex-col items-center justify-center shrink-0 leading-tight">
+                <span class="text-[10.5px] font-black">${prof.price}${state.settings.currency}</span>
+                <span class="text-[7.5px] font-bold opacity-85">${priceRingSub}</span>
+              </button>
 
-              <!-- Expand Chevron Button -->
+              <!-- Expand Chevron Button (Inline SVG for instant live re-render) -->
               <button type="button" data-action="expand-sub" data-sub-id="${sub.id}"
-                class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition">
-                <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition">
+                ${chevronSvg}
               </button>
             </div>
 
@@ -4578,7 +4583,7 @@ ${jsonStr}
     }
 
     async function fetchWanTraffic(base, headers) {
-      const iface = (liveWanIface || 'ether1').trim();
+      const iface = (liveWanIface || '1ether1').trim();
       // Method 1: RouterOS v7 monitor-traffic with once: "" (works across all v7.x)
       try {
         const wanRes = await mtFetchWithTimeout(`${base}/interface/monitor-traffic`, {
@@ -4962,7 +4967,7 @@ ${jsonStr}
       const dashWanBtn = document.getElementById('btn-dash-wan-iface');
       if (dashWanBtn) {
         dashWanBtn.addEventListener('click', () => {
-          const next = prompt('أدخل اسم منفذ الإنترنت في الميكروتك (الافتراضي: ether1):', liveWanIface || 'ether1');
+          const next = prompt('أدخل اسم منفذ الإنترنت في الميكروتك (الافتراضي: 1ether1):', liveWanIface || '1ether1');
           if (next && next.trim()) {
             liveWanIface = next.trim();
             localStorage.setItem('alolowi_wan_iface', liveWanIface);
@@ -4974,7 +4979,7 @@ ${jsonStr}
       const wanBtn = document.getElementById('btn-set-wan-iface');
       if (wanBtn) {
         wanBtn.addEventListener('click', () => {
-          const next = prompt('أدخل اسم منفذ الإنترنت في الميكروتك (الافتراضي: ether1):', liveWanIface || 'ether1');
+          const next = prompt('أدخل اسم منفذ الإنترنت في الميكروتك (الافتراضي: 1ether1):', liveWanIface || '1ether1');
           if (next && next.trim()) {
             liveWanIface = next.trim();
             localStorage.setItem('alolowi_wan_iface', liveWanIface);
@@ -4987,6 +4992,13 @@ ${jsonStr}
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && liveModeEnabled) pollMikrotikLiveSessions(true);
       });
+      // Auto-start Live Mode immediately on app open (Dashboard & Broadband)
+      if (state.mikrotik && (state.mikrotik.host || '').trim()) {
+        setTimeout(() => {
+          startLiveMode(true);
+          refreshLiveTelemetry();
+        }, 400);
+      }
     });
   </script>
 </body>
