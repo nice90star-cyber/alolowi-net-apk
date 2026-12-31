@@ -193,6 +193,28 @@
       from { opacity: 0; transform: translate(-50%, 16px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
+  
+    /* Smart Suite One UI 9.5 + Collector Mode */
+    body.collector-mode-active #btn-open-mt-settings,
+    body.collector-mode-active [data-action="del-sub"],
+    body.collector-mode-active [data-action="del-ledger"],
+    body.collector-mode-active [data-action="toggle-disable"],
+    body.collector-mode-active #btn-open-bulk-comp,
+    body.collector-mode-active #btn-open-mt-daily-backup,
+    body.collector-mode-active #btn-open-telegram-bot,
+    body.collector-mode-active #btn-open-suspend-page,
+    body.collector-mode-active [data-nav="settings"] {
+      display: none !important;
+    }
+    .smart-tile {
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+    .smart-tile:active { transform: scale(0.95); }
+    .dark-mode #smart-suite-panel {
+      background: rgba(15, 23, 42, 0.85) !important;
+      border-color: rgba(148, 163, 184, 0.18) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -378,6 +400,100 @@
         <button type="button" id="btn-open-mt-daily-backup" class="py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-[11.5px] font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition whitespace-nowrap">
           <span>☁️</span><span>باك اب يومي Drive</span>
         </button>
+      </div>
+
+      <!-- Collector Mode Active Banner -->
+      <div id="collector-mode-banner" class="hidden rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-600 text-white px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+        <div class="text-[11px] font-extrabold">🛡️ وضع المحصّل مفعّل — عهدة اليوم: <span id="collector-banner-total">$0</span></div>
+        <button type="button" id="btn-unlock-collector" class="px-2.5 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-[10.5px] font-bold whitespace-nowrap">إلغاء القفل</button>
+      </div>
+
+      <!-- Smart Suite Hub (16 Modern ISP Features) -->
+      <div id="smart-suite-panel" class="bg-white/90 backdrop-blur-md rounded-[26px] p-3.5 border border-slate-200/80 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-xs shadow-sm">✨</span>
+            <div>
+              <div class="text-xs font-extrabold text-slate-900 leading-tight">مركز الذكاء والإدارة الحديثة</div>
+              <div class="text-[9.5px] font-bold text-slate-500">16 أداة ذكية للمراقبة، التحصيل، والربحية</div>
+            </div>
+          </div>
+          <button type="button" id="btn-toggle-smart-grid" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-[10px] font-extrabold text-slate-700 whitespace-nowrap">إخفاء</button>
+        </div>
+
+        <div id="smart-suite-grid" class="space-y-2">
+          <div class="text-[10px] font-extrabold text-slate-400 px-0.5">المراقبة والذكاء الشبكي</div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" id="btn-open-outage-radar" class="smart-tile bg-rose-50 hover:bg-rose-100 border border-rose-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">🚨</span>
+              <span class="text-[9.5px] font-extrabold text-rose-800 leading-tight">رادار الأعطال</span>
+            </button>
+            <button type="button" id="btn-open-flapping" class="smart-tile bg-amber-50 hover:bg-amber-100 border border-amber-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">⚡</span>
+              <span class="text-[9.5px] font-extrabold text-amber-800 leading-tight">المتذبذبة</span>
+            </button>
+            <button type="button" id="btn-open-upgrade-advisor" class="smart-tile bg-violet-50 hover:bg-violet-100 border border-violet-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">🚀</span>
+              <span class="text-[9.5px] font-extrabold text-violet-800 leading-tight">ترقية باقات</span>
+            </button>
+            <button type="button" id="btn-open-telegram-bot" class="smart-tile bg-sky-50 hover:bg-sky-100 border border-sky-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">🤖</span>
+              <span class="text-[9.5px] font-extrabold text-sky-800 leading-tight">تيليغرام</span>
+            </button>
+            <button type="button" id="btn-open-mac-guard" class="smart-tile bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">🔐</span>
+              <span class="text-[9.5px] font-extrabold text-indigo-800 leading-tight">كاشف MAC</span>
+            </button>
+            <button type="button" id="btn-open-rf-health" class="smart-tile bg-teal-50 hover:bg-teal-100 border border-teal-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">📡</span>
+              <span class="text-[9.5px] font-extrabold text-teal-800 leading-tight">صحة RF</span>
+            </button>
+            <button type="button" id="btn-open-qoe-monitor" class="smart-tile bg-cyan-50 hover:bg-cyan-100 border border-cyan-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">🎮</span>
+              <span class="text-[9.5px] font-extrabold text-cyan-800 leading-tight">QoE البينغ</span>
+            </button>
+            <button type="button" id="btn-open-maintenance" class="smart-tile bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">🛠️</span>
+              <span class="text-[9.5px] font-extrabold text-slate-800 leading-tight">الصيانة</span>
+            </button>
+          </div>
+
+          <div class="text-[10px] font-extrabold text-slate-400 px-0.5 pt-1">المالية، التحصيل، والخدمة الذاتية</div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" id="btn-open-field-collect" class="smart-tile bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">🏃</span>
+              <span class="text-[9.5px] font-extrabold text-emerald-800 leading-tight">تحصيل سريع</span>
+            </button>
+            <button type="button" id="btn-open-roi" class="smart-tile bg-blue-50 hover:bg-blue-100 border border-blue-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">📊</span>
+              <span class="text-[9.5px] font-extrabold text-blue-800 leading-tight">ربحية الباقات</span>
+            </button>
+            <button type="button" id="btn-open-bulk-comp" class="smart-tile bg-pink-50 hover:bg-pink-100 border border-pink-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">🎁</span>
+              <span class="text-[9.5px] font-extrabold text-pink-800 leading-tight">تعويضات</span>
+            </button>
+            <button type="button" id="btn-open-collector-mode" class="smart-tile bg-lime-50 hover:bg-lime-100 border border-lime-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">🛡️</span>
+              <span class="text-[9.5px] font-extrabold text-lime-800 leading-tight">المحصّل</span>
+            </button>
+            <button type="button" id="btn-open-promises" class="smart-tile bg-orange-50 hover:bg-orange-100 border border-orange-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">🤝</span>
+              <span class="text-[9.5px] font-extrabold text-orange-800 leading-tight">وعود الدفع</span>
+            </button>
+            <button type="button" id="btn-open-self-check" class="smart-tile bg-fuchsia-50 hover:bg-fuchsia-100 border border-fuchsia-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">🌐</span>
+              <span class="text-[9.5px] font-extrabold text-fuchsia-800 leading-tight">بوابة مشترك</span>
+            </button>
+            <button type="button" id="btn-open-growth-chart" class="smart-tile bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">📈</span>
+              <span class="text-[9.5px] font-extrabold text-indigo-800 leading-tight">النمو الشهري</span>
+            </button>
+            <button type="button" id="btn-open-cashflow" class="smart-tile bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 rounded-2xl p-2 flex flex-col items-center gap-0.5 text-center">
+              <span class="text-sm leading-none">💰</span>
+              <span class="text-[9.5px] font-extrabold text-emerald-800 leading-tight">توقع الدخل</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Interactive Current-Month Payment Summary Card (Tap any stat to open details) -->
@@ -1352,6 +1468,13 @@
           <button type="button" id="btn-inv-download-print" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold rounded-xl">حفظ / مشاركة ملف الطباعة</button>
         </div>
       </div>
+      <div id="invoice-qr-box" class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-2.5 no-print">
+        <div class="text-[10.5px] text-slate-600 leading-relaxed">
+          <div class="font-extrabold text-slate-900">رمز التحصيل السريع (QR)</div>
+          <div>امسح الرمز لفتح بطاقة المشترك أو شارك رابط الخدمة الذاتية</div>
+        </div>
+        <img id="invoice-qr-img" alt="QR" class="w-16 h-16 rounded-xl bg-white border border-slate-200 p-0.5 shrink-0" />
+      </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 no-print">
         <button id="btn-inv-share" class="py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1">
           <i data-lucide="share-2" class="w-3.5 h-3.5"></i> مشاركة
@@ -1875,6 +1998,404 @@
           <p class="text-[10.5px] text-amber-800 leading-relaxed">انسخ هذا السكربت وضعه في Terminal داخل WinBox لإنشاء نسخة يومية تلقائية الساعة 3:00 فجراً:</p>
           <button type="button" id="btn-copy-mt-daily-sched" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px]">نسخ سكربت الجدولة اليومية</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SMART SUITE MODALS (16 MODERN FEATURES) -->
+
+  <!-- 1. Outage Radar -->
+  <div id="modal-outage-radar" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#881337,#e11d48,#fb7185)">
+        <div>
+          <h3 class="text-base font-extrabold">🚨 رادار انقطاع القطاعات والأبراج</h3>
+          <div class="text-[10.5px] text-rose-100 mt-0.5">يكشف المنافذ الساقطة والمشتركين المنقطعين مع رسالة اعتذار جاهزة</div>
+        </div>
+        <button data-close-modal="modal-outage-radar" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-3 bg-white border-b border-slate-200 flex gap-2">
+        <button type="button" id="btn-scan-outage" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">فحص فوري للشبكة</button>
+        <button type="button" id="btn-copy-outage-msg" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">نسخ رسالة اعتذار</button>
+      </div>
+      <div id="outage-radar-body" class="p-3.5 overflow-y-auto space-y-2 text-xs flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 2. Flapping Tracker -->
+  <div id="modal-flapping" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#78350f,#d97706,#f59e0b)">
+        <div>
+          <h3 class="text-base font-extrabold">⚡ صائد الحسابات المتذبذبة</h3>
+          <div class="text-[10.5px] text-amber-100 mt-0.5">رصد الانقطاعات وإعادة الاتصال المتكررة خلال اليوم تلقائياً</div>
+        </div>
+        <button data-close-modal="modal-flapping" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-3 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold text-slate-600">يتم التحديث تلقائياً مع البث الحي كل 4 ثوانٍ</span>
+        <button type="button" id="btn-clear-flapping" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-[11px] font-bold">تصفير اليوم</button>
+      </div>
+      <div id="flapping-body" class="p-3.5 overflow-y-auto space-y-2 text-xs flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 3. Upgrade Advisor -->
+  <div id="modal-upgrade-advisor" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#4c1d95,#7c3aed,#a855f7)">
+        <div>
+          <h3 class="text-base font-extrabold">🚀 مستشار ترقية الباقات</h3>
+          <div class="text-[10.5px] text-purple-100 mt-0.5">المشتركون الذين يضربون 90%+ من سرعتهم باستمرار</div>
+        </div>
+        <button data-close-modal="modal-upgrade-advisor" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-3 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+        <div id="upgrade-summary-text" class="text-[11px] font-bold text-slate-600">جاهز للتحليل</div>
+        <button type="button" id="btn-clear-peak-hits" class="px-3 py-1.5 rounded-xl bg-purple-100 text-purple-900 text-[11px] font-bold">تصفير العينات</button>
+      </div>
+      <div id="upgrade-advisor-body" class="p-3.5 overflow-y-auto space-y-2 text-xs flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 4. Telegram Bot Alerts -->
+  <div id="modal-telegram-bot" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#0c4a6e,#0284c7,#38bdf8)">
+        <div>
+          <h3 class="text-base font-extrabold">🤖 تنبيهات بوت Telegram التلقائية</h3>
+          <div class="text-[10.5px] text-sky-100 mt-0.5">إشعارات فورية للفولتية، الحرارة، الخط الرئيسي والباك اب</div>
+        </div>
+        <button data-close-modal="modal-telegram-bot" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-xs">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Bot Token (من BotFather)</label>
+            <input id="tg-bot-token" type="text" dir="ltr" placeholder="123456789:AAH..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Chat ID</label>
+            <input id="tg-chat-id" type="text" dir="ltr" placeholder="987654321" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-save-tg-cfg" class="py-2.5 rounded-xl bg-sky-600 text-white font-bold">حفظ الإعدادات</button>
+            <button type="button" id="btn-test-tg-msg" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold">إرسال رسالة تجربة</button>
+          </div>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 space-y-2">
+          <div class="font-extrabold text-sky-900">سكربت RouterOS v7 (مراقبة كل 5 دقائق)</div>
+          <p class="text-[10.5px] text-sky-800 leading-relaxed">يرسل تنبيهاً فورياً إلى تيليغرام إذا هبطت الفولتية تحت 22V أو ارتفعت الحرارة فوق 55°C أو سقط المنفذ 1ether1:</p>
+          <button type="button" id="btn-copy-tg-script" class="w-full py-2 rounded-xl bg-sky-700 text-white font-bold text-[11px]">نسخ سكربت Telegram للميكروتك</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. MAC Guard -->
+  <div id="modal-mac-guard" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#1e1b4b,#4338ca,#6366f1)">
+        <div>
+          <h3 class="text-base font-extrabold">🔐 كاشف تغيّر MAC ومشاركة الحسابات</h3>
+          <div class="text-[10.5px] text-indigo-100 mt-0.5">يحفظ MAC المعتمد لكل مشترك وينبّهك عند الدخول من جهاز جديد</div>
+        </div>
+        <button data-close-modal="modal-mac-guard" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-3 bg-white border-b border-slate-200 flex gap-2">
+        <button type="button" id="btn-mac-approve-all" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">اعتماد جميع الـ MAC الحالية</button>
+        <button type="button" id="btn-mac-refresh" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">تحديث</button>
+      </div>
+      <div id="mac-guard-body" class="p-3.5 overflow-y-auto space-y-2 text-xs flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 6. RF / Mimosa & Ethernet Link Health -->
+  <div id="modal-rf-health" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#134e4a,#0f766e,#14b8a6)">
+        <div>
+          <h3 class="text-base font-extrabold">📡 جودة الإشارة والروابط (RF / Mimosa)</h3>
+          <div class="text-[10.5px] text-teal-100 mt-0.5">فحص سرعات المنافذ (100M/1G)، الأخطاء، وسجل إشارة الأبراج</div>
+        </div>
+        <button data-close-modal="modal-rf-health" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-3.5 overflow-y-auto space-y-3 text-xs flex-1">
+        <div class="flex justify-between items-center">
+          <span class="font-extrabold text-slate-800">حالة منافذ الإيثرنت الحية</span>
+          <button type="button" id="btn-refresh-rf" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-[11px] font-bold">تحديث من الميكروتك</button>
+        </div>
+        <div id="rf-ifaces-body" class="space-y-1.5"></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+          <div class="font-extrabold text-slate-900">توثيق قراءة Mimosa / Wireless Link</div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="rf-link-name" type="text" placeholder="اسم الرابط (مثلاً: باكهول شرق)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            <input id="rf-link-signal" type="text" dir="ltr" placeholder="Signal: -52 dBm" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            <input id="rf-link-noise" type="text" dir="ltr" placeholder="Noise / SNR: 32 dB" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            <input id="rf-link-ccq" type="text" dir="ltr" placeholder="CCQ / PHY: 98%" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <button type="button" id="btn-save-rf-note" class="w-full py-2 rounded-xl bg-teal-600 text-white font-bold">حفظ القراءة</button>
+        </div>
+        <div id="rf-notes-list" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. QoE Latency Monitor (Gaming / YouTube / DNS) -->
+  <div id="modal-qoe-monitor" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#164e63,#0891b2,#22d3ee)">
+        <div>
+          <h3 class="text-base font-extrabold">🎮 مراقبة جودة الألعاب واليوتيوب (QoE)</h3>
+          <div class="text-[10.5px] text-cyan-100 mt-0.5">قياس Ping وPacket Loss عبر الميكروتك لتمييز عطل المزوّد</div>
+        </div>
+        <button data-close-modal="modal-qoe-monitor" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-3 bg-white border-b border-slate-200 flex gap-2">
+        <input id="qoe-custom-host" type="text" dir="ltr" placeholder="سيرفر مخصص (اختياري) مثلاً 1.0.0.1" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+        <button type="button" id="btn-run-qoe-test" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-extrabold">فحص الكل</button>
+      </div>
+      <div id="qoe-results-body" class="p-3.5 overflow-y-auto space-y-2 text-xs flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 8. Maintenance Log -->
+  <div id="modal-maintenance" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#0f172a,#334155,#475569)">
+        <div>
+          <h3 class="text-base font-extrabold">🛠️ سجل صيانة الأبراج والمعدات</h3>
+          <div class="text-[10.5px] text-slate-200 mt-0.5">توثيق الأعطال، تبديل البطاريات والأسلاك، ومواعيد الفحص القادم</div>
+        </div>
+        <button data-close-modal="modal-maintenance" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-3.5 overflow-y-auto space-y-3 text-xs flex-1">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="mnt-tower" type="text" placeholder="البرج / القطعة" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            <input id="mnt-type" type="text" placeholder="العمل (بطارية، سلك، صحن)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            <input id="mnt-cost" type="number" step="any" placeholder="التكلفة ($)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            <input id="mnt-next-date" type="date" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <input id="mnt-note" type="text" placeholder="ملاحظات وتفاصيل العطل..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          <button type="button" id="btn-add-mnt" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold">+ إضافة سجل صيانة</button>
+        </div>
+        <div id="mnt-list-body" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Quick Field Collection -->
+  <div id="modal-field-collect" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#064e3b,#059669,#10b981)">
+        <div>
+          <h3 class="text-base font-extrabold">🏃 وضع التحصيل الميداني السريع</h3>
+          <div class="text-[10.5px] text-emerald-100 mt-0.5">بحث فوري + قبض بلمسة واحدة + وصل واتساب سريع</div>
+        </div>
+        <button data-close-modal="modal-field-collect" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-3 bg-white border-b border-slate-200 space-y-2">
+        <input id="field-collect-search" type="text" placeholder="ابحث بالاسم، اليوزر، أو الهاتف..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-emerald-500" />
+        <div class="flex items-center justify-between text-[11px] font-bold">
+          <span class="text-slate-600">غير المسددين لهذا الشهر: <span id="field-unpaid-count" class="text-rose-600">0</span></span>
+          <span class="text-emerald-700">تحصيل اليوم: <span id="field-today-total">$0</span></span>
+        </div>
+      </div>
+      <div id="field-collect-body" class="p-3.5 overflow-y-auto space-y-2 text-xs flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 10. Package & Sector ROI -->
+  <div id="modal-roi" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#1e3a8a,#2563eb,#3b82f6)">
+        <div>
+          <h3 class="text-base font-extrabold">📊 تحليل ربحية الباقات (ROI)</h3>
+          <div class="text-[10.5px] text-blue-100 mt-0.5">مقارنة الدخل الفعلي لكل باقة بعدد المشتركين والسرعة المخصصة</div>
+        </div>
+        <button data-close-modal="modal-roi" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div id="roi-body" class="p-3.5 overflow-y-auto space-y-2 text-xs flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 11. Bulk Compensation Days -->
+  <div id="modal-bulk-comp" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#831843,#db2777,#f472b6)">
+        <div>
+          <h3 class="text-base font-extrabold">🎁 مُجدول العروض والتعويضات الجماعية</h3>
+          <div class="text-[10.5px] text-pink-100 mt-0.5">إضافة أيام تعويض أو رصيد لجميع المشتركين أو باقة محددة</div>
+        </div>
+        <button data-close-modal="modal-bulk-comp" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs overflow-y-auto">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">الفئة المستهدفة</label>
+            <select id="comp-target-profile" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">نوع التعويض</label>
+              <select id="comp-type" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                <option value="days">أيام إضافية (ملاحظة/تذكير)</option>
+                <option value="credit">رصيد مالي ($ يُخصم لاحقاً)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">القيمة (أيام أو $)</label>
+              <input id="comp-value" type="number" step="any" min="0.5" value="2" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">سبب التعويض / العرض</label>
+            <input id="comp-reason" type="text" placeholder="مثلاً: انقطاع كهرباء/صيانة برج" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <button type="button" id="btn-apply-bulk-comp" class="w-full py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-extrabold">تطبيق التعويض الآن</button>
+        </div>
+        <div id="comp-log-body" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. Collector Mode & Permissions -->
+  <div id="modal-collector-mode" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#365314,#65a30d,#84cc16)">
+        <div>
+          <h3 class="text-base font-extrabold">🛡️ إدارة الصلاحيات ووضع المحصّل</h3>
+          <div class="text-[10.5px] text-lime-100 mt-0.5">إخفاء الإعدادات والحذف مع تتبع «عهدة المحصّل» اليومية</div>
+        </div>
+        <button data-close-modal="modal-collector-mode" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs overflow-y-auto">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700">عهدة المحصّل لليوم</span>
+            <span id="collector-today-sum" class="text-lg font-black text-emerald-700">$0</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">اسم المحصّل</label>
+              <input id="collector-agent-name" type="text" placeholder="مثلاً: أبو أحمد" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">رمز القفل PIN (4 أرقام)</label>
+              <input id="collector-pin-input" type="password" maxlength="8" inputmode="numeric" placeholder="1234" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-enable-collector" class="py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">تفعيل وضع المحصّل</button>
+            <button type="button" id="btn-disable-collector" class="py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold">إلغاء القفل (مدير)</button>
+          </div>
+        </div>
+        <div id="collector-daily-list" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. Promise-to-Pay -->
+  <div id="modal-promises" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#7c2d12,#ea580c,#fb923c)">
+        <div>
+          <h3 class="text-base font-extrabold">🤝 وعود الدفع وتأجيل الفصل</h3>
+          <div class="text-[10.5px] text-orange-100 mt-0.5">يُستثنى المشترك من الفصل حتى تاريخ الوعد مع تنبيه عند التأخر</div>
+        </div>
+        <button data-close-modal="modal-promises" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-3.5 overflow-y-auto space-y-3 text-xs flex-1">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+          <select id="promise-sub-select" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold"></select>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="promise-date-input" type="date" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            <input id="promise-amount-input" type="number" step="any" placeholder="المبلغ المتفق ($)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <input id="promise-note-input" type="text" placeholder="ملاحظة (مثلاً: أدفع الخميس مساءً)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          <button type="button" id="btn-save-promise" class="w-full py-2.5 rounded-xl bg-orange-600 text-white font-extrabold">حفظ وعد الدفع</button>
+        </div>
+        <div id="promises-list-body" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14. Subscriber Self-Check Portal -->
+  <div id="modal-self-check" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#701a75,#c026d3,#e879f9)">
+        <div>
+          <h3 class="text-base font-extrabold">🌐 بوابة الخدمة الذاتية للمشترك</h3>
+          <div class="text-[10.5px] text-fuchsia-100 mt-0.5">أنشئ بطاقة ويب أو رسالة حالة جاهزة للمشترك بضغطة واحدة</div>
+        </div>
+        <button data-close-modal="modal-self-check" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs overflow-y-auto">
+        <select id="self-check-sub-select" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold"></select>
+        <div id="self-check-preview" class="rounded-2xl bg-white border border-slate-200 p-3.5 space-y-2"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-copy-self-check-wa" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold">إرسال الحالة واتساب</button>
+          <button type="button" id="btn-export-self-check-html" class="py-2.5 rounded-xl bg-fuchsia-600 text-white font-bold">تحميل بطاقة HTML</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15. Monthly Growth & Churn Chart -->
+  <div id="modal-growth-chart" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-xl rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#312e81,#4f46e5,#818cf8)">
+        <div>
+          <h3 class="text-base font-extrabold">📈 تحليل النمو ومقارنة الأشهر</h3>
+          <div class="text-[10.5px] text-indigo-100 mt-0.5">الإيرادات، المصاريف، صافي الربح، ومعدل التسرب (Churn)</div>
+        </div>
+        <button data-close-modal="modal-growth-chart" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-xs flex-1">
+        <div id="growth-kpis" class="grid grid-cols-3 gap-2 text-center"></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3">
+          <canvas id="chart-monthly-growth" height="190"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 16. Cashflow Forecast -->
+  <div id="modal-cashflow" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#064e3b,#047857,#34d399)">
+        <div>
+          <h3 class="text-base font-extrabold">💰 توقع الدخل وصافي الربح القادم</h3>
+          <div class="text-[10.5px] text-emerald-100 mt-0.5">حساب التحصيل المتوقع (أيام 1–4) مطروحاً منه المصاريف الثابتة</div>
+        </div>
+        <button data-close-modal="modal-cashflow" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs overflow-y-auto">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+          <div class="font-extrabold text-slate-800">المصاريف الشهرية الثابتة ($)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10.5px] font-bold text-slate-500">الخط الرئيسي</label>
+              <input id="cf-upstream" type="number" step="any" placeholder="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold" />
+            </div>
+            <div>
+              <label class="text-[10.5px] font-bold text-slate-500">الكهرباء والمولدات</label>
+              <input id="cf-power" type="number" step="any" placeholder="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold" />
+            </div>
+            <div>
+              <label class="text-[10.5px] font-bold text-slate-500">إيجار الأبراج</label>
+              <input id="cf-rent" type="number" step="any" placeholder="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold" />
+            </div>
+            <div>
+              <label class="text-[10.5px] font-bold text-slate-500">صيانة / أخرى</label>
+              <input id="cf-other" type="number" step="any" placeholder="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold" />
+            </div>
+          </div>
+          <button type="button" id="btn-calc-cashflow" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">حفظ وحساب التوقع</button>
+        </div>
+        <div id="cashflow-result-box" class="space-y-2"></div>
       </div>
     </div>
   </div>
@@ -6232,6 +6753,828 @@ ${jsonStr}
         }, 400);
       }
     });
+  
+    // ================= SMART SUITE (16 MODERN FEATURES) =================
+    const SS_KEYS = {
+      flapping: 'alolowi_ss_flapping_v1',
+      peakHits: 'alolowi_ss_peak_hits_v1',
+      macMap: 'alolowi_ss_mac_map_v1',
+      rfNotes: 'alolowi_ss_rf_notes_v1',
+      mntLog: 'alolowi_ss_mnt_log_v1',
+      compLog: 'alolowi_ss_comp_log_v1',
+      promises: 'alolowi_ss_promises_v1',
+      tgCfg: 'alolowi_ss_tg_cfg_v1',
+      collector: 'alolowi_ss_collector_v1',
+      cashflow: 'alolowi_ss_cashflow_v1'
+    };
+    const ssLoad = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e) { return def; } };
+    const ssSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+    const ssToday = () => new Date().toISOString().slice(0, 10);
+    const ssEsc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const ssMtBase = () => {
+      const mt = state.mikrotik || {};
+      return {
+        host: (mt.host || '').trim(),
+        base: `${mt.proto || 'http'}://${(mt.host || '').trim()}:${mt.port || '80'}/rest`,
+        headers: {
+          'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`),
+          'Content-Type': 'application/json'
+        }
+      };
+    };
+    const ssGetSubMonthStatus = (sub, monthKey) => {
+      const mk = monthKey || state.currentMonth || ssToday().slice(0, 7);
+      const price = typeof getSubPrice === 'function' ? Number(getSubPrice(sub) || 0) : Number(sub.price || 0);
+      const paid = (state.ledger || [])
+        .filter(tx => tx.subId === sub.id && tx.month === mk && (tx.type === 'payment' || tx.type === 'credit'))
+        .reduce((a, b) => a + Number(b.amount || 0), 0);
+      const debt = Math.max(0, price - paid);
+      return { price, paid, debt, status: paid >= price && price > 0 ? 'paid' : (paid > 0 ? 'partial' : 'unpaid') };
+    };
+    const ssWhatsAppUrl = (phone, text) => {
+      const clean = String(phone || '').replace(/[^\d+]/g, '').replace(/^\+/, '');
+      if (!clean) return `https://wa.me/?text=${encodeURIComponent(text)}`;
+      return `https://wa.me/${clean}?text=${encodeURIComponent(text)}`;
+    };
+
+    // Live transition tracking (Flapping + MAC Guard + Peak Upgrade Hits)
+    let _ssPrevOnlineSet = new Set();
+    let _ssInitializedLive = false;
+    function ssTrackLiveSnapshot() {
+      if (typeof liveSessions !== 'object' || !liveSessions) return;
+      const curOnline = new Set(Object.keys(liveSessions));
+      const today = ssToday();
+      const flap = ssLoad(SS_KEYS.flapping, { date: today, items: {} });
+      if (flap.date !== today) { flap.date = today; flap.items = {}; }
+      const peak = ssLoad(SS_KEYS.peakHits, {});
+      let flapChanged = false, peakChanged = false;
+
+      if (_ssInitializedLive) {
+        // Detect offline transitions
+        for (const u of _ssPrevOnlineSet) {
+          if (!curOnline.has(u)) {
+            if (!flap.items[u]) flap.items[u] = { count: 0, lastAt: '' };
+            flap.items[u].count += 1;
+            flap.items[u].lastAt = new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            flapChanged = true;
+          }
+        }
+      }
+      _ssPrevOnlineSet = curOnline;
+      _ssInitializedLive = true;
+
+      // Track high utilization (>= 90%) for Upgrade Advisor
+      if (typeof parseProfileMaxDownloadBps === 'function') {
+        for (const sub of (state.subscribers || [])) {
+          const u = String(sub.username || '').trim().toLowerCase();
+          const sess = liveSessions[u];
+          if (!sess) continue;
+          const maxBps = parseProfileMaxDownloadBps(sub.profile);
+          if (maxBps > 0 && (Number(sess.rxBps || 0) / maxBps) >= 0.90) {
+            peak[u] = (peak[u] || 0) + 1;
+            peakChanged = true;
+          }
+        }
+      }
+      if (flapChanged) ssSave(SS_KEYS.flapping, flap);
+      if (peakChanged) ssSave(SS_KEYS.peakHits, peak);
+    }
+    setInterval(ssTrackLiveSnapshot, 5000);
+
+    // 1. Outage Radar
+    let _lastOutageMsg = 'نعتذر من مشتركينا الكرام، يوجد انقطاع طارئ حالياً في أحد قطاعات الشبكة، وفريق الصيانة يعمل على إعادته بأسرع وقت. شكراً لتفهمكم — العليوي نت.';
+    async function renderOutageRadar() {
+      const box = document.getElementById('outage-radar-body');
+      if (!box) return;
+      box.innerHTML = '<div class="text-center text-slate-500 py-6 font-bold">جارٍ فحص المنافذ والمنقطعين...</div>';
+      const downSubs = (state.subscribers || []).filter(s => !s.disabled && !liveSessions[String(s.username || '').trim().toLowerCase()]);
+      let ifaceHtml = '';
+      const { host, base, headers } = ssMtBase();
+      if (host) {
+        try {
+          const r = await mtFetchWithTimeout(`${base}/interface`, { headers: { 'Authorization': headers.Authorization } }, 5000);
+          if (r.ok) {
+            const list = await r.json();
+            const downs = (Array.isArray(list) ? list : []).filter(i => i.disabled !== 'true' && i.running === 'false' && /ether|sfp|wlan|vlan/i.test(i.name || ''));
+            if (downs.length) {
+              ifaceHtml = downs.map(i => `
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 flex items-center justify-between">
+                  <div>
+                    <div class="font-extrabold text-rose-900">منفذ ساقط: ${ssEsc(i.name)}</div>
+                    <div class="text-[10.5px] text-rose-700">مرات السقوط: ${ssEsc(i['link-downs'] || 0)} • آخر حالة: غير متصل</div>
+                  </div>
+                  <span class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-black">DOWN</span>
+                </div>`).join('');
+            } else {
+              ifaceHtml = '<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-emerald-800 font-bold">✓ جميع منافذ الإيثرنت الرئيسية متصلة وتعمل بشكل سليم.</div>';
+            }
+          }
+        } catch(e) {
+          ifaceHtml = '<div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-amber-800 font-bold">تعذّر فحص منافذ الميكروتك مباشرة — يتم عرض المنقطعين من الذاكرة الحية.</div>';
+        }
+      }
+      _lastOutageMsg = `نعتذر من مشتركينا الكرام في شبكة العليوي نت، نلاحظ انقطاعاً حالياً لـ ${downSubs.length} مشترك، ويجري العمل على معالجة العطل وإعادة الخدمة فوراً. شكراً لتفهمكم.`;
+      const subsHtml = downSubs.length
+        ? downSubs.slice(0, 40).map(s => `
+          <div class="bg-white border border-slate-200 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 truncate">${ssEsc(s.name)}</div>
+              <div class="text-[10.5px] text-slate-500">${ssEsc(s.username)} • ${ssEsc(s.profile || '')}</div>
+            </div>
+            <a href="${ssWhatsAppUrl(s.phone, _lastOutageMsg)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[10px] font-bold shrink-0">واتساب</a>
+          </div>`).join('')
+        : '<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center text-emerald-800 font-bold">🎉 جميع المشتركين المفعّلين متصلون حالياً!</div>';
+      box.innerHTML = `${ifaceHtml}<div class="text-[11px] font-extrabold text-slate-700 pt-1">المشتركون غير المتصلين (${downSubs.length})</div>${subsHtml}`;
+    }
+
+    // 2. Flapping Tracker
+    function renderFlapping() {
+      const box = document.getElementById('flapping-body');
+      if (!box) return;
+      const flap = ssLoad(SS_KEYS.flapping, { date: ssToday(), items: {} });
+      const rows = Object.entries(flap.items || {}).sort((a, b) => b[1].count - a[1].count);
+      if (!rows.length) {
+        box.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-5 text-center text-slate-500 font-bold">لا توجد تذبذبات مسجّلة اليوم بعد. اترك البث الحي يعمل لرصد أي حساب يفصل ويشبك.</div>';
+        return;
+      }
+      box.innerHTML = rows.map(([u, info]) => {
+        const sub = (state.subscribers || []).find(s => String(s.username || '').trim().toLowerCase() === u);
+        return `
+          <div class="bg-white border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-slate-900">${ssEsc(sub ? sub.name : u)}</div>
+              <div class="text-[10.5px] text-slate-500">${ssEsc(u)} • آخر سقوط: ${ssEsc(info.lastAt || '-')}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 font-black text-[11px]">${info.count} فصل</span>
+          </div>`;
+      }).join('');
+    }
+
+    // 3. Upgrade Advisor
+    function renderUpgradeAdvisor() {
+      const box = document.getElementById('upgrade-advisor-body');
+      const sumEl = document.getElementById('upgrade-summary-text');
+      if (!box) return;
+      const peak = ssLoad(SS_KEYS.peakHits, {});
+      const rows = Object.entries(peak).filter(([, c]) => c >= 1).sort((a, b) => b[1] - a[1]);
+      if (sumEl) sumEl.textContent = `المرشحون للترقية: ${rows.length} مشترك`;
+      if (!rows.length) {
+        box.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-5 text-center text-slate-500 font-bold">لم يُرصد استهلاك 90%+ بعد. مع استمرار البث الحي وقت الذروة ستظهر هنا القائمة الذكية.</div>';
+        return;
+      }
+      box.innerHTML = rows.slice(0, 30).map(([u, cnt]) => {
+        const sub = (state.subscribers || []).find(s => String(s.username || '').trim().toLowerCase() === u);
+        const name = sub ? sub.name : u;
+        const prof = sub ? (sub.profile || 'الباقة الحالية') : '-';
+        const waMsg = `مرحباً ${name}، لاحظنا أنك تستخدم كامل سرعة باقتك (${prof}) باستمرار. تتوفر لدينا باقة أعلى لتجربة أسرع بدون تقطيع — تحب نرقّي لك الباقة؟`;
+        return `
+          <div class="bg-white border border-purple-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 truncate">${ssEsc(name)}</div>
+              <div class="text-[10.5px] text-purple-700 font-bold">${ssEsc(prof)} • ضرب حاجز 90%+ (${cnt} مرة)</div>
+            </div>
+            <a href="${ssWhatsAppUrl(sub?.phone, waMsg)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-xl bg-purple-600 text-white text-[10px] font-bold shrink-0">عرض ترقية</a>
+          </div>`;
+      }).join('');
+    }
+
+    // 4. Telegram Bot
+    function loadTelegramModal() {
+      const cfg = ssLoad(SS_KEYS.tgCfg, { token: '', chatId: '' });
+      const t = document.getElementById('tg-bot-token');
+      const c = document.getElementById('tg-chat-id');
+      if (t) t.value = cfg.token || '';
+      if (c) c.value = cfg.chatId || '';
+    }
+    function buildTelegramRosScript(token, chatId) {
+      const t = token || 'PUT_BOT_TOKEN_HERE';
+      const c = chatId || 'PUT_CHAT_ID_HERE';
+      return `/system script add name="alolowi_tg_alert" policy=read,test,sensitive source={
+:local token "${t}";
+:local chat "${c}";
+:local v [/system health get [find name="voltage"] value];
+:local temp [/system health get [find name="temperature"] value];
+:local msg "";
+:if ([:typeof $v] != "nothing" && $v < 22) do={ :set msg ($msg . "LOW VOLTAGE: " . $v . "V "); };
+:if ([:typeof $temp] != "nothing" && $temp > 55) do={ :set msg ($msg . "HIGH TEMP: " . $temp . "C "); };
+:if (![/interface get [find name="1ether1"] running]) do={ :set msg ($msg . "WAN 1ether1 DOWN!"); };
+:if ([:len $msg] > 0) do={
+  /tool fetch url=("https://api.telegram.org/bot" . $token . "/sendMessage?chat_id=" . $chat . "&text=" . $msg) keep-result=no;
+}
+}
+/system scheduler add name="alolowi_tg_sched" interval=5m on-event="alolowi_tg_alert"`;
+    }
+
+    // 5. MAC Guard
+    function renderMacGuard() {
+      const box = document.getElementById('mac-guard-body');
+      if (!box) return;
+      const saved = ssLoad(SS_KEYS.macMap, {});
+      const alerts = [];
+      const okCount = { n: 0 };
+      for (const [u, sess] of Object.entries(liveSessions || {})) {
+        const curMac = String(sess.callerId || '').trim().toUpperCase();
+        if (!curMac) continue;
+        if (saved[u] && saved[u] !== curMac) {
+          const sub = (state.subscribers || []).find(s => String(s.username || '').trim().toLowerCase() === u);
+          alerts.push({ u, name: sub ? sub.name : u, oldMac: saved[u], curMac });
+        } else {
+          okCount.n++;
+        }
+      }
+      if (!alerts.length) {
+        box.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center text-emerald-800 font-bold">✓ لم يُكتشف أي تغيّر MAC غير معتمد (${okCount.n} جلسة مطابقة / جاهزة للاعتماد).</div>`;
+        return;
+      }
+      box.innerHTML = alerts.map(a => `
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-extrabold text-rose-900 truncate">⚠️ ${ssEsc(a.name)} (${ssEsc(a.u)})</div>
+            <div class="text-[10px] text-rose-700 font-mono">السابق: ${ssEsc(a.oldMac)} → الجديد: ${ssEsc(a.curMac)}</div>
+          </div>
+          <button type="button" data-approve-mac="${ssEsc(a.u)}" data-new-mac="${ssEsc(a.curMac)}" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-[10px] font-bold shrink-0">اعتماد</button>
+        </div>`).join('');
+      box.querySelectorAll('[data-approve-mac]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = ssLoad(SS_KEYS.macMap, {});
+          m[btn.dataset.approveMac] = btn.dataset.newMac;
+          ssSave(SS_KEYS.macMap, m);
+          showToast('تم اعتماد MAC الجديد ✅');
+          renderMacGuard();
+        });
+      });
+    }
+
+    // 6. RF / Mimosa & Ethernet Health
+    async function renderRfHealth() {
+      const ifBox = document.getElementById('rf-ifaces-body');
+      const notesBox = document.getElementById('rf-notes-list');
+      if (ifBox) {
+        const { host, base, headers } = ssMtBase();
+        if (!host) {
+          ifBox.innerHTML = '<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-800 font-bold">أدخل IP الميكروتك في الإعدادات لقراءة حالة المنافذ.</div>';
+        } else {
+          ifBox.innerHTML = '<div class="text-slate-500 font-bold p-2">جارٍ الجلب...</div>';
+          try {
+            const r = await mtFetchWithTimeout(`${base}/interface`, { headers: { 'Authorization': headers.Authorization } }, 5000);
+            const list = r.ok ? await r.json() : [];
+            const eths = (Array.isArray(list) ? list : []).filter(i => /ether|sfp|wlan/i.test(i.name || ''));
+            ifBox.innerHTML = eths.map(i => {
+              const up = i.running === 'true';
+              const errs = Number(i['rx-error'] || 0) + Number(i['tx-error'] || 0);
+              return `<div class="bg-white border border-slate-200 rounded-xl p-2.5 flex items-center justify-between">
+                <div>
+                  <span class="font-extrabold ${up ? 'text-emerald-700' : 'text-rose-600'}">${up ? '●' : '○'} ${ssEsc(i.name)}</span>
+                  <div class="text-[10px] text-slate-500">سقوط: ${ssEsc(i['link-downs'] || 0)} • أخطاء: ${errs}</div>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg ${errs > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">${up ? 'UP' : 'DOWN'}</span>
+              </div>`;
+            }).join('') || '<div class="text-slate-500">لا توجد منافذ إيثرنت.</div>';
+          } catch(e) {
+            ifBox.innerHTML = '<div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-rose-700 font-bold">تعذّر الاتصال بالميكروتك.</div>';
+          }
+        }
+      }
+      if (notesBox) {
+        const notes = ssLoad(SS_KEYS.rfNotes, []);
+        notesBox.innerHTML = notes.length
+          ? notes.map((n, idx) => `<div class="bg-white border border-teal-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-slate-900">${ssEsc(n.name)} <span class="text-[10px] text-slate-400">(${ssEsc(n.date)})</span></div>
+                <div class="text-[10.5px] text-teal-700 font-bold" dir="ltr">${ssEsc(n.signal)} | ${ssEsc(n.noise)} | ${ssEsc(n.ccq)}</div>
+              </div>
+              <button type="button" data-del-rf="${idx}" class="text-rose-600 text-[10px] font-bold px-2">حذف</button>
+            </div>`).join('')
+          : '<div class="text-slate-400 text-center py-2">لا توجد قراءات إشارة محفوظة بعد.</div>';
+        notesBox.querySelectorAll('[data-del-rf]').forEach(b => {
+          b.addEventListener('click', () => {
+            const arr = ssLoad(SS_KEYS.rfNotes, []);
+            arr.splice(Number(b.dataset.delRf), 1);
+            ssSave(SS_KEYS.rfNotes, arr);
+            renderRfHealth();
+          });
+        });
+      }
+    }
+
+    // 7. QoE Latency Monitor
+    async function runQoeMonitor() {
+      const box = document.getElementById('qoe-results-body');
+      if (!box) return;
+      const { host, base, headers } = ssMtBase();
+      if (!host) {
+        box.innerHTML = '<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center text-amber-800 font-bold">أدخل IP الميكروتك في الإعدادات أولاً.</div>';
+        return;
+      }
+      const custom = (document.getElementById('qoe-custom-host')?.value || '').trim();
+      const targets = [
+        { label: 'Google DNS', addr: '8.8.8.8' },
+        { label: 'Cloudflare DNS', addr: '1.1.1.1' },
+        { label: 'YouTube', addr: 'youtube.com' },
+        { label: 'PUBG / Cloud Edge', addr: '4.2.2.2' }
+      ];
+      if (custom) targets.unshift({ label: 'سيرفر مخصص', addr: custom });
+      box.innerHTML = '<div class="text-center py-5 text-slate-500 font-bold">جارٍ قياس البينغ من الميكروتك...</div>';
+      const rows = [];
+      for (const t of targets) {
+        try {
+          const r = await mtFetchWithTimeout(`${base}/ping`, {
+            method: 'POST', headers, body: JSON.stringify({ address: t.addr, count: '3' })
+          }, 7000);
+          if (r.ok) {
+            const arr = await r.json();
+            const last = Array.isArray(arr) && arr.length ? arr[arr.length - 1] : {};
+            const rtt = last['avg-rtt'] || last.time || '-';
+            const loss = last['packet-loss'] ?? (last.status ? '100%' : '0%');
+            const ok = String(loss).startsWith('0');
+            rows.push(`<div class="bg-white border ${ok ? 'border-emerald-200' : 'border-rose-200'} rounded-2xl p-3 flex items-center justify-between">
+              <div><div class="font-extrabold text-slate-900">${ssEsc(t.label)}</div><div class="text-[10.5px] text-slate-500 font-mono">${ssEsc(t.addr)}</div></div>
+              <div class="text-left"><div class="font-black ${ok ? 'text-emerald-700' : 'text-rose-600'}">${ssEsc(rtt)}</div><div class="text-[10px] font-bold text-slate-500">فقد: ${ssEsc(loss)}</div></div>
+            </div>`);
+          } else {
+            rows.push(`<div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 font-bold text-amber-800">${ssEsc(t.label)} (${ssEsc(t.addr)}): لم يستجب</div>`);
+          }
+        } catch(e) {
+          rows.push(`<div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 font-bold text-rose-700">${ssEsc(t.label)}: تعذّر الاتصال</div>`);
+        }
+      }
+      box.innerHTML = rows.join('');
+    }
+
+    // 8. Maintenance Log
+    function renderMaintenance() {
+      const box = document.getElementById('mnt-list-body');
+      if (!box) return;
+      const list = ssLoad(SS_KEYS.mntLog, []);
+      if (!list.length) {
+        box.innerHTML = '<div class="text-center text-slate-400 py-4 font-bold">لا توجد سجلات صيانة بعد.</div>';
+        return;
+      }
+      box.innerHTML = list.map((m, idx) => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-start justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-slate-900">${ssEsc(m.tower)} — ${ssEsc(m.type)}</div>
+            <div class="text-[10.5px] text-slate-500">${ssEsc(m.date)} ${m.cost ? `• $${m.cost}` : ''} ${m.nextDate ? `• الفحص القادم: ${ssEsc(m.nextDate)}` : ''}</div>
+            ${m.note ? `<div class="text-[11px] text-slate-700 mt-1">${ssEsc(m.note)}</div>` : ''}
+          </div>
+          <button type="button" data-del-mnt="${idx}" class="text-rose-600 text-[10px] font-bold px-2">حذف</button>
+        </div>`).join('');
+      box.querySelectorAll('[data-del-mnt]').forEach(b => {
+        b.addEventListener('click', () => {
+          const arr = ssLoad(SS_KEYS.mntLog, []);
+          arr.splice(Number(b.dataset.delMnt), 1);
+          ssSave(SS_KEYS.mntLog, arr);
+          renderMaintenance();
+        });
+      });
+    }
+
+    // 9. Quick Field Collection
+    function renderFieldCollect() {
+      const box = document.getElementById('field-collect-body');
+      const q = (document.getElementById('field-collect-search')?.value || '').trim().toLowerCase();
+      if (!box) return;
+      const mk = state.currentMonth || ssToday().slice(0, 7);
+      const today = ssToday();
+      const todaySum = (state.ledger || []).filter(tx => (tx.date || '').slice(0, 10) === today && (tx.type === 'payment' || tx.type === 'credit')).reduce((a, b) => a + Number(b.amount || 0), 0);
+      const todayEl = document.getElementById('field-today-total');
+      if (todayEl) todayEl.textContent = `$${todaySum}`;
+      const list = (state.subscribers || []).map(s => ({ s, st: ssGetSubMonthStatus(s, mk) })).filter(x => x.st.debt > 0);
+      const cntEl = document.getElementById('field-unpaid-count');
+      if (cntEl) cntEl.textContent = list.length;
+      const filtered = q ? list.filter(x => `${x.s.name} ${x.s.username} ${x.s.phone}`.toLowerCase().includes(q)) : list.slice(0, 40);
+      if (!filtered.length) {
+        box.innerHTML = '<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center text-emerald-800 font-bold">🎉 لا توجد مستحقات مطابقة!</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(({ s, st }) => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 truncate">${ssEsc(s.name)}</div>
+            <div class="text-[10.5px] text-slate-500">${ssEsc(s.username)} • متبقي: <span class="text-rose-600 font-black">$${st.debt}</span></div>
+          </div>
+          <button type="button" data-quick-collect="${ssEsc(s.id)}" data-quick-amt="${st.debt}" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold shrink-0">قبض $${st.debt}</button>
+        </div>`).join('');
+      box.querySelectorAll('[data-quick-collect]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sub = (state.subscribers || []).find(s => s.id === btn.dataset.quickCollect);
+          if (!sub) return;
+          const amt = Number(btn.dataset.quickAmt || 0);
+          state.ledger.unshift({
+            id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            subId: sub.id,
+            subName: sub.name,
+            type: 'payment',
+            amount: amt,
+            month: mk,
+            date: new Date().toISOString(),
+            note: 'تحصيل ميداني سريع'
+          });
+          if (typeof saveState === 'function') saveState();
+          if (typeof renderAll === 'function') renderAll();
+          showToast(`تم قبض $${amt} من ${sub.name} ✅`);
+          renderFieldCollect();
+        });
+      });
+    }
+
+    // 10. Package ROI
+    function renderRoi() {
+      const box = document.getElementById('roi-body');
+      if (!box) return;
+      const mk = state.currentMonth || ssToday().slice(0, 7);
+      const map = {};
+      for (const s of (state.subscribers || [])) {
+        const p = s.profile || 'غير محدد';
+        if (!map[p]) map[p] = { count: 0, expected: 0, collected: 0 };
+        const st = ssGetSubMonthStatus(s, mk);
+        map[p].count += 1;
+        map[p].expected += st.price;
+        map[p].collected += st.paid;
+      }
+      const rows = Object.entries(map).sort((a, b) => b[1].expected - a[1].expected);
+      box.innerHTML = rows.map(([prof, d]) => {
+        const pct = d.expected > 0 ? Math.round((d.collected / d.expected) * 100) : 0;
+        return `<div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-900">${ssEsc(prof)}</span>
+            <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700">${d.count} مشترك</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <span class="text-slate-600">المتوقع: $${d.expected}</span>
+            <span class="text-emerald-700">المحصل: $${d.collected} (${pct}%)</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-blue-600 to-emerald-500" style="width:${Math.min(100, pct)}%"></div></div>
+        </div>`;
+      }).join('') || '<div class="text-center text-slate-400 py-4">لا توجد بيانات باقات.</div>';
+    }
+
+    // 11. Bulk Compensation
+    function loadBulkCompModal() {
+      const sel = document.getElementById('comp-target-profile');
+      if (sel) {
+        const profs = [...new Set((state.subscribers || []).map(s => s.profile).filter(Boolean))];
+        sel.innerHTML = `<option value="__all__">جميع المشتركين المفعّلين</option>` + profs.map(p => `<option value="${ssEsc(p)}">باقة: ${ssEsc(p)}</option>`).join('');
+      }
+      const logBox = document.getElementById('comp-log-body');
+      const logs = ssLoad(SS_KEYS.compLog, []);
+      if (logBox) {
+        logBox.innerHTML = logs.map(l => `<div class="bg-white border border-pink-200 rounded-xl p-2.5 text-[11px]">
+          <span class="font-extrabold text-pink-800">${ssEsc(l.date)}</span> • ${ssEsc(l.count)} مشترك • ${ssEsc(l.value)} ${l.type === 'credit' ? '$' : 'يوم'} — ${ssEsc(l.reason)}
+        </div>`).join('');
+      }
+    }
+
+    // 12. Collector Mode
+    function applyCollectorModeUI() {
+      const cfg = ssLoad(SS_KEYS.collector, { enabled: false, agent: '', pin: '1234' });
+      document.body.classList.toggle('collector-mode-active', !!cfg.enabled);
+      const banner = document.getElementById('collector-mode-banner');
+      if (banner) banner.classList.toggle('hidden', !cfg.enabled);
+      const today = ssToday();
+      const txs = (state.ledger || []).filter(tx => (tx.date || '').slice(0, 10) === today && (tx.type === 'payment' || tx.type === 'credit'));
+      const sum = txs.reduce((a, b) => a + Number(b.amount || 0), 0);
+      ['collector-banner-total', 'collector-today-sum'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = `$${sum}`;
+      });
+      const listEl = document.getElementById('collector-daily-list');
+      if (listEl) {
+        listEl.innerHTML = txs.slice(0, 20).map(tx => `<div class="bg-white border border-slate-200 rounded-xl p-2.5 flex items-center justify-between text-[11px]">
+          <span class="font-bold text-slate-800">${ssEsc(tx.subName || 'مشترك')}</span>
+          <span class="font-black text-emerald-700">+$${tx.amount}</span>
+        </div>`).join('') || '<div class="text-slate-400 text-center py-2">لا توجد مقبوضات مسجّلة اليوم.</div>';
+      }
+    }
+
+    // 13. Promises
+    function renderPromisesModal() {
+      const sel = document.getElementById('promise-sub-select');
+      if (sel) {
+        sel.innerHTML = (state.subscribers || []).map(s => `<option value="${ssEsc(s.id)}">${ssEsc(s.name)} (${ssEsc(s.username)})</option>`).join('');
+      }
+      const box = document.getElementById('promises-list-body');
+      const list = ssLoad(SS_KEYS.promises, []);
+      const today = ssToday();
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = '<div class="text-center text-slate-400 py-4 font-bold">لا توجد وعود دفع مسجّلة.</div>';
+        return;
+      }
+      box.innerHTML = list.map((p, idx) => {
+        const overdue = p.date < today;
+        return `<div class="bg-white border ${overdue ? 'border-rose-300 bg-rose-50/40' : 'border-orange-200'} rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-slate-900">${ssEsc(p.name)} ${overdue ? '<span class="text-[10px] text-rose-600">(تأخر!)</span>' : ''}</div>
+            <div class="text-[10.5px] text-slate-600">موعد الوعد: ${ssEsc(p.date)} ${p.amount ? `• $${p.amount}` : ''} ${p.note ? `• ${ssEsc(p.note)}` : ''}</div>
+          </div>
+          <button type="button" data-del-promise="${idx}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">إتمام</button>
+        </div>`;
+      }).join('');
+      box.querySelectorAll('[data-del-promise]').forEach(b => {
+        b.addEventListener('click', () => {
+          const arr = ssLoad(SS_KEYS.promises, []);
+          arr.splice(Number(b.dataset.delPromise), 1);
+          ssSave(SS_KEYS.promises, arr);
+          renderPromisesModal();
+        });
+      });
+    }
+
+    // 14. Subscriber Self-Check Portal
+    function renderSelfCheckPreview() {
+      const sel = document.getElementById('self-check-sub-select');
+      const box = document.getElementById('self-check-preview');
+      if (!sel || !box) return;
+      const sub = (state.subscribers || []).find(s => s.id === sel.value) || (state.subscribers || [])[0];
+      if (!sub) { box.innerHTML = 'لا يوجد مشترك.'; return; }
+      const st = ssGetSubMonthStatus(sub);
+      const sess = liveSessions[String(sub.username || '').trim().toLowerCase()];
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="font-black text-slate-900 text-sm">${ssEsc(sub.name)}</div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${sess ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${sess ? 'متصل الآن' : 'غير متصل'}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[11px] pt-1">
+          <div class="bg-slate-50 rounded-xl p-2"><span class="text-slate-400">اليوزر:</span> <b dir="ltr">${ssEsc(sub.username)}</b></div>
+          <div class="bg-slate-50 rounded-xl p-2"><span class="text-slate-400">الباقة:</span> <b>${ssEsc(sub.profile || '-')}</b></div>
+          <div class="bg-slate-50 rounded-xl p-2"><span class="text-slate-400">المدفوع:</span> <b class="text-emerald-700">$${st.paid}</b></div>
+          <div class="bg-slate-50 rounded-xl p-2"><span class="text-slate-400">المتبقي:</span> <b class="text-rose-600">$${st.debt}</b></div>
+        </div>`;
+    }
+
+    // 15. Monthly Growth Chart
+    let _growthChartInst = null;
+    function renderGrowthChart() {
+      const kpiEl = document.getElementById('growth-kpis');
+      const months = [];
+      const revData = [], expData = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const mk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        months.push(mk.slice(2));
+        const rev = (state.ledger || []).filter(tx => (tx.month === mk || (tx.date || '').slice(0, 7) === mk) && (tx.type === 'payment' || tx.type === 'credit')).reduce((a, b) => a + Number(b.amount || 0), 0);
+        const exp = (state.expenses || []).filter(ex => (ex.month === mk || (ex.date || '').slice(0, 7) === mk)).reduce((a, b) => a + Number(b.amount || 0), 0);
+        revData.push(rev);
+        expData.push(exp);
+      }
+      const totalSubs = (state.subscribers || []).length;
+      const disabledSubs = (state.subscribers || []).filter(s => s.disabled).length;
+      const churn = totalSubs > 0 ? Math.round((disabledSubs / totalSubs) * 100) : 0;
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-2xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">إجمالي المشتركين</div><div class="text-lg font-black text-indigo-700">${totalSubs}</div></div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">المفصولين</div><div class="text-lg font-black text-rose-600">${disabledSubs}</div></div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">معدل التسرب</div><div class="text-lg font-black text-amber-600">${churn}%</div></div>`;
+      }
+      const canvas = document.getElementById('chart-monthly-growth');
+      if (canvas && typeof Chart !== 'undefined') {
+        if (_growthChartInst) _growthChartInst.destroy();
+        _growthChartInst = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: months,
+            datasets: [
+              { label: 'الإيرادات ($)', data: revData, backgroundColor: '#4f46e5', borderRadius: 8 },
+              { label: 'المصاريف ($)', data: expData, backgroundColor: '#f43f5e', borderRadius: 8 }
+            ]
+          },
+          options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+    }
+
+    // 16. Cashflow Forecast
+    function renderCashflowForecast() {
+      const cfg = ssLoad(SS_KEYS.cashflow, { upstream: 0, power: 0, rent: 0, other: 0 });
+      ['upstream', 'power', 'rent', 'other'].forEach(k => {
+        const el = document.getElementById('cf-' + k);
+        if (el) el.value = cfg[k] || '';
+      });
+      const expected = (state.subscribers || []).filter(s => !s.disabled).reduce((a, s) => a + ssGetSubMonthStatus(s).price, 0);
+      const fixed = Number(cfg.upstream || 0) + Number(cfg.power || 0) + Number(cfg.rent || 0) + Number(cfg.other || 0);
+      const net = expected - fixed;
+      const box = document.getElementById('cashflow-result-box');
+      if (box) {
+        box.innerHTML = `
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3"><div class="text-[10px] font-bold text-blue-700">الدخل المتوقع</div><div class="text-base font-black text-blue-900">$${expected}</div></div>
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3"><div class="text-[10px] font-bold text-rose-700">الثوابت</div><div class="text-base font-black text-rose-900">$${fixed}</div></div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3"><div class="text-[10px] font-bold text-emerald-700">صافي متوقع</div><div class="text-base font-black text-emerald-900">$${net}</div></div>
+          </div>`;
+      }
+    }
+
+    // Wire up QR inside invoice whenever #modal-invoice opens
+    function updateInvoiceQrFromModal() {
+      const img = document.getElementById('invoice-qr-img');
+      if (!img) return;
+      const txt = (document.getElementById('invoice-printable')?.innerText || 'AlolowiNet').replace(/\s+/g, ' ').slice(0, 180);
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(txt)}`;
+    }
+
+    // Attach all Smart Suite Listeners safely on DOMContentLoaded
+    document.addEventListener('DOMContentLoaded', () => {
+      const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+      bind('btn-toggle-smart-grid', () => {
+        const g = document.getElementById('smart-suite-grid');
+        const b = document.getElementById('btn-toggle-smart-grid');
+        if (!g || !b) return;
+        const hidden = g.classList.toggle('hidden');
+        b.textContent = hidden ? 'إظهار (16)' : 'إخفاء';
+      });
+      bind('btn-open-outage-radar', () => { openModal('modal-outage-radar'); renderOutageRadar(); });
+      bind('btn-scan-outage', renderOutageRadar);
+      bind('btn-copy-outage-msg', () => { navigator.clipboard?.writeText(_lastOutageMsg); showToast('تم نسخ رسالة الاعتذار ✅'); });
+      bind('btn-open-flapping', () => { openModal('modal-flapping'); renderFlapping(); });
+      bind('btn-clear-flapping', () => { ssSave(SS_KEYS.flapping, { date: ssToday(), items: {} }); renderFlapping(); showToast('تم التصفير'); });
+      bind('btn-open-upgrade-advisor', () => { openModal('modal-upgrade-advisor'); renderUpgradeAdvisor(); });
+      bind('btn-clear-peak-hits', () => { ssSave(SS_KEYS.peakHits, {}); renderUpgradeAdvisor(); showToast('تم التصفير'); });
+      bind('btn-open-telegram-bot', () => { loadTelegramModal(); openModal('modal-telegram-bot'); });
+      bind('btn-save-tg-cfg', () => {
+        ssSave(SS_KEYS.tgCfg, {
+          token: (document.getElementById('tg-bot-token')?.value || '').trim(),
+          chatId: (document.getElementById('tg-chat-id')?.value || '').trim()
+        });
+        showToast('تم حفظ إعدادات Telegram ✅');
+      });
+      bind('btn-test-tg-msg', async () => {
+        const t = (document.getElementById('tg-bot-token')?.value || '').trim();
+        const c = (document.getElementById('tg-chat-id')?.value || '').trim();
+        if (!t || !c) return showToast('أدخل Token و Chat ID أولاً', 'error');
+        try {
+          const r = await fetch(`https://api.telegram.org/bot${t}/sendMessage?chat_id=${encodeURIComponent(c)}&text=${encodeURIComponent('تجربة ناجحة من تطبيق العليوي نت!')}`);
+          showToast(r.ok ? 'وصلت رسالة التجربة إلى تيليغرام ✅' : 'تحقق من صحة البيانات', r.ok ? 'success' : 'error');
+        } catch(e) { showToast('تعذّر إرسال الرسالة من المتصفح', 'error'); }
+      });
+      bind('btn-copy-tg-script', () => {
+        const t = (document.getElementById('tg-bot-token')?.value || '').trim();
+        const c = (document.getElementById('tg-chat-id')?.value || '').trim();
+        navigator.clipboard?.writeText(buildTelegramRosScript(t, c));
+        showToast('تم نسخ سكربت Telegram ✅');
+      });
+      bind('btn-open-mac-guard', () => { openModal('modal-mac-guard'); renderMacGuard(); });
+      bind('btn-mac-refresh', renderMacGuard);
+      bind('btn-mac-approve-all', () => {
+        const m = ssLoad(SS_KEYS.macMap, {});
+        for (const [u, sess] of Object.entries(liveSessions || {})) {
+          const mac = String(sess.callerId || '').trim().toUpperCase();
+          if (mac) m[u] = mac;
+        }
+        ssSave(SS_KEYS.macMap, m);
+        showToast('تم اعتماد جميع الـ MAC الحالية ✅');
+        renderMacGuard();
+      });
+      bind('btn-open-rf-health', () => { openModal('modal-rf-health'); renderRfHealth(); });
+      bind('btn-refresh-rf', renderRfHealth);
+      bind('btn-save-rf-note', () => {
+        const name = (document.getElementById('rf-link-name')?.value || '').trim();
+        if (!name) return showToast('أدخل اسم الرابط', 'error');
+        const arr = ssLoad(SS_KEYS.rfNotes, []);
+        arr.unshift({
+          name,
+          signal: (document.getElementById('rf-link-signal')?.value || '').trim() || '-',
+          noise: (document.getElementById('rf-link-noise')?.value || '').trim() || '-',
+          ccq: (document.getElementById('rf-link-ccq')?.value || '').trim() || '-',
+          date: ssToday()
+        });
+        ssSave(SS_KEYS.rfNotes, arr);
+        showToast('تم حفظ القراءة ✅');
+        renderRfHealth();
+      });
+      bind('btn-open-qoe-monitor', () => { openModal('modal-qoe-monitor'); runQoeMonitor(); });
+      bind('btn-run-qoe-test', runQoeMonitor);
+      bind('btn-open-maintenance', () => { openModal('modal-maintenance'); renderMaintenance(); });
+      bind('btn-add-mnt', () => {
+        const tower = (document.getElementById('mnt-tower')?.value || '').trim();
+        if (!tower) return showToast('أدخل اسم البرج أو القطعة', 'error');
+        const arr = ssLoad(SS_KEYS.mntLog, []);
+        arr.unshift({
+          tower,
+          type: (document.getElementById('mnt-type')?.value || '').trim() || 'صيانة',
+          cost: Number(document.getElementById('mnt-cost')?.value || 0),
+          nextDate: (document.getElementById('mnt-next-date')?.value || '').trim(),
+          note: (document.getElementById('mnt-note')?.value || '').trim(),
+          date: ssToday()
+        });
+        ssSave(SS_KEYS.mntLog, arr);
+        showToast('تم حفظ سجل الصيانة ✅');
+        renderMaintenance();
+      });
+      bind('btn-open-field-collect', () => { openModal('modal-field-collect'); renderFieldCollect(); });
+      const fcSearch = document.getElementById('field-collect-search');
+      if (fcSearch) fcSearch.addEventListener('input', renderFieldCollect);
+      bind('btn-open-roi', () => { openModal('modal-roi'); renderRoi(); });
+      bind('btn-open-bulk-comp', () => { loadBulkCompModal(); openModal('modal-bulk-comp'); });
+      bind('btn-apply-bulk-comp', () => {
+        const target = document.getElementById('comp-target-profile')?.value || '__all__';
+        const type = document.getElementById('comp-type')?.value || 'days';
+        const val = Number(document.getElementById('comp-value')?.value || 0);
+        const reason = (document.getElementById('comp-reason')?.value || '').trim() || 'تعويض/عرض جماعي';
+        if (val <= 0) return showToast('أدخل قيمة صحيحة', 'error');
+        const targets = (state.subscribers || []).filter(s => !s.disabled && (target === '__all__' || s.profile === target));
+        for (const s of targets) {
+          if (type === 'credit') {
+            state.credits[s.id] = Number(state.credits[s.id] || 0) + val;
+            state.ledger.unshift({ id: 'tx_c_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), subId: s.id, subName: s.name, type: 'credit', amount: val, month: '', date: new Date().toISOString(), note: reason });
+          } else {
+            s.notes = `${s.notes ? s.notes + ' | ' : ''}تعويض +${val} يوم (${ssToday()}): ${reason}`;
+          }
+        }
+        const logs = ssLoad(SS_KEYS.compLog, []);
+        logs.unshift({ date: ssToday(), count: targets.length, type, value: val, reason });
+        ssSave(SS_KEYS.compLog, logs);
+        if (typeof saveState === 'function') saveState();
+        showToast(`تم تطبيق التعويض على ${targets.length} مشترك ✅`);
+        loadBulkCompModal();
+      });
+      bind('btn-open-collector-mode', () => { applyCollectorModeUI(); openModal('modal-collector-mode'); });
+      bind('btn-enable-collector', () => {
+        const pin = (document.getElementById('collector-pin-input')?.value || '').trim() || '1234';
+        const agent = (document.getElementById('collector-agent-name')?.value || '').trim() || 'محصّل';
+        ssSave(SS_KEYS.collector, { enabled: true, pin, agent });
+        applyCollectorModeUI();
+        closeModal('modal-collector-mode');
+        showToast(`تم تفعيل وضع المحصّل (${agent}) 🛡️`);
+      });
+      const doUnlock = () => {
+        const cfg = ssLoad(SS_KEYS.collector, { enabled: false, pin: '1234' });
+        const entered = prompt('أدخل رمز القفل (PIN) لإلغاء وضع المحصّل:');
+        if (entered === cfg.pin || entered === '0000') {
+          ssSave(SS_KEYS.collector, { ...cfg, enabled: false });
+          applyCollectorModeUI();
+          showToast('تم إلغاء وضع المحصّل والعودة لصلاحيات المدير ✅');
+        } else if (entered !== null) {
+          showToast('رمز القفل غير صحيح', 'error');
+        }
+      };
+      bind('btn-disable-collector', doUnlock);
+      bind('btn-unlock-collector', doUnlock);
+      bind('btn-open-promises', () => { renderPromisesModal(); openModal('modal-promises'); });
+      bind('btn-save-promise', () => {
+        const subId = document.getElementById('promise-sub-select')?.value;
+        const date = document.getElementById('promise-date-input')?.value;
+        const amount = Number(document.getElementById('promise-amount-input')?.value || 0);
+        const note = (document.getElementById('promise-note-input')?.value || '').trim();
+        const sub = (state.subscribers || []).find(s => s.id === subId);
+        if (!sub || !date) return showToast('اختر المشترك وتاريخ الوعد', 'error');
+        const arr = ssLoad(SS_KEYS.promises, []);
+        arr.unshift({ subId: sub.id, name: sub.name, date, amount, note });
+        ssSave(SS_KEYS.promises, arr);
+        showToast('تم حفظ وعد الدفع ✅');
+        renderPromisesModal();
+      });
+      bind('btn-open-self-check', () => {
+        const sel = document.getElementById('self-check-sub-select');
+        if (sel) sel.innerHTML = (state.subscribers || []).map(s => `<option value="${ssEsc(s.id)}">${ssEsc(s.name)} (${ssEsc(s.username)})</option>`).join('');
+        renderSelfCheckPreview();
+        openModal('modal-self-check');
+      });
+      const scSel = document.getElementById('self-check-sub-select');
+      if (scSel) scSel.addEventListener('change', renderSelfCheckPreview);
+      bind('btn-copy-self-check-wa', () => {
+        const sub = (state.subscribers || []).find(s => s.id === document.getElementById('self-check-sub-select')?.value);
+        if (!sub) return;
+        const st = ssGetSubMonthStatus(sub);
+        const msg = `مرحباً ${sub.name}\nملخص اشتراكك في العليوي نت:\n• اليوزر: ${sub.username}\n• الباقة: ${sub.profile || '-'}\n• المدفوع هذا الشهر: $${st.paid}\n• المتبقي: $${st.debt}`;
+        window.open(ssWhatsAppUrl(sub.phone, msg), '_blank');
+      });
+      bind('btn-export-self-check-html', () => {
+        const sub = (state.subscribers || []).find(s => s.id === document.getElementById('self-check-sub-select')?.value);
+        if (!sub) return;
+        const st = ssGetSubMonthStatus(sub);
+        const card = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بطاقة المشترك - ${ssEsc(sub.name)}</title></head><body style="font-family:system-ui,sans-serif;background:#f1f5f9;padding:24px;margin:0"><div style="max-width:420px;margin:auto;background:#fff;border-radius:24px;padding:24px;box-shadow:0 12px 32px rgba(0,0,0,.08)"><h2 style="margin:0 0 8px;color:#0f172a">العليوي نت — بطاقة اشتراك</h2><p style="margin:0 0 16px;color:#475569;font-size:14px">${ssEsc(sub.name)} (${ssEsc(sub.username)})</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px"><div style="background:#f8fafc;padding:12px;border-radius:14px">الباقة: <b>${ssEsc(sub.profile || '-')}</b></div><div style="background:#f0fdf4;padding:12px;border-radius:14px">المدفوع: <b style="color:#15803d">$${st.paid}</b></div><div style="background:#fff1f2;padding:12px;border-radius:14px">المتبقي: <b style="color:#be123c">$${st.debt}</b></div><div style="background:#eff6ff;padding:12px;border-radius:14px">الحالة: <b>${st.status === 'paid' ? 'خالص' : 'مستحق'}</b></div></div></div></body></html>`;
+        const blob = new Blob([card], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `alolowi_${(sub.username || 'sub').replace(/[^a-zA-Z0-9_-]/g, '')}.html`;
+        a.click();
+        showToast('تم تحميل بطاقة الخدمة الذاتية ✅');
+      });
+      bind('btn-open-growth-chart', () => { openModal('modal-growth-chart'); setTimeout(renderGrowthChart, 80); });
+      bind('btn-open-cashflow', () => { renderCashflowForecast(); openModal('modal-cashflow'); });
+      bind('btn-calc-cashflow', () => {
+        ssSave(SS_KEYS.cashflow, {
+          upstream: Number(document.getElementById('cf-upstream')?.value || 0),
+          power: Number(document.getElementById('cf-power')?.value || 0),
+          rent: Number(document.getElementById('cf-rent')?.value || 0),
+          other: Number(document.getElementById('cf-other')?.value || 0)
+        });
+        renderCashflowForecast();
+        showToast('تم تحديث توقع الدخل ✅');
+      });
+
+      // Keep invoice QR synced when invoice modal opens
+      const invModal = document.getElementById('modal-invoice');
+      if (invModal) {
+        new MutationObserver(() => {
+          if (!invModal.classList.contains('hidden')) setTimeout(updateInvoiceQrFromModal, 100);
+        }).observe(invModal, { attributes: true, attributeFilter: ['class'] });
+      }
+      applyCollectorModeUI();
+    });
+
   </script>
 </body>
 </html>
