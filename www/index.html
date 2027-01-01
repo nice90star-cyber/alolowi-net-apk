@@ -1865,6 +1865,7 @@
         <div id="wa-day3-banner" class="rounded-2xl px-3 py-2 text-[11px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-900"></div>
         <div class="flex items-center gap-2">
           <button type="button" id="btn-wa-send-next" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm">إرسال والتالي ←</button>
+          <button type="button" id="btn-open-wa-templates" class="px-3 py-2.5 rounded-2xl bg-white border border-emerald-200 text-[11px] font-extrabold text-emerald-700 whitespace-nowrap">✏️ القالب</button>
           <button type="button" id="btn-wa-reset-sent" class="px-3 py-2.5 rounded-2xl bg-white border border-slate-200 text-[11px] font-bold text-slate-600">تصفير</button>
         </div>
         <!-- Bulk Safe-Delay Auto Sender -->
@@ -2740,6 +2741,7 @@
             <button type="button" id="btn-save-wa-api" class="py-2.5 rounded-xl bg-slate-900 text-white font-extrabold">حفظ الإعدادات</button>
             <button type="button" id="btn-test-wa-api" class="py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">إرسال رسالة تجربة</button>
           </div>
+          <button type="button" id="btn-open-wa-templates-2" class="w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold">✏️ تعديل قالب رسالة التذكير وإيصال الدفع</button>
           <div id="wa-api-status" class="hidden text-[11px] font-bold rounded-xl px-3 py-2 text-center"></div>
         </div>
 
@@ -2766,6 +2768,100 @@
             <li>انسخ <b>Phone Number ID</b> وأنشئ <b>Permanent Token</b> من إعدادات System Users.</li>
             <li>الصقهما بالأعلى واضغط <b>حفظ</b> ثم <b>إرسال رسالة تجربة</b>.</li>
           </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: First-Time MikroTik Setup Wizard -->
+  <div id="modal-mt-setup" class="fixed inset-0 z-[90] hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-md p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-md rounded-t-[32px] sm:rounded-[28px] shadow-2xl max-h-[94vh] overflow-hidden flex flex-col">
+      <div class="px-5 py-5 text-white text-center relative" style="background:linear-gradient(135deg,#0f172a,#1e3a8a,#0284c7)">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl shadow-inner mb-2">📡</div>
+        <h3 class="text-lg font-extrabold">ربط راوتر MikroTik لأول مرة</h3>
+        <p class="text-[11px] text-sky-100 mt-1">أدخل بيانات الراوتر للاتصال المباشر واستيراد المشتركين والباقات</p>
+      </div>
+      <form id="form-mt-setup" class="p-4 space-y-2.5 text-xs overflow-y-auto">
+        <div class="bg-white rounded-2xl border border-slate-200 px-3 py-2 shadow-sm">
+          <label for="setup-mt-host" class="block text-[10px] font-bold text-slate-500 mb-0.5">عنوان الراوتر (IP / DDNS) *</label>
+          <input id="setup-mt-host" type="text" required dir="ltr" placeholder="مثال: 192.168.88.1" class="w-full bg-transparent font-mono text-sm font-extrabold text-slate-900 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-white rounded-2xl border border-slate-200 px-3 py-2 shadow-sm">
+            <label for="setup-mt-proto" class="block text-[10px] font-bold text-slate-500 mb-0.5">البروتوكول</label>
+            <select id="setup-mt-proto" class="w-full bg-transparent text-xs font-extrabold text-slate-900 focus:outline-none">
+              <option value="http" selected>http (داخلي — موصى به)</option>
+              <option value="https">https (SSL)</option>
+            </select>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 px-3 py-2 shadow-sm">
+            <label for="setup-mt-port" class="block text-[10px] font-bold text-slate-500 mb-0.5">المنفذ (Port)</label>
+            <input id="setup-mt-port" type="number" min="1" max="65535" value="80" dir="ltr" class="w-full bg-transparent font-mono text-sm font-extrabold text-slate-900 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-white rounded-2xl border border-slate-200 px-3 py-2 shadow-sm">
+            <label for="setup-mt-user" class="block text-[10px] font-bold text-slate-500 mb-0.5">اسم المستخدم *</label>
+            <input id="setup-mt-user" type="text" required value="admin" dir="ltr" class="w-full bg-transparent font-mono text-xs font-extrabold text-slate-900 focus:outline-none" />
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 px-3 py-2 shadow-sm">
+            <label for="setup-mt-pass" class="block text-[10px] font-bold text-slate-500 mb-0.5">كلمة المرور</label>
+            <input id="setup-mt-pass" type="password" dir="ltr" placeholder="••••••••" class="w-full bg-transparent font-mono text-xs font-extrabold text-slate-900 focus:outline-none" />
+          </div>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl px-3 py-2 text-[10.5px] text-sky-900 leading-relaxed">
+          💡 داخل الشبكة المحلية غالباً يكون البروتوكول <b>http</b> والمنفذ <b>80</b> (أو <b>https</b> مع <b>443</b>). ويمكنك تعديل البيانات لاحقاً من تبويب <b>الإعدادات</b>.
+        </div>
+        <div id="setup-mt-status" class="hidden rounded-xl px-3 py-2 text-[11px] font-bold text-center"></div>
+        <div class="flex flex-col gap-2 pt-1">
+          <button type="submit" id="btn-setup-mt-save" class="w-full py-3 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-sm font-extrabold shadow-md">حفظ والاتصال بالراوتر الآن ✓</button>
+          <button type="button" id="btn-setup-mt-skip" class="w-full py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-600 text-xs font-bold">تخطي الآن (الدخول للتطبيق)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit WhatsApp Reminder & Payment Receipt Templates -->
+  <div id="modal-wa-templates" class="fixed inset-0 z-[85] hidden items-end sm:items-center justify-center bg-slate-900/65 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[92vh] overflow-hidden flex flex-col">
+      <div class="px-5 py-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#064e3b,#047857,#10b981)">
+        <div>
+          <h3 class="text-base font-extrabold">✏️ تعديل قوالب رسائل واتساب</h3>
+          <div class="text-[10.5px] text-emerald-100 mt-0.5">خصّص نص الفاتورة/التذكير ونص إيصال استلام الدفعة كما تريد</div>
+        </div>
+        <button type="button" data-close-modal="modal-wa-templates" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-xs">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1 rounded-2xl">
+          <button type="button" data-tpl-tab="reminder" class="wa-tpl-tab py-2 rounded-xl text-[11px] font-extrabold bg-emerald-600 text-white shadow-sm">📄 تذكير / فاتورة</button>
+          <button type="button" data-tpl-tab="receipt" class="wa-tpl-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-700">🧾 إيصال الدفع</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+          <div class="text-[10.5px] font-bold text-slate-500">اضغط لإدراج متغيّر تلقائي في النص:</div>
+          <div class="flex flex-wrap gap-1.5" id="wa-tpl-vars">
+            <button type="button" data-insert-var="{name}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-[10px] font-mono font-bold text-slate-800">{name} الاسم</button>
+            <button type="button" data-insert-var="{username}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-[10px] font-mono font-bold text-slate-800">{username} اليوزر</button>
+            <button type="button" data-insert-var="{profile}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-[10px] font-mono font-bold text-slate-800">{profile} الباقة</button>
+            <button type="button" data-insert-var="{month}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-[10px] font-mono font-bold text-slate-800">{month} الشهر</button>
+            <button type="button" data-insert-var="{amount}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-[10px] font-mono font-bold text-slate-800">{amount} المبلغ</button>
+            <button type="button" data-insert-var="{network}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-[10px] font-mono font-bold text-slate-800">{network} الشبكة</button>
+            <button type="button" data-insert-var="{date}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-[10px] font-mono font-bold text-slate-800">{date} التاريخ</button>
+            <button type="button" data-insert-var="{note}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-[10px] font-mono font-bold text-slate-800">{note} ملاحظة</button>
+          </div>
+
+          <textarea id="tpl-wa-reminder" rows="8" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs leading-relaxed focus:outline-none focus:border-emerald-500"></textarea>
+          <textarea id="tpl-wa-receipt" rows="8" class="hidden w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs leading-relaxed focus:outline-none focus:border-emerald-500"></textarea>
+        </div>
+
+        <div class="bg-[#e7ffdb] border border-emerald-200 rounded-2xl p-3">
+          <div class="text-[10px] font-extrabold text-emerald-900 mb-1">👁 معاينة شكل الرسالة عند الإرسال:</div>
+          <pre id="wa-tpl-preview" class="whitespace-pre-wrap font-sans text-[11px] text-slate-900 leading-relaxed"></pre>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="btn-save-wa-templates" class="col-span-2 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow-sm">حفظ القوالب ✓</button>
+          <button type="button" id="btn-reset-wa-templates" class="py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold">الافتراضي</button>
         </div>
       </div>
     </div>
@@ -4964,7 +5060,8 @@
           const amt = bal < 0 ? Math.abs(bal) : (sub.customPrice > 0 ? sub.customPrice : prof.price);
           const msg = buildWhatsAppMessageText(sub, amt, getMonthLabel(currentMonth));
           const cfg = (typeof loadWaCloudCfg === 'function') ? loadWaCloudCfg() : {};
-          if (cfg.enabled && typeof sendWaAutoMessage === 'function' && (sub.phone || '').trim()) {
+          const _waCredsOk = !!(cfg.enabled || (cfg.greenInstance && cfg.greenToken) || (cfg.ultraInstance && cfg.ultraToken) || (cfg.phoneNumberId && cfg.token));
+          if (_waCredsOk && typeof sendWaAutoMessage === 'function' && (sub.phone || '').trim()) {
             sendWaAutoMessage(sub.phone, msg);
           } else {
             window.open(buildWhatsAppUrl(sub, amt, getMonthLabel(currentMonth)), '_blank', 'noopener');
@@ -5212,22 +5309,34 @@
           const periodTxt = type === 'credit_general'
             ? 'رصيد حر (دفعة عامة)'
             : `${getMonthLabel(startMonth)}${monthsCount > 1 ? ` (${monthsCount} أشهر)` : ''}`;
-          const receiptMsg = [
+          const defaultReceiptTpl = (typeof DEFAULT_WA_RECEIPT_TPL !== 'undefined') ? DEFAULT_WA_RECEIPT_TPL : [
             '━━━━━━━━━━━━━━━━',
-            `🌐 *${brand}*`,
+            '🌐 *{network}*',
             '🧾 *إيصال استلام دفعة*',
             '━━━━━━━━━━━━━━━━',
-            `شكراً لك *${dispName}* ✅`,
+            'شكراً لك *{name}* ✅',
             '',
-            `🔹 *حساب الاشتراك:* \`${sub.username}\``,
-            `🔹 *الباقة:* ${prof.name}`,
-            `🔹 *الفترة:* ${periodTxt}`,
-            `💰 *المبلغ المستلم:* *${fmtMoney(amount)}*`,
-            `🕒 *التاريخ:* ${dt}`,
-            note ? `📝 *ملاحظة:* ${note}` : '',
+            '🔹 *حساب الاشتراك:* `{username}`',
+            '🔹 *الباقة:* {profile}',
+            '🔹 *الفترة:* {month}',
+            '💰 *المبلغ المستلم:* *{amount}*',
+            '🕒 *التاريخ:* {date}',
+            '{note}',
             '━━━━━━━━━━━━━━━━',
-            `✨ تم استلام دفعتك بنجاح — شكراً لاختيارك ${brand}!`
-          ].filter(Boolean).join('\n');
+            '✨ تم استلام دفعتك بنجاح — شكراً لاختيارك {network}!'
+          ].join('\n');
+          const rTpl = (state.settings && state.settings.waReceiptTemplate) || defaultReceiptTpl;
+          const receiptMsg = rTpl
+            .replaceAll('{name}', dispName)
+            .replaceAll('{username}', sub.username)
+            .replaceAll('{profile}', prof.name)
+            .replaceAll('{month}', periodTxt)
+            .replaceAll('{amount}', fmtMoney(amount))
+            .replaceAll('{network}', brand)
+            .replaceAll('{date}', dt)
+            .replaceAll('{note}', note ? `📝 *ملاحظة:* ${note}` : '')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
           const wcfg = (typeof loadWaCloudCfg === 'function') ? loadWaCloudCfg() : {};
           if (wcfg.enabled && typeof sendWaAutoMessage === 'function') {
             sendWaAutoMessage(sub.phone, receiptMsg);
@@ -5399,25 +5508,38 @@
       let addedProfiles = 0, updatedProfiles = 0;
       let addedSubs = 0, updatedSubs = 0;
 
-      function ensureProfile(name, speed = 'غير محدد') {
+      function parseScriptProfPrice(name = '', comment = '', fallback = 0) {
+        const text = `${comment || ''} | ${name || ''}`;
+        const mKey = text.match(/(?:price|cost|السعر|سعر)\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+        if (mKey) return Number(mKey[1]);
+        const mCur = text.match(/(?:\$\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:\$|usd|دولار))/i);
+        if (mCur) return Number(mCur[1] || mCur[2]);
+        const mTrail = String(name || '').match(/[-_/\s](\d{1,3}(?:\.\d+)?)$/);
+        if (mTrail && Number(mTrail[1]) >= 1 && Number(mTrail[1]) <= 500) return Number(mTrail[1]);
+        return Number(fallback || 0);
+      }
+
+      function ensureProfile(name, speed = 'غير محدد', comment = '') {
         let existing = state.profiles.find(p => p.name.toLowerCase() === name.toLowerCase());
         if (!existing) {
           existing = {
             id: 'p' + Date.now() + Math.floor(Math.random() * 9999),
             name,
             speed,
-            price: defaultPrice
+            price: parseScriptProfPrice(name, comment, defaultPrice)
           };
           state.profiles.push(existing);
           addedProfiles++;
-        } else if (shouldUpdate && speed && speed !== 'غير محدد') {
-          existing.speed = speed;
+        } else if (shouldUpdate) {
+          if (speed && speed !== 'غير محدد') existing.speed = speed;
+          const ep = parseScriptProfPrice(name, comment, -1);
+          if (ep > 0) existing.price = ep;
           updatedProfiles++;
         }
         return existing;
       }
 
-      profiles.forEach(p => ensureProfile(p.name, p.speed));
+      profiles.forEach(p => ensureProfile(p.name, p.speed, p.comment || ''));
 
       secrets.forEach(sec => {
         const prof = ensureProfile(sec.profileName || 'default');
@@ -5557,20 +5679,34 @@
         const secretsData = await sRes.json();
 
         let addedP = 0, addedS = 0, updatedS = 0;
-        const ensureP = (name, speed = 'غير محدد') => {
+        const extractProfilePrice = (name = '', comment = '', fallback = 0) => {
+          const text = `${comment || ''} | ${name || ''}`;
+          const mKey = text.match(/(?:price|cost|السعر|سعر)\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+          if (mKey) return Number(mKey[1]);
+          const mCur = text.match(/(?:\$\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:\$|usd|دولار))/i);
+          if (mCur) return Number(mCur[1] || mCur[2]);
+          const mTrail = String(name || '').match(/[-_/\s](\d{1,3}(?:\.\d+)?)$/);
+          if (mTrail && Number(mTrail[1]) >= 1 && Number(mTrail[1]) <= 500) return Number(mTrail[1]);
+          return Number(fallback || 0);
+        };
+
+        const ensureP = (name, speed = 'غير محدد', comment = '') => {
           let ex = state.profiles.find(x => x.name.toLowerCase() === String(name).toLowerCase());
+          const parsedPrice = extractProfilePrice(name, comment, defaultPrice);
           if (!ex) {
-            ex = { id: 'p' + Date.now() + Math.floor(Math.random() * 9999), name, speed, price: defaultPrice };
+            ex = { id: 'p' + Date.now() + Math.floor(Math.random() * 9999), name, speed, price: parsedPrice };
             state.profiles.push(ex);
             addedP++;
-          } else if (speed && speed !== 'غير محدد') {
-            ex.speed = speed;
+          } else {
+            if (speed && speed !== 'غير محدد') ex.speed = speed;
+            const explicitPrice = extractProfilePrice(name, comment, -1);
+            if (explicitPrice > 0) ex.price = explicitPrice;
           }
           return ex;
         };
 
         (Array.isArray(profilesData) ? profilesData : []).forEach(p => {
-          if (p.name) ensureP(p.name, p['rate-limit'] || 'غير محدد');
+          if (p.name) ensureP(p.name, p['rate-limit'] || 'غير محدد', p.comment || '');
         });
 
         (Array.isArray(secretsData) ? secretsData : []).forEach(s => {
@@ -9082,7 +9218,7 @@ ${jsonStr}
     function readWaCfgFromUI() {
       return {
         provider: getWaProviderFromUI(),
-        enabled: !!document.getElementById('chk-wa-api-enabled')?.checked,
+        enabled: !!document.getElementById('chk-wa-api-enabled')?.checked || !!(document.getElementById('wa-green-instance')?.value.trim() && document.getElementById('wa-green-token')?.value.trim()) || !!(document.getElementById('wa-ultra-instance')?.value.trim() && document.getElementById('wa-ultra-token')?.value.trim()),
         greenInstance: (document.getElementById('wa-green-instance')?.value || '').trim(),
         greenToken: (document.getElementById('wa-green-token')?.value || '').trim(),
         ultraInstance: (document.getElementById('wa-ultra-instance')?.value || '').trim(),
@@ -9219,15 +9355,30 @@ ${jsonStr}
       if (bulkStartBtn) {
         bulkStartBtn.addEventListener('click', async () => {
           const wcfg = (typeof loadWaCloudCfg === 'function') ? loadWaCloudCfg() : {};
-          if (!wcfg.enabled) {
-            showToast('فعّل ربط واتساب الأعمال (Green-API أو UltraMsg) أولاً', 'error');
+          const hasGreen = !!(wcfg.greenInstance && wcfg.greenToken);
+          const hasUltra = !!(wcfg.ultraInstance && wcfg.ultraToken);
+          const hasMeta = !!(wcfg.phoneNumberId && wcfg.token);
+          const isReady = (wcfg.provider === 'greenapi' && hasGreen) || (wcfg.provider === 'ultramsg' && hasUltra) || (wcfg.provider === 'meta' && hasMeta) || hasGreen || hasUltra || hasMeta;
+          if (!isReady) {
+            if (bulkWrap) bulkWrap.classList.remove('hidden');
+            if (bulkTxt) bulkTxt.textContent = 'أدخل بيانات Green-API أو UltraMsg من دائرة واتساب الأعمال أولاً.';
+            showToast('أدخل بيانات Green-API أو UltraMsg أولاً', 'error');
             return;
+          }
+          if (!wcfg.enabled) {
+            wcfg.enabled = true;
+            if (!wcfg.provider || (wcfg.provider === 'greenapi' && !hasGreen)) {
+              wcfg.provider = hasGreen ? 'greenapi' : hasUltra ? 'ultramsg' : 'meta';
+            }
+            if (typeof saveWaCloudCfg === 'function') saveWaCloudCfg(wcfg);
           }
           const delaySec = Math.max(2, Number(wcfg.delaySec || 5));
           const sentSet = (typeof getWaSentSet === 'function') ? getWaSentSet() : new Set();
           const rows = (typeof getMonthPaymentRows === 'function') ? getMonthPaymentRows(currentMonth) : [];
           const targets = rows.filter(r => r.status !== 'paid' && !sentSet.has(r.sub.id) && (r.sub.phone || '').trim().length >= 7);
           if (targets.length === 0) {
+            if (bulkWrap) bulkWrap.classList.remove('hidden');
+            if (bulkTxt) bulkTxt.textContent = 'لا يوجد مشتركين غير مسددين متبقين برقم هاتف صالح حالياً.';
             showToast('لا يوجد مشتركين غير مسددين متبقين برقم هاتف صالح ✅', 'info');
             return;
           }
@@ -9261,6 +9412,213 @@ ${jsonStr}
           if (bulkStopBtn) bulkStopBtn.classList.add('hidden');
           if (bulkTxt) bulkTxt.textContent = `انتهى الإرسال: نجح ${okCount} من ${targets.length} ✅`;
           showToast(`اكتمل الإرسال التلقائي: ${okCount} من ${targets.length} ✅`);
+        });
+      }
+
+      // ================= FIRST-TIME MIKROTIK SETUP WIZARD =================
+      const MT_SETUP_KEY = 'alolowi_mt_setup_done_v1';
+      const setupForm = document.getElementById('form-mt-setup');
+      const setupProto = document.getElementById('setup-mt-proto');
+      const setupPort = document.getElementById('setup-mt-port');
+      const setupSkip = document.getElementById('btn-setup-mt-skip');
+      const setupStatus = document.getElementById('setup-mt-status');
+
+      if (setupProto && setupPort) {
+        setupProto.addEventListener('change', () => {
+          if (setupProto.value === 'https' && (setupPort.value === '80' || !setupPort.value)) setupPort.value = '443';
+          if (setupProto.value === 'http' && (setupPort.value === '443' || !setupPort.value)) setupPort.value = '80';
+        });
+      }
+
+      if (setupSkip) {
+        setupSkip.addEventListener('click', () => {
+          try { localStorage.setItem(MT_SETUP_KEY, '1'); } catch (e) {}
+          closeModal('modal-mt-setup');
+        });
+      }
+
+      if (setupForm) {
+        setupForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const host = (document.getElementById('setup-mt-host')?.value || '').trim();
+          const proto = (document.getElementById('setup-mt-proto')?.value || 'http');
+          const port = (document.getElementById('setup-mt-port')?.value || (proto === 'https' ? '443' : '80')).trim();
+          const user = (document.getElementById('setup-mt-user')?.value || 'admin').trim();
+          const pass = (document.getElementById('setup-mt-pass')?.value || '');
+          state.mikrotik = { ...(state.mikrotik || {}), host, proto, port, user, pass, mode: 'rest' };
+          saveState();
+          // Sync settings inputs if present
+          const map = { 'mt-host': host, 'mt-proto': proto, 'mt-port': port, 'mt-user': user, 'mt-pass': pass };
+          Object.entries(map).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.value = val; });
+
+          if (setupStatus) {
+            setupStatus.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-rose-50', 'text-rose-700');
+            setupStatus.classList.add('bg-sky-50', 'text-sky-800');
+            setupStatus.textContent = 'جارٍ حفظ البيانات واختبار الاتصال بالراوتر...';
+          }
+          try {
+            const headers = { 'Authorization': 'Basic ' + btoa(`${user}:${pass}`) };
+            const res = await mtFetchWithTimeout(`${proto}://${host}:${port}/rest/system/resource`, { headers }, 4500);
+            if (res.ok) {
+              try { localStorage.setItem(MT_SETUP_KEY, '1'); } catch (err) {}
+              if (setupStatus) {
+                setupStatus.className = 'rounded-xl px-3 py-2 text-[11px] font-bold text-center bg-emerald-50 text-emerald-800';
+                setupStatus.textContent = 'تم الاتصال براوتر ميكروتك بنجاح ✅';
+              }
+              showToast('تم ربط راوتر ميكروتك بنجاح ✅');
+              setTimeout(() => { closeModal('modal-mt-setup'); if (typeof refreshLiveTelemetry === 'function') refreshLiveTelemetry(); }, 650);
+              return;
+            }
+            throw new Error('HTTP ' + res.status);
+          } catch (err) {
+            try { localStorage.setItem(MT_SETUP_KEY, '1'); } catch (e2) {}
+            if (setupStatus) {
+              setupStatus.className = 'rounded-xl px-3 py-2 text-[11px] font-bold text-center bg-amber-50 text-amber-800';
+              setupStatus.textContent = 'تم حفظ البيانات محلياً (تحقق من Wi-Fi والمنفذ 80/443).';
+            }
+            showToast('تم حفظ بيانات الراوتر ✅', 'info');
+            setTimeout(() => closeModal('modal-mt-setup'), 900);
+          }
+        });
+      }
+
+      // Open setup wizard automatically on first app launch
+      const _setupDone = (() => { try { return localStorage.getItem(MT_SETUP_KEY) === '1'; } catch (e) { return true; } })();
+      const _hasRealHost = state.mikrotik && state.mikrotik.host && state.mikrotik.host.trim() && state.mikrotik.host.trim() !== '192.168.88.1';
+      if (!_setupDone && !_hasRealHost) {
+        setTimeout(() => {
+          const hEl = document.getElementById('setup-mt-host');
+          if (hEl && state.mikrotik && state.mikrotik.host) hEl.value = state.mikrotik.host;
+          openModal('modal-mt-setup');
+        }, 350);
+      }
+
+      // ================= EDITABLE WHATSAPP & INVOICE TEMPLATES =================
+      window.DEFAULT_WA_REMINDER_TPL = [
+        '━━━━━━━━━━━━━━━━',
+        '🌐 *{network}*',
+        '📄 *إشعار استحقاق اشتراك*',
+        '━━━━━━━━━━━━━━━━',
+        'مرحباً *{name}* 👋',
+        '',
+        '🔹 *حساب الاشتراك:* `{username}`',
+        '🔹 *الباقة:* {profile}',
+        '🔹 *الشهر:* {month}',
+        '💰 *المبلغ المستحق:* *{amount}*',
+        '━━━━━━━━━━━━━━━━',
+        '⏳ يرجى التسديد خلال نافذة التحصيل لتفادي انقطاع الخدمة.',
+        '✨ شكراً لاختيارك {network}!'
+      ].join('\n');
+
+      window.DEFAULT_WA_RECEIPT_TPL = [
+        '━━━━━━━━━━━━━━━━',
+        '🌐 *{network}*',
+        '🧾 *إيصال استلام دفعة*',
+        '━━━━━━━━━━━━━━━━',
+        'شكراً لك *{name}* ✅',
+        '',
+        '🔹 *حساب الاشتراك:* `{username}`',
+        '🔹 *الباقة:* {profile}',
+        '🔹 *الفترة:* {month}',
+        '💰 *المبلغ المستلم:* *{amount}*',
+        '🕒 *التاريخ:* {date}',
+        '{note}',
+        '━━━━━━━━━━━━━━━━',
+        '✨ تم استلام دفعتك بنجاح — شكراً لاختيارك {network}!'
+      ].join('\n');
+
+      let _activeWaTplTab = 'reminder';
+      const tplRemEl = document.getElementById('tpl-wa-reminder');
+      const tplRecEl = document.getElementById('tpl-wa-receipt');
+      const tplPrevEl = document.getElementById('wa-tpl-preview');
+
+      const updateWaTplPreview = () => {
+        if (!tplPrevEl) return;
+        const raw = _activeWaTplTab === 'receipt' ? (tplRecEl?.value || '') : (tplRemEl?.value || '');
+        const brand = (state.settings && state.settings.brandName) || 'العليوي نت';
+        tplPrevEl.textContent = raw
+          .replaceAll('{name}', 'أحمد خالد')
+          .replaceAll('{username}', 'ahmad_4m')
+          .replaceAll('{profile}', '4M-Basic')
+          .replaceAll('{month}', getMonthLabel(currentMonth))
+          .replaceAll('{amount}', fmtMoney(10))
+          .replaceAll('{network}', brand)
+          .replaceAll('{date}', nowDatetimeLocal().replace('T', ' '))
+          .replaceAll('{note}', '📝 *ملاحظة:* دفعة نقدية')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      };
+
+      const switchWaTplTab = (tab) => {
+        _activeWaTplTab = tab === 'receipt' ? 'receipt' : 'reminder';
+        document.querySelectorAll('.wa-tpl-tab').forEach(b => {
+          const act = b.dataset.tplTab === _activeWaTplTab;
+          b.classList.toggle('bg-emerald-600', act);
+          b.classList.toggle('text-white', act);
+          b.classList.toggle('shadow-sm', act);
+          b.classList.toggle('text-slate-700', !act);
+        });
+        if (tplRemEl) tplRemEl.classList.toggle('hidden', _activeWaTplTab !== 'reminder');
+        if (tplRecEl) tplRecEl.classList.toggle('hidden', _activeWaTplTab !== 'receipt');
+        updateWaTplPreview();
+      };
+
+      const openWaTemplatesModal = () => {
+        if (tplRemEl) {
+          const cur = (state.settings && state.settings.waTemplate) || '';
+          tplRemEl.value = (!cur || cur.includes('تذكير ودي من {network}: اشتراك البروباند')) ? window.DEFAULT_WA_REMINDER_TPL : cur;
+        }
+        if (tplRecEl) {
+          tplRecEl.value = (state.settings && state.settings.waReceiptTemplate) || window.DEFAULT_WA_RECEIPT_TPL;
+        }
+        switchWaTplTab('reminder');
+        openModal('modal-wa-templates');
+      };
+
+      document.querySelectorAll('.wa-tpl-tab').forEach(b => b.addEventListener('click', () => switchWaTplTab(b.dataset.tplTab)));
+      if (tplRemEl) tplRemEl.addEventListener('input', updateWaTplPreview);
+      if (tplRecEl) tplRecEl.addEventListener('input', updateWaTplPreview);
+
+      document.querySelectorAll('[data-insert-var]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const target = _activeWaTplTab === 'receipt' ? tplRecEl : tplRemEl;
+          if (!target) return;
+          const v = chip.dataset.insertVar;
+          const s = target.selectionStart || target.value.length;
+          const e = target.selectionEnd || target.value.length;
+          target.value = target.value.slice(0, s) + v + target.value.slice(e);
+          target.focus();
+          target.selectionStart = target.selectionEnd = s + v.length;
+          updateWaTplPreview();
+        });
+      });
+
+      ['btn-open-wa-templates', 'btn-open-wa-templates-2'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', openWaTemplatesModal);
+      });
+
+      const saveTplBtn = document.getElementById('btn-save-wa-templates');
+      if (saveTplBtn) {
+        saveTplBtn.addEventListener('click', () => {
+          state.settings = state.settings || {};
+          if (tplRemEl) state.settings.waTemplate = tplRemEl.value.trim();
+          if (tplRecEl) state.settings.waReceiptTemplate = tplRecEl.value.trim();
+          const setTplEl = document.getElementById('set-wa-template');
+          if (setTplEl && tplRemEl) setTplEl.value = tplRemEl.value.trim();
+          saveState();
+          showToast('تم حفظ قوالب رسائل واتساب بنجاح ✅');
+          closeModal('modal-wa-templates');
+        });
+      }
+
+      const resetTplBtn = document.getElementById('btn-reset-wa-templates');
+      if (resetTplBtn) {
+        resetTplBtn.addEventListener('click', () => {
+          if (_activeWaTplTab === 'receipt' && tplRecEl) tplRecEl.value = window.DEFAULT_WA_RECEIPT_TPL;
+          if (_activeWaTplTab === 'reminder' && tplRemEl) tplRemEl.value = window.DEFAULT_WA_REMINDER_TPL;
+          updateWaTplPreview();
+          showToast('تمت استعادة القالب الافتراضي');
         });
       }
     });
