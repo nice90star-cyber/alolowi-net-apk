@@ -306,59 +306,59 @@
           </div>
         </div>
 
-        <!-- Row 2: Big Clear Total Live Speed (1ether1) replacing RAM + Uptime -->
-        <div class="grid grid-cols-5 gap-2">
-          <div class="col-span-3 rounded-2xl p-3 bg-gradient-to-br from-blue-600 via-indigo-600 to-slate-900 text-white shadow-md flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-1">
-              <div class="flex items-center gap-1.5 text-[10.5px] font-bold text-blue-100">
-                <span class="w-2 h-2 rounded-full bg-slate-300" id="dash-wan-dot"></span>
-                <span>السرعة الإجمالية</span>
-              </div>
-              <button type="button" id="btn-dash-wan-iface" class="px-1.5 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 font-mono text-[10px] font-bold text-white shrink-0" title="تغيير منفذ الإنترنت">1ether1 ✎</button>
+        <!-- Row 2: Full-Width Unified Live WAN Speed + Smooth Sparkline Chart -->
+        <div class="rounded-[24px] p-3.5 text-white shadow-lg border border-white/10 space-y-2" style="background:linear-gradient(155deg,#1d4ed8 0%,#312e81 55%,#0f172a 100%)">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-blue-100">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="dash-wan-dot"></span>
+              <span>السرعة الإجمالية</span>
             </div>
-            <div class="mt-1.5 flex flex-col gap-0.5 whitespace-nowrap">
-              <div class="text-lg sm:text-xl font-black text-emerald-300 leading-tight tracking-tight">↓ <span id="mt-wan-rx">0</span></div>
-              <div class="text-xs font-extrabold text-sky-200 leading-tight">↑ <span id="mt-wan-tx">0</span></div>
-            </div>
-            <div class="text-[9.5px] text-blue-100/80 mt-1 truncate" id="dash-wan-sub">جارٍ تفعيل البث الحي...</div>
+            <button type="button" id="btn-dash-wan-iface" class="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 font-mono text-[10px] font-bold text-white shrink-0" title="تغيير منفذ الإنترنت">1ether1 ✎</button>
           </div>
-          <div class="col-span-2 rounded-2xl p-3 bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-md flex flex-col justify-between">
-            <div class="text-[10.5px] font-bold opacity-90">مدة التشغيل</div>
-            <div class="text-xs font-black mt-1 leading-snug break-words" id="mt-uptime-val">4 يوم و 14 ساعة</div>
-            <div class="text-[9.5px] text-purple-100/90 mt-1 truncate">RAM: <span id="mt-ram-val">84% متاح</span></div>
+          <div class="flex items-center justify-between gap-2 whitespace-nowrap">
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-emerald-300 font-black text-xl sm:text-2xl leading-none tracking-tight tabular-nums">↓ <span id="mt-wan-rx">0</span></span>
+              <span class="text-[9.5px] font-bold text-emerald-200/80">تحميل</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-sky-200 font-black text-base sm:text-lg leading-none tabular-nums">↑ <span id="mt-wan-tx">0</span></span>
+              <span class="text-[9.5px] font-bold text-sky-200/80">رفع</span>
+            </div>
+          </div>
+          <div class="h-[92px] w-full rounded-2xl bg-white/[0.06] border border-white/10 px-1.5 py-1">
+            <canvas id="chart-live-wan"></canvas>
+          </div>
+          <div class="text-[9.5px] text-blue-100/80 flex items-center justify-between gap-2">
+            <span class="truncate" id="dash-wan-sub">آخر 30 قراءة حية</span>
+            <span class="font-mono text-sky-200 shrink-0" id="chart-wan-iface-lbl">1ether1</span>
           </div>
         </div>
 
-        <!-- Row 3: Storage Bar + Live Clock -->
-        <div class="space-y-1.5">
-          <div class="bg-slate-100 rounded-xl px-3 py-1.5 border border-slate-200">
-            <div class="flex items-center justify-between text-[10px] font-bold text-slate-700 mb-1">
-              <span id="mt-storage-label">التخزين المستخدم</span>
-              <span id="mt-storage-pct">19%</span>
+        <!-- Row 3: Balanced Symmetrical Uptime + RAM Pills -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-2xl px-3 py-2.5 bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-sm flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-purple-100">مدة التشغيل</div>
+              <div class="text-[11.5px] font-black leading-tight truncate mt-0.5" id="mt-uptime-val">4 يوم و 14 ساعة</div>
             </div>
-            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-              <div id="mt-storage-bar" class="h-full bg-gradient-to-l from-sky-500 to-blue-600 rounded-full transition-all" style="width: 19%"></div>
+            <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm shrink-0">⏱️</span>
+          </div>
+          <div class="rounded-2xl px-3 py-2.5 bg-gradient-to-br from-sky-500 to-cyan-600 text-white shadow-sm flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-cyan-100">الذاكرة الحرة (RAM)</div>
+              <div class="text-[11.5px] font-black leading-tight truncate mt-0.5" id="mt-ram-val">84% متاح</div>
             </div>
+            <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm shrink-0">💾</span>
+            <div class="hidden"><span id="mt-storage-label">التخزين</span><span id="mt-storage-pct">19%</span><div id="mt-storage-bar"></div></div>
           </div>
-          <div class="bg-gradient-to-l from-slate-200 to-slate-100 rounded-xl px-3 py-1.5 text-center text-[11px] font-bold text-slate-700 font-mono" dir="ltr" id="mt-live-clock">
-            --:--:-- --/--/----
-          </div>
+        </div>
+
+        <!-- Compact One UI 9.5 Live Clock Pill -->
+        <div class="rounded-2xl px-3 py-1.5 text-center text-[11px] font-extrabold text-slate-700 font-mono border border-slate-200/80 shadow-inner" style="background:linear-gradient(90deg,rgba(241,245,249,0.9),rgba(226,232,240,0.7),rgba(241,245,249,0.9))" dir="ltr" id="mt-live-clock">
+          --:--:-- --/--/----
         </div>
       </div>
 
-      <!-- Live 1ether1 Speed Chart (Last 30 Samples) -->
-      <div class="bg-white rounded-3xl p-3.5 border border-slate-200 shadow-sm space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>منحنى سرعة <span class="font-mono text-blue-600" id="chart-wan-iface-lbl">1ether1</span> المباشر</span>
-          </div>
-          <span class="text-[10px] font-bold text-slate-400">آخر 30 قراءة حية</span>
-        </div>
-        <div class="h-32 w-full">
-          <canvas id="chart-live-wan"></canvas>
-        </div>
-      </div>
 
       <!-- MikroTik Pro Tools Strip (Top 10 • Rogue Detector • Ping Tool) -->
       <div class="grid grid-cols-3 gap-2">
@@ -406,6 +406,30 @@
       <div id="collector-mode-banner" class="hidden rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-600 text-white px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
         <div class="text-[11px] font-extrabold">🛡️ وضع المحصّل مفعّل — عهدة اليوم: <span id="collector-banner-total">$0</span></div>
         <button type="button" id="btn-unlock-collector" class="px-2.5 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-[10.5px] font-bold whitespace-nowrap">إلغاء القفل</button>
+      </div>
+
+      <!-- Instant 1-Tap MikroTik Controls Strip -->
+      <div class="bg-slate-900 text-white rounded-[24px] p-3 shadow-md space-y-2">
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <div class="text-[11px] font-extrabold text-sky-200 flex items-center gap-1.5">
+            <span>⚡</span><span>أوامر ميكروتك الفورية (تنفيذ مباشر بلمسة واحدة)</span>
+          </div>
+          <span id="auto-sus-mini-badge" class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">الفصل التلقائي: متوقف</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-[10px] font-extrabold">
+          <button type="button" id="btn-dash-batch-mode" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5 transition active:scale-95">
+            <span class="text-sm leading-none">☑️</span><span class="whitespace-nowrap">تحديد متعدد</span>
+          </button>
+          <button type="button" id="btn-open-auto-suspend" class="py-2 px-1 rounded-xl bg-rose-600/80 hover:bg-rose-500 flex flex-col items-center gap-0.5 transition active:scale-95">
+            <span class="text-sm leading-none">⏰</span><span class="whitespace-nowrap">فصل تلقائي</span>
+          </button>
+          <button type="button" id="btn-flush-dns-now" class="py-2 px-1 rounded-xl bg-cyan-600/80 hover:bg-cyan-500 flex flex-col items-center gap-0.5 transition active:scale-95">
+            <span class="text-sm leading-none">🧹</span><span class="whitespace-nowrap">تفريغ DNS</span>
+          </button>
+          <button type="button" id="btn-undo-last-unpaid" class="py-2 px-1 rounded-xl bg-amber-600/80 hover:bg-amber-500 flex flex-col items-center gap-0.5 transition active:scale-95">
+            <span class="text-sm leading-none">↩️</span><span class="whitespace-nowrap">تراجع فصل</span>
+          </button>
+        </div>
       </div>
 
       <!-- Smart Suite Hub (16 Modern ISP Features) -->
@@ -750,6 +774,14 @@
               مشترك جديد
             </button>
           </div>
+        </div>
+        <div class="flex items-center gap-2 pt-0.5">
+          <button type="button" id="btn-toggle-batch-select" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-extrabold text-slate-800 flex items-center justify-center gap-1.5 transition">
+            <span>☑️</span><span id="lbl-batch-select-btn">تحديد متعدد للتعطيل/التفعيل</span>
+          </button>
+          <button type="button" id="btn-open-auto-suspend-sub" class="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[11px] font-extrabold text-rose-700 flex items-center justify-center gap-1 shrink-0 transition">
+            <span>⏰</span><span>فصل تلقائي</span>
+          </button>
         </div>
 
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="sub-filter-chips">
@@ -1898,8 +1930,10 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btn-copy-sus-html" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">نسخ HTML الصفحة</button>
-          <button type="button" id="btn-copy-sus-script" class="py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold">نسخ سكربت التوجيه</button>
-          <button type="button" id="btn-copy-128k-script" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">سكربت تقييد 128k</button>
+          <button type="button" id="btn-apply-sus-direct" class="py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold">⚡ تفعيل التوجيه فوراً</button>
+          <button type="button" id="btn-apply-128k-direct" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold">⚡ إنشاء باقة 128k فوراً</button>
+          <button type="button" id="btn-copy-sus-script" class="py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10.5px]">نسخ السكربت</button>
+          <button type="button" id="btn-copy-128k-script" class="py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold text-[10.5px]">نسخ تقييد 128k</button>
           <button type="button" id="btn-push-unpaid-list" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">دفع القائمة للراوتر</button>
         </div>
       </div>
@@ -2000,10 +2034,21 @@
         <button type="button" id="btn-run-mt-backup" class="w-full py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-800 font-bold">
           حفظ Backup على ذاكرة الميكروتك فقط
         </button>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+          <div class="font-extrabold text-slate-900 text-[11.5px]">قنوات استلام النسخة الاحتياطية اليومية</div>
+          <label class="flex items-center justify-between gap-2 cursor-pointer text-[11px] font-bold text-slate-700">
+            <span>🤖 إرسال ملف النسخة إلى Telegram تلقائياً</span>
+            <input id="chk-bkp-send-tg" type="checkbox" class="w-4 h-4 accent-sky-600 shrink-0" />
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer text-[11px] font-bold text-slate-500">
+            <span>💬 إرسال عبر WhatsApp Business (بعد الربط مستقبلاً)</span>
+            <input id="chk-bkp-send-wa-api" type="checkbox" class="w-4 h-4 accent-emerald-600 shrink-0" />
+          </label>
+        </div>
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
           <div class="font-extrabold text-amber-900">⏰ جدولة يومية دائمة داخل الميكروتك نفسه (حتى والهاتف مغلق)</div>
-          <p class="text-[10.5px] text-amber-800 leading-relaxed">انسخ هذا السكربت وضعه في Terminal داخل WinBox لإنشاء نسخة يومية تلقائية الساعة 3:00 فجراً:</p>
-          <button type="button" id="btn-copy-mt-daily-sched" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px]">نسخ سكربت الجدولة اليومية</button>
+          <button type="button" id="btn-apply-daily-sched-direct" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[11px]">⚡ تفعيل الجدولة اليومية في الراوتر فوراً</button>
+          <button type="button" id="btn-copy-mt-daily-sched" class="w-full py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10.5px]">نسخ سكربت الجدولة (اختياري)</button>
         </div>
       </div>
     </div>
@@ -2094,7 +2139,8 @@
         <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 space-y-2">
           <div class="font-extrabold text-sky-900">سكربت RouterOS v7 (مراقبة كل 5 دقائق)</div>
           <p class="text-[10.5px] text-sky-800 leading-relaxed">يرسل تنبيهاً فورياً إلى تيليغرام إذا هبطت الفولتية تحت 22V أو ارتفعت الحرارة فوق 55°C أو سقط المنفذ 1ether1:</p>
-          <button type="button" id="btn-copy-tg-script" class="w-full py-2 rounded-xl bg-sky-700 text-white font-bold text-[11px]">نسخ سكربت Telegram للميكروتك</button>
+          <button type="button" id="btn-apply-tg-direct" class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-extrabold text-[11px]">⚡ تثبيت تنبيهات Telegram بالراوتر فوراً</button>
+          <button type="button" id="btn-copy-tg-script" class="w-full py-1.5 rounded-xl bg-sky-100 text-sky-900 font-bold text-[10.5px]">نسخ السكربت (اختياري)</button>
         </div>
       </div>
     </div>
@@ -2407,6 +2453,83 @@
     </div>
   </div>
 
+
+  <!-- Floating Batch Multi-Select Action Bar -->
+  <div id="batch-action-bar" class="fixed bottom-20 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-lg z-40 hidden bg-slate-900/95 backdrop-blur-md text-white rounded-2xl p-2.5 shadow-2xl border border-white/15 space-y-2">
+    <div class="flex items-center justify-between text-[11px] font-extrabold px-1">
+      <span>المحددون: <span id="batch-selected-count" class="text-amber-300">0</span> مشترك</span>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-batch-select-all" class="text-sky-300 hover:text-sky-200">تحديد الكل</button>
+        <button type="button" id="btn-batch-clear" class="text-slate-300 hover:text-white">إلغاء</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-1.5 text-[11px] font-extrabold">
+      <button type="button" id="btn-batch-suspend" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-500">⛔ فصل (unpaid)</button>
+      <button type="button" id="btn-batch-enable" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500">✅ تفعيل</button>
+      <button type="button" id="btn-batch-128k" class="py-2 rounded-xl bg-purple-600 hover:bg-purple-500">🐢 تقييد 128k</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Scheduled Auto-Suspend -->
+  <div id="modal-auto-suspend" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#881337,#be123c,#f43f5e)">
+        <div>
+          <h3 class="text-base font-extrabold">⏰ الفصل التلقائي في وقت محدد</h3>
+          <div class="text-[10.5px] text-rose-100 mt-0.5">يفصل غير المسدّدين تلقائياً مع استثناء أصحاب وعود الدفع</div>
+        </div>
+        <button data-close-modal="modal-auto-suspend" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-xs">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2.5">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <div>
+              <div class="font-extrabold text-slate-900">تفعيل الفصل التلقائي الشهري</div>
+              <div class="text-[10.5px] text-slate-500">يُنفَّذ مرة واحدة كل شهر في اليوم والوقت المحددين</div>
+            </div>
+            <input id="chk-auto-suspend-enabled" type="checkbox" class="w-5 h-5 accent-rose-600 shrink-0" />
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">يوم الفصل من الشهر</label>
+              <input id="auto-sus-day" type="number" min="1" max="28" value="5" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">الوقت (ساعة:دقيقة)</label>
+              <input id="auto-sus-time" type="time" value="00:00" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10.5px] font-bold text-slate-600 mb-1">إجراء الفصل</label>
+            <select id="auto-sus-mode" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+              <option value="unpaid">تحويل لصفحة الفصل (address-list=unpaid)</option>
+              <option value="128k">تقييد السرعة (renewal-128k)</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer text-[11px] font-bold text-slate-700">
+            <input id="chk-auto-sus-skip-promises" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+            <span>استثناء أصحاب وعود الدفع السارية تلقائياً</span>
+          </label>
+          <button type="button" id="btn-save-auto-suspend" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-extrabold">حفظ إعدادات الفصل التلقائي</button>
+        </div>
+
+        <div id="auto-sus-preview-box" class="bg-amber-50 border border-amber-200 rounded-2xl p-3 font-bold text-amber-900 text-[11px]"></div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-run-auto-suspend-now" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold">تنفيذ الفصل الآن</button>
+          <button type="button" id="btn-undo-auto-suspend" class="py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold">↩️ تراجع عن آخر دفعة</button>
+        </div>
+
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 space-y-2">
+          <div class="font-extrabold text-sky-900">⏰ جدولة من داخل الميكروتك نفسه (حتى والهاتف مغلق)</div>
+          <p class="text-[10.5px] text-sky-800 leading-relaxed">ينشئ سكربت Scheduler في RouterOS v7 لتفعيل قاعدة صفحة الفصل تلقائياً كل شهر:</p>
+          <button type="button" id="btn-apply-auto-sus-direct" class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-extrabold text-[11px]">⚡ تثبيت الجدولة في الميكروتك فوراً</button>
+          <button type="button" id="btn-copy-auto-sus-ros" class="w-full py-1.5 rounded-xl bg-sky-100 text-sky-900 font-bold text-[10.5px]">نسخ السكربت (اختياري)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'alolowi_net_pro_v1';
 
@@ -2588,6 +2711,8 @@
     let subFilter = 'all';
     let subSort = 'status';
     const expandedSubs = new Set();
+    let batchSelectMode = false;
+    const batchSelectedIds = new Set();
     let invFilter = 'all';
     let selectedPkgFilter = '';
     let ledgerFilter = 'all';
@@ -3023,50 +3148,80 @@
           ? `<a href="http://${escHtml(sess.ip)}" target="_blank" rel="noopener" class="font-mono font-extrabold text-sky-300 hover:text-sky-200 underline underline-offset-2 mt-0.5 inline-flex items-center gap-1" dir="ltr">${escHtml(sess.ip)} ↗</a>`
           : `<div class="font-mono font-bold text-white mt-0.5" dir="ltr">—</div>`;
 
+        const arcColor = usagePct >= 90 ? '#f43f5e' : usagePct >= 70 ? '#f97316' : '#10b981';
+        const arcCircum = 2 * Math.PI * 36; // r=36 -> ~226.19
+        const arcFill = Math.max(usagePct, sess.rxBps > 0 ? 4 : 0);
+        const arcOffset = arcCircum * (1 - arcFill / 100);
+        const shortStatus = usagePct >= 90 ? 'كامل' : usagePct >= 70 ? 'مرتفع' : 'طبيعي';
+
         box.innerHTML = `
-          <div class="rounded-2xl bg-slate-900 text-white p-3.5 space-y-3 shadow-md">
+          <div class="rounded-[24px] text-white p-3.5 space-y-3 shadow-lg border border-white/10" style="background:linear-gradient(155deg,#0f172a 0%,#1e293b 55%,#0c4a6e 100%)">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs font-extrabold">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <div class="flex items-center gap-2 text-[11.5px] font-extrabold">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]"></span>
                 <span class="text-emerald-300">متصل الآن — بث حي</span>
               </div>
-              <button type="button" id="btn-live-refresh-one" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-bold text-white transition">تحديث السرعة</button>
+              <button type="button" id="btn-live-refresh-one" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-bold text-white transition">↻ تحديث</button>
             </div>
 
-            <!-- Prominent Live Speed & Consumption Percentage Gauge -->
-            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 space-y-2">
-              <div class="flex items-end justify-between gap-2">
+            <!-- Visual SVG Circular Speed Gauge + Download/Upload Readout -->
+            <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3 flex items-center gap-3.5">
+              <div class="relative w-[88px] h-[88px] shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 88 88" class="w-full h-full -rotate-90">
+                  <circle cx="44" cy="44" r="36" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="8"/>
+                  <circle cx="44" cy="44" r="36" fill="none" stroke="${arcColor}" stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="${arcCircum.toFixed(2)}" stroke-dashoffset="${arcOffset.toFixed(2)}"
+                    style="transition:stroke-dashoffset .45s ease,stroke .3s ease"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
+                  <span class="text-lg font-black text-white tabular-nums">${usagePct}%</span>
+                  <span class="text-[9px] font-bold mt-0.5" style="color:${arcColor}">${shortStatus}</span>
+                </div>
+              </div>
+
+              <div class="flex-1 min-w-0 space-y-1.5">
                 <div>
-                  <div class="text-[10px] text-slate-300 font-bold">السحب الفعلي الآن (Download)</div>
-                  <div class="text-2xl font-black text-white leading-tight mt-0.5">↓ ${formatBps(sess.rxBps)}</div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">من أصل باقة: <strong class="text-slate-200">${maxBps > 0 ? formatBps(maxBps) : escHtml(prof.name)}</strong> • رفع: <strong class="text-sky-300">↑ ${formatBps(sess.txBps)}</strong></div>
+                  <div class="text-[9.5px] text-slate-300 font-bold">السحب الفعلي (Download)</div>
+                  <div class="text-xl font-black text-white leading-tight tabular-nums whitespace-nowrap">↓ ${formatBps(sess.rxBps)}</div>
                 </div>
-                <div class="text-center shrink-0">
-                  <div class="px-2.5 py-1 rounded-xl border text-base font-black leading-none ${badgeClass}">${usagePct}%</div>
-                  <div class="text-[9.5px] text-slate-300 font-bold mt-1">${statusTxt}</div>
+                <div class="flex items-center flex-wrap gap-1.5 text-[10px]">
+                  <span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 font-bold whitespace-nowrap">↑ ${formatBps(sess.txBps)}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-200 font-bold whitespace-nowrap">الباقة: ${maxBps > 0 ? formatBps(maxBps) : escHtml(prof.name)}</span>
                 </div>
-              </div>
-              <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden">
-                <div class="h-full rounded-full bg-gradient-to-l ${barColor} transition-all duration-300" style="width:${Math.max(usagePct, sess.rxBps > 0 ? 4 : 0)}%"></div>
               </div>
             </div>
 
-            <!-- Clickable IP & Session Meta -->
+            <!-- Mobile-Friendly 2x2 Session Tiles -->
             <div class="grid grid-cols-2 gap-2 text-[11px]">
-              <div class="rounded-xl bg-white/10 px-2.5 py-2">
+              <div class="rounded-2xl bg-white/[0.08] border border-white/10 px-2.5 py-2">
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-[9.5px] text-slate-300">عنوان IP</span>
-                  ${sess.ip ? `<button type="button" id="btn-live-ping-one" class="px-1.5 py-0.5 rounded bg-sky-500/30 hover:bg-sky-500/50 text-[9px] font-bold text-sky-200">Ping</button>` : ''}
+                  ${sess.ip ? `<button type="button" id="btn-live-ping-one" class="px-1.5 py-0.5 rounded-md bg-sky-500/30 hover:bg-sky-500/50 text-[9px] font-bold text-sky-200">Ping</button>` : ''}
                 </div>
                 ${ipHtml}
               </div>
-              <div class="rounded-xl bg-white/10 px-2.5 py-2">
+              <div class="rounded-2xl bg-white/[0.08] border border-white/10 px-2.5 py-2">
                 <div class="text-[9.5px] text-slate-300">مدة الاتصال</div>
-                <div class="font-mono font-bold text-amber-300 mt-0.5" dir="ltr">${escHtml(sess.uptime || '—')}</div>
+                <div class="font-mono font-extrabold text-amber-300 mt-0.5 truncate" dir="ltr">${escHtml(sess.uptime || '—')}</div>
               </div>
+              ${(sess.rxBytes || sess.txBytes) ? `
+              <div class="rounded-2xl bg-white/[0.08] border border-white/10 px-2.5 py-2">
+                <div class="text-[9.5px] text-slate-300">استهلاك الجلسة</div>
+                <div class="font-mono font-extrabold text-emerald-300 mt-0.5 text-[10.5px] truncate" dir="ltr">${formatBytes(sess.rxBytes)} / ${formatBytes(sess.txBytes)}</div>
+              </div>` : ''}
+              ${sess.callerId ? `
+              <div class="rounded-2xl bg-white/[0.08] border border-white/10 px-2.5 py-2">
+                <div class="text-[9.5px] text-slate-300">MAC / Caller-ID</div>
+                <div class="font-mono font-bold text-slate-200 mt-0.5 text-[10px] truncate" dir="ltr">${escHtml(sess.callerId)}</div>
+              </div>` : ''}
             </div>
-            ${(sess.rxBytes || sess.txBytes) ? `<div class="text-[10px] text-slate-300 flex justify-between pt-0.5 border-t border-white/10"><span>استهلاك الجلسة (↓ / ↑)</span><span class="font-mono font-bold text-emerald-300" dir="ltr">${formatBytes(sess.rxBytes)} / ${formatBytes(sess.txBytes)}</span></div>` : ''}
-            ${sess.callerId ? `<div class="text-[10px] text-slate-300 flex justify-between pt-0.5 border-t border-white/10"><span>MAC / Caller-ID</span><span class="font-mono" dir="ltr">${escHtml(sess.callerId)}</span></div>` : ''}
+
+            <!-- 1-Tap Instant MikroTik Controls -->
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+              <button type="button" data-mt-instant="kick" data-username="${escHtml(sub.username)}" class="py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-extrabold text-white whitespace-nowrap transition active:scale-95">🔄 إعادة اتصال</button>
+              <button type="button" data-mt-instant="grace2h" data-username="${escHtml(sub.username)}" class="py-2 rounded-xl bg-amber-500/85 hover:bg-amber-500 text-[10px] font-extrabold text-white whitespace-nowrap transition active:scale-95">⏳ فتح ساعتين</button>
+              <button type="button" data-mt-instant="throttle128" data-username="${escHtml(sub.username)}" class="py-2 rounded-xl bg-purple-600/85 hover:bg-purple-500 text-[10px] font-extrabold text-white whitespace-nowrap transition active:scale-95">🐢 تقييد 128k</button>
+            </div>
           </div>
         `;
       }
@@ -3351,8 +3506,9 @@
 
               <!-- LEFT Segmented Info Rectangle (No separate price circle) -->
               <div class="flex-1 min-w-0 rounded-2xl border border-slate-200/90 bg-slate-50/70 divide-y divide-slate-200/80 overflow-hidden">
-                <!-- Segment 1: Name + Expand Chevron -->
+                <!-- Segment 1: Checkbox (in batch mode) + Name + Expand Chevron -->
                 <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 bg-white/80">
+                  ${batchSelectMode ? `<input type="checkbox" data-batch-chk="${sub.id}" ${batchSelectedIds.has(sub.id) ? 'checked' : ''} class="w-4 h-4 accent-rose-600 shrink-0 cursor-pointer" />` : ''}
                   <button type="button" data-action="detail-sub" data-sub-id="${sub.id}" class="flex-1 min-w-0 text-right flex items-center gap-1.5">
                     ${liveHasData ? `<span class="w-2 h-2 rounded-full shrink-0 ${sess ? 'bg-emerald-500' : 'bg-slate-300'}"></span>` : ''}
                     <span class="text-[13px] font-extrabold text-sky-700 truncate leading-tight">${sub.name}</span>
@@ -3402,6 +3558,18 @@
                 <div class="flex items-center justify-between text-[11px] text-slate-500">
                   <span dir="ltr">${sub.phone || 'بدون هاتف'}</span>
                   <span class="truncate max-w-[60%]">${sub.notes || prof.name}</span>
+                </div>
+                <!-- Instant 1-Tap MikroTik Controls for This Subscriber -->
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" data-mt-instant="kick" data-username="${escHtml(sub.username)}" class="py-1.5 px-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-extrabold whitespace-nowrap">🔄 إعادة اتصال</button>
+                  <button type="button" data-mt-instant="grace2h" data-username="${escHtml(sub.username)}" class="py-1.5 px-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-[10px] font-extrabold whitespace-nowrap">⏳ فتح ساعتين</button>
+                  <button type="button" data-mt-instant="throttle128" data-username="${escHtml(sub.username)}" class="py-1.5 px-1 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-extrabold whitespace-nowrap">🐢 تقييد 128k</button>
+                </div>
+                <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2 py-1.5">
+                  <span class="text-[10px] font-bold text-slate-500 shrink-0">تبديل باقة فوري:</span>
+                  <select data-mt-quick-prof="${escHtml(sub.username)}" data-sub-id="${sub.id}" class="flex-1 min-w-0 bg-transparent text-[10.5px] font-extrabold text-slate-800 focus:outline-none">
+                    ${state.profiles.map(p => `<option value="${escHtml(p.name)}" data-pid="${p.id}" ${p.id === sub.profileId ? 'selected' : ''}>${escHtml(p.name)} (${p.price}${state.settings.currency})</option>`).join('')}
+                  </select>
                 </div>
                 <div class="grid grid-cols-4 gap-1.5">
                   <button data-action="pay" data-sub-id="${sub.id}" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center gap-1">
@@ -3830,14 +3998,25 @@
         </div>
       `;
 
+      const donutColor = payPct >= 100 ? '#10b981' : payPct > 0 ? '#f59e0b' : '#f43f5e';
+      const donutCirc = 2 * Math.PI * 22;
+      const donutOff = donutCirc * (1 - Math.min(100, Math.max(0, payPct)) / 100);
       document.getElementById('sub-detail-progress').innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200/80 px-3.5 py-2.5 shadow-sm">
-          <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1.5">
-            <span>نسبة التزام السداد</span>
-            <span class="${payPct >= 100 ? 'text-emerald-600' : payPct > 0 ? 'text-amber-600' : 'text-rose-600'}">${payPct}%</span>
+        <div class="bg-white rounded-[22px] border border-slate-200/80 px-3.5 py-3 shadow-sm flex items-center gap-3">
+          <div class="relative w-[56px] h-[56px] shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 56 56" class="w-full h-full -rotate-90">
+              <circle cx="28" cy="28" r="22" fill="none" stroke="#e2e8f0" stroke-width="6"/>
+              <circle cx="28" cy="28" r="22" fill="none" stroke="${donutColor}" stroke-width="6" stroke-linecap="round"
+                stroke-dasharray="${donutCirc.toFixed(2)}" stroke-dashoffset="${donutOff.toFixed(2)}"/>
+            </svg>
+            <span class="absolute text-[11px] font-black tabular-nums" style="color:${donutColor}">${payPct}%</span>
           </div>
-          <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-            <div class="h-full rounded-full ${progBarColor} transition-all" style="width:${payPct}%"></div>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-extrabold text-slate-900">مؤشر التزام السداد</div>
+            <div class="text-[10.5px] font-bold text-slate-500 mt-0.5">${paidCount} من ${invs.length || 0} فاتورة خالصة • المدفوع ${escHtml(fmtMoney(totalPaid))}</div>
+            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden mt-1.5">
+              <div class="h-full rounded-full transition-all" style="width:${payPct}%;background:${donutColor}"></div>
+            </div>
           </div>
         </div>
       `;
@@ -7794,7 +7973,568 @@ ${jsonStr}
         });
       }
     });
+  
+    // ================= BATCH MULTI-SELECT, INSTANT MIKROTIK ACTIONS & AUTO-SUSPEND =================
+    const AUTO_SUS_KEY = 'alolowi_auto_suspend_cfg_v1';
+    const AUTO_SUS_LAST_BATCH_KEY = 'alolowi_last_unpaid_batch_v1';
+
+    function getAutoSuspendCfg() {
+      try {
+        const raw = localStorage.getItem(AUTO_SUS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { enabled: false, day: 5, time: '00:00', mode: 'unpaid', skipPromises: true, lastRunMonth: '' };
+    }
+    function saveAutoSuspendCfg(cfg) {
+      try { localStorage.setItem(AUTO_SUS_KEY, JSON.stringify(cfg)); } catch (e) {}
+      updateAutoSusBadge();
+    }
+    function updateAutoSusBadge() {
+      const badge = document.getElementById('auto-sus-mini-badge');
+      if (!badge) return;
+      const cfg = getAutoSuspendCfg();
+      if (cfg.enabled) {
+        badge.textContent = `تلقائي: يوم ${cfg.day} (${cfg.time})`;
+        badge.className = 'text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-rose-500/40 text-rose-100';
+      } else {
+        badge.textContent = 'الفصل التلقائي: متوقف';
+        badge.className = 'text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-200';
+      }
+    }
+
+    function mtAuthConn() {
+      const mt = state.mikrotik || {};
+      const host = (mt.host || '').trim();
+      return {
+        host,
+        base: `${mt.proto || 'http'}://${host}:${mt.port || '80'}/rest`,
+        headers: {
+          'Authorization': 'Basic ' + btoa(`${mt.user || 'admin'}:${mt.pass || ''}`),
+          'Content-Type': 'application/json'
+        }
+      };
+    }
+
+    async function mtKickActiveSession(username, silent = false) {
+      const { host, base, headers } = mtAuthConn();
+      if (!host) { if (!silent) showToast('أدخل IP الميكروتك أولاً', 'error'); return false; }
+      try {
+        const r = await mtFetchWithTimeout(`${base}/ppp/active?name=${encodeURIComponent(username)}`, { headers });
+        const arr = r.ok ? await r.json() : [];
+        let kicked = 0;
+        for (const a of (Array.isArray(arr) ? arr : [])) {
+          if (a['.id']) {
+            await mtFetchWithTimeout(`${base}/ppp/active/${encodeURIComponent(a['.id'])}`, { method: 'DELETE', headers });
+            kicked++;
+          }
+        }
+        if (!silent) showToast(kicked ? `تمت إعادة اتصال ${username} فوراً ✅` : `${username} غير متصل حالياً`, kicked ? 'success' : 'info');
+        if (liveModeEnabled) pollMikrotikLiveSessions(true);
+        return kicked > 0;
+      } catch (e) {
+        if (!silent) showToast('تعذّر إعادة الاتصال — تحقق من الشبكة', 'error');
+        return false;
+      }
+    }
+
+    async function mtSwitchProfileInstant(username, profileName, subId) {
+      const { host, base, headers } = mtAuthConn();
+      const sub = (state.subscribers || []).find(s => s.id === subId);
+      const profObj = (state.profiles || []).find(p => p.name === profileName);
+      if (sub && profObj) { sub.profileId = profObj.id; saveState(); }
+      if (!host) { showToast(`تم تغيير باقة ${username} محلياً إلى ${profileName}`); return; }
+      try {
+        const lr = await mtFetchWithTimeout(`${base}/ppp/secret?name=${encodeURIComponent(username)}`, { headers });
+        const list = lr.ok ? await lr.json() : [];
+        const item = Array.isArray(list) ? list[0] : null;
+        if (!item || !item['.id']) { showToast('لم يُعثر على اليوزر في الميكروتك', 'error'); return; }
+        const pr = await mtFetchWithTimeout(`${base}/ppp/secret/${encodeURIComponent(item['.id'])}`, {
+          method: 'PATCH', headers, body: JSON.stringify({ profile: profileName })
+        });
+        if (!pr.ok) throw new Error('HTTP ' + pr.status);
+        await mtKickActiveSession(username, true);
+        showToast(`تم تبديل ${username} إلى ${profileName} فوراً وإعادة الاتصال ✅`);
+        renderSubscribers();
+      } catch (e) {
+        showToast('تعذّر تبديل الباقة في الميكروتك', 'error');
+      }
+    }
+
+    async function mtGracePeriodTwoHours(username) {
+      const { host, base, headers } = mtAuthConn();
+      if (!host) { showToast('أدخل IP الميكروتك أولاً', 'error'); return; }
+      try {
+        const alRes = await mtFetchWithTimeout(`${base}/ip/firewall/address-list?list=unpaid`, { headers });
+        const alArr = alRes.ok ? await alRes.json() : [];
+        const tag = `unpaid:${username}`;
+        const liveIp = (typeof getLiveSession === 'function' && getLiveSession(username)?.ip) || '';
+        let removed = 0;
+        let savedIp = liveIp;
+        for (const e of (Array.isArray(alArr) ? alArr : [])) {
+          if (e['.id'] && (e.comment === tag || (liveIp && e.address === liveIp))) {
+            if (!savedIp && e.address) savedIp = e.address;
+            await mtFetchWithTimeout(`${base}/ip/firewall/address-list/${encodeURIComponent(e['.id'])}`, { method: 'DELETE', headers });
+            removed++;
+          }
+        }
+        // Add a 2-hour temp exemption using comment & local reminder
+        if (savedIp) {
+          await mtFetchWithTimeout(`${base}/ip/firewall/address-list`, {
+            method: 'PUT', headers,
+            body: JSON.stringify({ list: 'grace_2h', address: savedIp, timeout: '2h', comment: `grace:${username}` })
+          }).catch(() => {});
+          setTimeout(async () => {
+            const sub = (state.subscribers || []).find(s => String(s.username || '').toLowerCase() === username.toLowerCase());
+            if (sub && sub.status === 'disabled') {
+              await syncMikrotikSecretDisabled(username, true);
+            }
+          }, 2 * 60 * 60 * 1000);
+        }
+        showToast(removed ? `تم فتح مهلة ساعتين لـ ${username} ⏳` : `تم منح مهلة ساعتين لـ ${username} (لم يكن في unpaid)`);
+      } catch (e) {
+        showToast('تعذّر تنفيذ المهلة المؤقتة', 'error');
+      }
+    }
+
+    async function mtFlushDnsNow() {
+      const { host, base, headers } = mtAuthConn();
+      if (!host) { showToast('أدخل IP الميكروتك أولاً', 'error'); return; }
+      try {
+        const r = await mtFetchWithTimeout(`${base}/ip/dns/cache/flush`, { method: 'POST', headers, body: '{}' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        showToast('تم تفريغ كاش الـ DNS على الميكروتك فوراً ✅');
+      } catch (e) {
+        showToast('تعذّر تفريغ DNS — تحقق من الشبكة والصلاحية', 'error');
+      }
+    }
+
+    function updateBatchBarUI() {
+      const bar = document.getElementById('batch-action-bar');
+      const cnt = document.getElementById('batch-selected-count');
+      const btnLbl = document.getElementById('lbl-batch-select-btn');
+      if (cnt) cnt.textContent = batchSelectedIds.size;
+      if (bar) {
+        const show = batchSelectMode && batchSelectedIds.size > 0;
+        bar.classList.toggle('hidden', !show);
+      }
+      if (btnLbl) {
+        btnLbl.textContent = batchSelectMode ? 'إلغاء وضع التحديد المتعدد' : 'تحديد متعدد للتعطيل/التفعيل';
+      }
+    }
+
+    async function executeBatchAction(mode) {
+      const ids = Array.from(batchSelectedIds);
+      if (!ids.length) { showToast('حدد مشتركاً واحداً على الأقل', 'error'); return; }
+      const targets = (state.subscribers || []).filter(s => ids.includes(s.id));
+      const { host } = mtAuthConn();
+      const batchLog = [];
+      showToast(`جارٍ تنفيذ العملية على ${targets.length} مشترك...`, 'info');
+      let done = 0;
+      for (const s of targets) {
+        if (mode === 'suspend') {
+          s.status = 'disabled';
+          if (host) await syncMikrotikSecretDisabled(s.username, true);
+          batchLog.push(s.username);
+        } else if (mode === 'enable') {
+          s.status = 'active';
+          if (host) await syncMikrotikSecretDisabled(s.username, false);
+        } else if (mode === '128k') {
+          if (host) await mtSwitchProfileInstant(s.username, 'renewal-128k', s.id);
+        }
+        done++;
+      }
+      if (mode === 'suspend' && batchLog.length) {
+        try { localStorage.setItem(AUTO_SUS_LAST_BATCH_KEY, JSON.stringify({ ts: new Date().toISOString(), users: batchLog })); } catch (e) {}
+      }
+      saveState();
+      batchSelectedIds.clear();
+      batchSelectMode = false;
+      updateBatchBarUI();
+      renderAll();
+      showToast(`اكتملت العملية على ${done} مشترك بنجاح ✅`);
+    }
+
+    async function undoLastUnpaidBatch() {
+      let raw = null;
+      try { raw = JSON.parse(localStorage.getItem(AUTO_SUS_LAST_BATCH_KEY) || 'null'); } catch (e) {}
+      if (!raw || !Array.isArray(raw.users) || !raw.users.length) {
+        showToast('لا توجد دفعة فصل سابقة للتراجع عنها', 'info');
+        return;
+      }
+      showToast(`جارٍ التراجع وإعادة تفعيل ${raw.users.length} مشترك...`, 'info');
+      for (const u of raw.users) {
+        const sub = (state.subscribers || []).find(s => String(s.username || '').toLowerCase() === String(u).toLowerCase());
+        if (sub) sub.status = 'active';
+        await syncMikrotikSecretDisabled(u, false);
+      }
+      localStorage.removeItem(AUTO_SUS_LAST_BATCH_KEY);
+      saveState();
+      renderAll();
+      showToast(`تم التراجع وإعادة تفعيل ${raw.users.length} مشترك ✅`);
+    }
+
+    function getAutoSuspendCandidates(skipPromises = true) {
+      const unpaidRows = (typeof getMonthPaymentRows === 'function')
+        ? getMonthPaymentRows(currentMonth).filter(r => r.status !== 'paid')
+        : [];
+      let promisedIds = new Set();
+      if (skipPromises) {
+        try {
+          const arr = JSON.parse(localStorage.getItem('alolowi_ss_promises_v1') || '[]');
+          const today = new Date().toISOString().slice(0, 10);
+          arr.filter(p => p.date >= today).forEach(p => promisedIds.add(p.subId));
+        } catch (e) {}
+      }
+      return unpaidRows.filter(r => !promisedIds.has(r.sub.id)).map(r => r.sub);
+    }
+
+    async function runAutoSuspendNow(silent = false) {
+      const cfg = getAutoSuspendCfg();
+      const targets = getAutoSuspendCandidates(cfg.skipPromises !== false);
+      if (!targets.length) {
+        if (!silent) showToast('لا يوجد مشتركين مستحقين للفصل حالياً 🎉');
+        return;
+      }
+      const { host } = mtAuthConn();
+      const batchLog = [];
+      for (const s of targets) {
+        if (cfg.mode === '128k') {
+          if (host) await mtSwitchProfileInstant(s.username, 'renewal-128k', s.id);
+        } else {
+          s.status = 'disabled';
+          if (host) await syncMikrotikSecretDisabled(s.username, true);
+          batchLog.push(s.username);
+        }
+      }
+      if (batchLog.length) {
+        try { localStorage.setItem(AUTO_SUS_LAST_BATCH_KEY, JSON.stringify({ ts: new Date().toISOString(), users: batchLog })); } catch (e) {}
+      }
+      cfg.lastRunMonth = currentMonth;
+      saveAutoSuspendCfg(cfg);
+      saveState();
+      renderAll();
+      showToast(`تم تنفيذ الفصل التلقائي على ${targets.length} مشترك ✅`);
+    }
+
+    function checkAutoSuspendSchedule() {
+      const cfg = getAutoSuspendCfg();
+      if (!cfg.enabled) return;
+      const now = new Date();
+      const mk = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      if (cfg.lastRunMonth === mk) return;
+      const [hh, mm] = String(cfg.time || '00:00').split(':').map(Number);
+      const dueDay = Number(cfg.day || 5);
+      if (now.getDate() > dueDay || (now.getDate() === dueDay && (now.getHours() > hh || (now.getHours() === hh && now.getMinutes() >= mm)))) {
+        runAutoSuspendNow(true);
+      }
+    }
+
+    function openAutoSuspendModal() {
+      const cfg = getAutoSuspendCfg();
+      const en = document.getElementById('chk-auto-suspend-enabled');
+      const dy = document.getElementById('auto-sus-day');
+      const tm = document.getElementById('auto-sus-time');
+      const md = document.getElementById('auto-sus-mode');
+      const sp = document.getElementById('chk-auto-sus-skip-promises');
+      const pv = document.getElementById('auto-sus-preview-box');
+      if (en) en.checked = !!cfg.enabled;
+      if (dy) dy.value = cfg.day || 5;
+      if (tm) tm.value = cfg.time || '00:00';
+      if (md) md.value = cfg.mode || 'unpaid';
+      if (sp) sp.checked = cfg.skipPromises !== false;
+      const cand = getAutoSuspendCandidates(cfg.skipPromises !== false);
+      if (pv) pv.textContent = `المشتركون غير المسدّدين المستحقون للفصل الآن (بعد استثناء وعود الدفع): ${cand.length} مشترك.`;
+      openModal('modal-auto-suspend');
+    }
+
+    // Event delegation for subscriber batch checkboxes & instant MikroTik buttons
+    document.addEventListener('change', (e) => {
+      const chk = e.target.closest('[data-batch-chk]');
+      if (chk) {
+        const id = chk.dataset.batchChk;
+        if (chk.checked) batchSelectedIds.add(id);
+        else batchSelectedIds.delete(id);
+        updateBatchBarUI();
+        return;
+      }
+      const qp = e.target.closest('[data-mt-quick-prof]');
+      if (qp) {
+        mtSwitchProfileInstant(qp.dataset.mtQuickProf, qp.value, qp.dataset.subId);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const inst = e.target.closest('[data-mt-instant]');
+      if (!inst) return;
+      const act = inst.dataset.mtInstant;
+      const u = inst.dataset.username;
+      if (act === 'kick') mtKickActiveSession(u);
+      else if (act === 'grace2h') mtGracePeriodTwoHours(u);
+      else if (act === 'throttle128') mtSwitchProfileInstant(u, 'renewal-128k', '');
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateAutoSusBadge();
+      const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+      bind('btn-flush-dns-now', mtFlushDnsNow);
+      bind('btn-undo-last-unpaid', undoLastUnpaidBatch);
+      bind('btn-undo-auto-suspend', undoLastUnpaidBatch);
+      bind('btn-open-auto-suspend', openAutoSuspendModal);
+      bind('btn-open-auto-suspend-sub', openAutoSuspendModal);
+      bind('btn-dash-batch-mode', () => {
+        batchSelectMode = true;
+        if (typeof switchTab === 'function') switchTab('subscribers');
+        renderSubscribers();
+        updateBatchBarUI();
+      });
+      bind('btn-toggle-batch-select', () => {
+        batchSelectMode = !batchSelectMode;
+        if (!batchSelectMode) batchSelectedIds.clear();
+        renderSubscribers();
+        updateBatchBarUI();
+      });
+      bind('btn-batch-select-all', () => {
+        (state.subscribers || []).forEach(s => batchSelectedIds.add(s.id));
+        renderSubscribers();
+        updateBatchBarUI();
+      });
+      bind('btn-batch-clear', () => {
+        batchSelectedIds.clear();
+        batchSelectMode = false;
+        renderSubscribers();
+        updateBatchBarUI();
+      });
+      bind('btn-batch-suspend', () => executeBatchAction('suspend'));
+      bind('btn-batch-enable', () => executeBatchAction('enable'));
+      bind('btn-batch-128k', () => executeBatchAction('128k'));
+      bind('btn-save-auto-suspend', () => {
+        const cfg = {
+          enabled: !!document.getElementById('chk-auto-suspend-enabled')?.checked,
+          day: Math.min(28, Math.max(1, Number(document.getElementById('auto-sus-day')?.value || 5))),
+          time: (document.getElementById('auto-sus-time')?.value || '00:00'),
+          mode: document.getElementById('auto-sus-mode')?.value || 'unpaid',
+          skipPromises: !!document.getElementById('chk-auto-sus-skip-promises')?.checked,
+          lastRunMonth: getAutoSuspendCfg().lastRunMonth || ''
+        };
+        saveAutoSuspendCfg(cfg);
+        showToast('تم حفظ إعدادات الفصل التلقائي ✅');
+      });
+      bind('btn-run-auto-suspend-now', () => runAutoSuspendNow(false));
+      bind('btn-copy-auto-sus-ros', () => {
+        const day = Number(document.getElementById('auto-sus-day')?.value || 5);
+        const time = (document.getElementById('auto-sus-time')?.value || '00:00') + ':00';
+        const script = `# جدولة تفعيل صفحة الفصل تلقائياً كل شهر (RouterOS v7)\n/system scheduler add name="alolowi_auto_suspend" start-date=2027-01-${String(day).padStart(2,'0')} start-time=${time} interval=30d on-event="/ip firewall nat enable [find comment=\\"AlolowiNet Suspend Redirect\\"]" comment="AlolowiNet Auto Suspend"`;
+        navigator.clipboard?.writeText(script);
+        showToast('تم نسخ سكربت الجدولة لـ RouterOS v7 ✅');
+      });
+      setInterval(checkAutoSuspendSchedule, 60000);
+      setTimeout(checkAutoSuspendSchedule, 5000);
+    });
+
+  
+    // ================= 1-TAP DIRECT ROUTEROS EXECUTION + TELEGRAM BACKUP =================
+    const BKP_CHANNELS_KEY = 'alolowi_bkp_channels_v1';
+
+    async function mtApplySuspendRedirectDirect() {
+      const { host, base, headers } = mtAuthConn();
+      if (!host) return showToast('أدخل IP الميكروتك في الإعدادات أولاً', 'error');
+      showToast('جارٍ تفعيل صفحة الفصل مباشرة في الميكروتك...', 'info');
+      try {
+        await mtFetchWithTimeout(`${base}/ip/proxy`, {
+          method: 'PATCH', headers, body: JSON.stringify({ enabled: 'yes', port: '8080' })
+        });
+        // Check existing rule to avoid duplicates
+        const natRes = await mtFetchWithTimeout(`${base}/ip/firewall/nat`, { headers });
+        const natArr = natRes.ok ? await natRes.json() : [];
+        const existing = (Array.isArray(natArr) ? natArr : []).find(r => r.comment === 'AlolowiNet Suspend Redirect');
+        if (existing && existing['.id']) {
+          await mtFetchWithTimeout(`${base}/ip/firewall/nat/${encodeURIComponent(existing['.id'])}`, {
+            method: 'PATCH', headers,
+            body: JSON.stringify({ 'dst-address-type': '!local', disabled: 'no' })
+          });
+        } else {
+          await mtFetchWithTimeout(`${base}/ip/firewall/nat`, {
+            method: 'PUT', headers,
+            body: JSON.stringify({
+              chain: 'dstnat', protocol: 'tcp', 'dst-port': '80',
+              'dst-address-type': '!local', 'src-address-list': 'unpaid',
+              action: 'redirect', 'to-ports': '8080',
+              comment: 'AlolowiNet Suspend Redirect'
+            })
+          });
+        }
+        const accRes = await mtFetchWithTimeout(`${base}/ip/proxy/access`, { headers });
+        const accArr = accRes.ok ? await accRes.json() : [];
+        const hasAcc = (Array.isArray(accArr) ? accArr : []).some(a => a.comment === 'AlolowiNet Suspend Page');
+        if (!hasAcc) {
+          await mtFetchWithTimeout(`${base}/ip/proxy/access`, {
+            method: 'PUT', headers,
+            body: JSON.stringify({ action: 'deny', comment: 'AlolowiNet Suspend Page' })
+          });
+        }
+        showToast('تم تفعيل صفحة الفصل بأمان داخل الميكروتك فوراً ✅');
+      } catch (e) {
+        showToast('تعذّر التنفيذ المباشر — تحقق من الشبكة وصلاحية الكتابة', 'error');
+      }
+    }
+
+    async function mtApply128kProfileDirect() {
+      const { host, base, headers } = mtAuthConn();
+      if (!host) return showToast('أدخل IP الميكروتك في الإعدادات أولاً', 'error');
+      try {
+        const res = await mtFetchWithTimeout(`${base}/ppp/profile?name=renewal-128k`, { headers });
+        const arr = res.ok ? await res.json() : [];
+        if (Array.isArray(arr) && arr[0] && arr[0]['.id']) {
+          await mtFetchWithTimeout(`${base}/ppp/profile/${encodeURIComponent(arr[0]['.id'])}`, {
+            method: 'PATCH', headers, body: JSON.stringify({ 'rate-limit': '128k/128k' })
+          });
+        } else {
+          await mtFetchWithTimeout(`${base}/ppp/profile`, {
+            method: 'PUT', headers,
+            body: JSON.stringify({ name: 'renewal-128k', 'rate-limit': '128k/128k', comment: 'AlolowiNet Renewal Mode' })
+          });
+        }
+        showToast('تم إنشاء/تحديث باقة renewal-128k في الميكروتك فوراً ✅');
+      } catch (e) {
+        showToast('تعذّر إنشاء باقة 128k — تحقق من الشبكة والصلاحية', 'error');
+      }
+    }
+
+    async function mtApplyDailyBackupSchedulerDirect() {
+      const { host, base, headers } = mtAuthConn();
+      if (!host) return showToast('أدخل IP الميكروتك في الإعدادات أولاً', 'error');
+      try {
+        const res = await mtFetchWithTimeout(`${base}/system/scheduler?name=alolowi_daily_bkp`, { headers });
+        const arr = res.ok ? await res.json() : [];
+        const payload = {
+          name: 'alolowi_daily_bkp',
+          'start-time': '03:00:00',
+          interval: '1d',
+          'on-event': '/system backup save name=("alolowi_" . [/system clock get date])',
+          comment: 'AlolowiNet Daily Auto Backup'
+        };
+        if (Array.isArray(arr) && arr[0] && arr[0]['.id']) {
+          await mtFetchWithTimeout(`${base}/system/scheduler/${encodeURIComponent(arr[0]['.id'])}`, { method: 'PATCH', headers, body: JSON.stringify(payload) });
+        } else {
+          await mtFetchWithTimeout(`${base}/system/scheduler`, { method: 'PUT', headers, body: JSON.stringify(payload) });
+        }
+        showToast('تم تفعيل الجدولة اليومية الساعة 03:00 في الميكروتك فوراً ✅');
+      } catch (e) {
+        showToast('تعذّر تثبيت الجدولة — تحقق من صلاحية الكتابة', 'error');
+      }
+    }
+
+    async function mtApplyAutoSuspendSchedulerDirect() {
+      const { host, base, headers } = mtAuthConn();
+      if (!host) return showToast('أدخل IP الميكروتك في الإعدادات أولاً', 'error');
+      const day = Math.min(28, Math.max(1, Number(document.getElementById('auto-sus-day')?.value || 5)));
+      const time = (document.getElementById('auto-sus-time')?.value || '00:00') + ':00';
+      const now = new Date();
+      const sDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      try {
+        const res = await mtFetchWithTimeout(`${base}/system/scheduler?name=alolowi_auto_suspend`, { headers });
+        const arr = res.ok ? await res.json() : [];
+        const payload = {
+          name: 'alolowi_auto_suspend',
+          'start-date': sDate,
+          'start-time': time,
+          interval: '30d',
+          'on-event': '/ip firewall nat enable [find comment="AlolowiNet Suspend Redirect"]',
+          comment: 'AlolowiNet Auto Suspend'
+        };
+        if (Array.isArray(arr) && arr[0] && arr[0]['.id']) {
+          await mtFetchWithTimeout(`${base}/system/scheduler/${encodeURIComponent(arr[0]['.id'])}`, { method: 'PATCH', headers, body: JSON.stringify(payload) });
+        } else {
+          await mtFetchWithTimeout(`${base}/system/scheduler`, { method: 'PUT', headers, body: JSON.stringify(payload) });
+        }
+        showToast(`تم تثبيت جدولة الفصل (يوم ${day} / ${time}) بالراوتر فوراً ✅`);
+      } catch (e) {
+        showToast('تعذّر تثبيت الجدولة — تحقق من الشبكة والصلاحية', 'error');
+      }
+    }
+
+    async function mtApplyTelegramAlertsDirect() {
+      const { host, base, headers } = mtAuthConn();
+      if (!host) return showToast('أدخل IP الميكروتك في الإعدادات أولاً', 'error');
+      const t = (document.getElementById('tg-bot-token')?.value || '').trim();
+      const c = (document.getElementById('tg-chat-id')?.value || '').trim();
+      if (!t || !c) return showToast('أدخل Bot Token و Chat ID أولاً', 'error');
+      try {
+        const src = `:local token "${t}"; :local chat "${c}"; :local v [/system health get [find name="voltage"] value]; :local temp [/system health get [find name="temperature"] value]; :local msg ""; :if ([:typeof $v] != "nothing" && $v < 22) do={ :set msg ($msg . "LOW_V:" . $v . " "); }; :if ([:typeof $temp] != "nothing" && $temp > 55) do={ :set msg ($msg . "HIGH_T:" . $temp . " "); }; :if (![/interface get [find name="1ether1"] running]) do={ :set msg ($msg . "WAN_DOWN "); }; :if ([:len $msg] > 0) do={ /tool fetch url=("https://api.telegram.org/bot" . $token . "/sendMessage?chat_id=" . $chat . "&text=" . $msg) keep-result=no; }`;
+        const sr = await mtFetchWithTimeout(`${base}/system/script?name=alolowi_tg_alert`, { headers });
+        const sa = sr.ok ? await sr.json() : [];
+        if (Array.isArray(sa) && sa[0] && sa[0]['.id']) {
+          await mtFetchWithTimeout(`${base}/system/script/${encodeURIComponent(sa[0]['.id'])}`, { method: 'PATCH', headers, body: JSON.stringify({ source: src }) });
+        } else {
+          await mtFetchWithTimeout(`${base}/system/script`, { method: 'PUT', headers, body: JSON.stringify({ name: 'alolowi_tg_alert', policy: 'read,test,sensitive', source: src }) });
+        }
+        const qr = await mtFetchWithTimeout(`${base}/system/scheduler?name=alolowi_tg_sched`, { headers });
+        const qa = qr.ok ? await qr.json() : [];
+        const sp = { name: 'alolowi_tg_sched', interval: '5m', 'on-event': 'alolowi_tg_alert' };
+        if (Array.isArray(qa) && qa[0] && qa[0]['.id']) {
+          await mtFetchWithTimeout(`${base}/system/scheduler/${encodeURIComponent(qa[0]['.id'])}`, { method: 'PATCH', headers, body: JSON.stringify(sp) });
+        } else {
+          await mtFetchWithTimeout(`${base}/system/scheduler`, { method: 'PUT', headers, body: JSON.stringify(sp) });
+        }
+        showToast('تم تثبيت تنبيهات Telegram داخل الميكروتك فوراً ✅');
+      } catch (e) {
+        showToast('تعذّر التثبيت — تحقق من الشبكة والصلاحية', 'error');
+      }
+    }
+
+    async function sendBackupToTelegram() {
+      const cfg = ssLoad(SS_KEYS.tgCfg, { token: '', chatId: '' });
+      if (!cfg.token || !cfg.chatId) {
+        showToast('أدخل بيانات بوت Telegram أولاً لإرسال النسخة إليه', 'info');
+        return false;
+      }
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const fd = new FormData();
+        fd.append('chat_id', cfg.chatId);
+        fd.append('caption', `📦 نسخة احتياطية يومية — العليوي نت (${today})`);
+        fd.append('document', blob, `alolowi_backup_${today}.json`);
+        const r = await fetch(`https://api.telegram.org/bot${cfg.token}/sendDocument`, { method: 'POST', body: fd });
+        if (r.ok) { showToast('تم إرسال النسخة الاحتياطية إلى Telegram بنجاح ✅'); return true; }
+      } catch (e) {}
+      return false;
+    }
+
+    // Wrap runMikrotikDailyBackupToDrive to also send to Telegram if enabled
+    document.addEventListener('DOMContentLoaded', () => {
+      const bkpCh = ssLoad(BKP_CHANNELS_KEY, { tg: false, waApi: false });
+      const tgChk = document.getElementById('chk-bkp-send-tg');
+      const waChk = document.getElementById('chk-bkp-send-wa-api');
+      if (tgChk) {
+        tgChk.checked = !!bkpCh.tg;
+        tgChk.addEventListener('change', () => ssSave(BKP_CHANNELS_KEY, { tg: tgChk.checked, waApi: !!(waChk && waChk.checked) }));
+      }
+      if (waChk) {
+        waChk.checked = !!bkpCh.waApi;
+        waChk.addEventListener('change', () => {
+          ssSave(BKP_CHANNELS_KEY, { tg: !!(tgChk && tgChk.checked), waApi: waChk.checked });
+          if (waChk.checked) showToast('تم حفظ الخيار — سيعمل تلقائياً فور ربط WhatsApp Business Cloud API مستقبلاً', 'info');
+        });
+      }
+
+      const origBkp = window.runMikrotikDailyBackupToDrive;
+      const runNowBtn = document.getElementById('btn-run-mt-backup-now');
+      if (runNowBtn) {
+        runNowBtn.addEventListener('click', () => {
+          const ch = ssLoad(BKP_CHANNELS_KEY, { tg: false, waApi: false });
+          if (ch.tg) setTimeout(() => sendBackupToTelegram(), 1200);
+        });
+      }
+
+      const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+      bind('btn-apply-sus-direct', mtApplySuspendRedirectDirect);
+      bind('btn-apply-128k-direct', mtApply128kProfileDirect);
+      bind('btn-apply-daily-sched-direct', mtApplyDailyBackupSchedulerDirect);
+      bind('btn-apply-auto-sus-direct', mtApplyAutoSuspendSchedulerDirect);
+      bind('btn-apply-tg-direct', mtApplyTelegramAlertsDirect);
+    });
+
   </script>
 </body>
 </html>
-            document.
