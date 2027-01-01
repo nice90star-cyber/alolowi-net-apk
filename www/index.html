@@ -360,6 +360,82 @@
       </div>
 
 
+
+      <!-- 2-Column ISP Quick Action Grid (Matching Reference Design) -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" data-quick-nav="subscribers" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-sky-300">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="router" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">البرودباند</div>
+          <div class="text-[11px] font-bold text-sky-700" id="tile-pppoe-ratio">0 من 0</div>
+        </button>
+
+        <button type="button" id="tile-active-btn" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-indigo-300">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 to-blue-700 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="wifi" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">الأكتف (المتصلين)</div>
+          <div class="text-[11px] font-bold text-indigo-700" id="tile-active-count">0</div>
+        </button>
+
+        <button type="button" data-quick-nav="invoices" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-emerald-300">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="trending-up" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">المبيعات والدفعات</div>
+          <div class="text-[11px] font-bold text-emerald-700" id="tile-sales-rate">أخضر / أحمر</div>
+        </button>
+
+        <button type="button" data-quick-nav="settings" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-violet-300">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-cyan-500 to-sky-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="database-backup" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">نسخة / استعادة</div>
+          <div class="text-[11px] font-bold text-slate-500">محلي • Drive</div>
+        </button>
+
+        <button type="button" id="tile-wa-queue-btn" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-emerald-400">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">تكامل واتساب</div>
+          <div class="text-[11px] font-bold text-emerald-700" id="tile-wa-unpaid">تذكير غير المسددين</div>
+        </button>
+
+        <button type="button" data-quick-nav="ledger" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-amber-300">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="book-open-check" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">السجل والجدولة</div>
+          <div class="text-[11px] font-bold text-amber-700">له / عليه</div>
+        </button>
+      </div>
+
+
+
+      <!-- 4-Circle Collapsible Section Launchers (Compact Modern Home) -->
+      <div id="dash-shortcut-circles" class="grid grid-cols-4 gap-2 pt-0.5">
+        <button type="button" data-dash-panel="panel-mt-tools" class="dash-circle-btn flex flex-col items-center gap-1.5 group">
+          <span class="w-14 h-14 rounded-full bg-gradient-to-br from-slate-800 to-cyan-600 text-white shadow-md flex items-center justify-center text-xl transition group-active:scale-95 ring-2 ring-white">🛠️</span>
+          <span class="text-[10px] font-extrabold text-slate-800 text-center leading-tight">أدوات<br/>ميكروتك</span>
+        </button>
+        <button type="button" data-dash-panel="panel-smart-suite" class="dash-circle-btn flex flex-col items-center gap-1.5 group">
+          <span class="w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-md flex items-center justify-center text-xl transition group-active:scale-95 ring-2 ring-white">✨</span>
+          <span class="text-[10px] font-extrabold text-slate-800 text-center leading-tight">مركز الذكاء<br/>(16 أداة)</span>
+        </button>
+        <button type="button" data-dash-panel="panel-month-stats" class="dash-circle-btn flex flex-col items-center gap-1.5 group">
+          <span class="w-14 h-14 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md flex items-center justify-center text-xl transition group-active:scale-95 ring-2 ring-white">📊</span>
+          <span class="text-[10px] font-extrabold text-slate-800 text-center leading-tight">إحصائيات<br/>الشهر</span>
+        </button>
+        <button type="button" id="btn-open-wa-cloud-api" class="flex flex-col items-center gap-1.5 group">
+          <span class="w-14 h-14 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-md flex items-center justify-center text-xl transition group-active:scale-95 ring-2 ring-white">💬</span>
+          <span class="text-[10px] font-extrabold text-slate-800 text-center leading-tight">واتساب<br/>الأعمال</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Panel 1: MikroTik Pro Tools & Instant Commands -->
+      <div id="panel-mt-tools" class="dash-acc-panel hidden space-y-2.5">
       <!-- MikroTik Pro Tools Strip (Top 10 • Rogue Detector • Ping Tool) -->
       <div class="grid grid-cols-3 gap-2">
         <button type="button" id="btn-open-top-consumers" class="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1 text-center hover:border-orange-300 transition">
@@ -432,6 +508,11 @@
         </div>
       </div>
 
+
+      </div>
+
+      <!-- Collapsible Panel 2: Smart Suite (16 Tools) -->
+      <div id="panel-smart-suite" class="dash-acc-panel hidden space-y-2.5">
       <!-- Smart Suite Hub (16 Modern ISP Features) -->
       <div id="smart-suite-panel" class="bg-white/90 backdrop-blur-md rounded-[26px] p-3.5 border border-slate-200/80 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -520,6 +601,11 @@
         </div>
       </div>
 
+
+      </div>
+
+      <!-- Collapsible Panel 3: Monthly Collection Stats & Charts -->
+      <div id="panel-month-stats" class="dash-acc-panel hidden space-y-3">
       <!-- Interactive Current-Month Payment Summary Card (Tap any stat to open details) -->
       <div class="bg-white rounded-3xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -543,57 +629,6 @@
             <div class="text-[9.5px] font-bold text-rose-600 mt-0.5 truncate" id="dash-amt-unpaid">0</div>
           </button>
         </div>
-      </div>
-
-      <!-- 2-Column ISP Quick Action Grid (Matching Reference Design) -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" data-quick-nav="subscribers" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-sky-300">
-          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shadow-sm">
-            <i data-lucide="router" class="w-5 h-5"></i>
-          </div>
-          <div class="text-xs font-extrabold text-slate-900">البرودباند</div>
-          <div class="text-[11px] font-bold text-sky-700" id="tile-pppoe-ratio">0 من 0</div>
-        </button>
-
-        <button type="button" id="tile-active-btn" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-indigo-300">
-          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 to-blue-700 text-white flex items-center justify-center shadow-sm">
-            <i data-lucide="wifi" class="w-5 h-5"></i>
-          </div>
-          <div class="text-xs font-extrabold text-slate-900">الأكتف (المتصلين)</div>
-          <div class="text-[11px] font-bold text-indigo-700" id="tile-active-count">0</div>
-        </button>
-
-        <button type="button" data-quick-nav="invoices" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-emerald-300">
-          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center shadow-sm">
-            <i data-lucide="trending-up" class="w-5 h-5"></i>
-          </div>
-          <div class="text-xs font-extrabold text-slate-900">المبيعات والدفعات</div>
-          <div class="text-[11px] font-bold text-emerald-700" id="tile-sales-rate">أخضر / أحمر</div>
-        </button>
-
-        <button type="button" data-quick-nav="settings" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-violet-300">
-          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-cyan-500 to-sky-600 text-white flex items-center justify-center shadow-sm">
-            <i data-lucide="database-backup" class="w-5 h-5"></i>
-          </div>
-          <div class="text-xs font-extrabold text-slate-900">نسخة / استعادة</div>
-          <div class="text-[11px] font-bold text-slate-500">محلي • Drive</div>
-        </button>
-
-        <button type="button" id="tile-wa-queue-btn" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-emerald-400">
-          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 text-white flex items-center justify-center shadow-sm">
-            <i data-lucide="message-circle" class="w-5 h-5"></i>
-          </div>
-          <div class="text-xs font-extrabold text-slate-900">تكامل واتساب</div>
-          <div class="text-[11px] font-bold text-emerald-700" id="tile-wa-unpaid">تذكير غير المسددين</div>
-        </button>
-
-        <button type="button" data-quick-nav="ledger" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:border-amber-300">
-          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm">
-            <i data-lucide="book-open-check" class="w-5 h-5"></i>
-          </div>
-          <div class="text-xs font-extrabold text-slate-900">السجل والجدولة</div>
-          <div class="text-[11px] font-bold text-amber-700">له / عليه</div>
-        </button>
       </div>
 
       <!-- Billing Window Notice -->
@@ -715,6 +750,9 @@
           <button id="btn-see-all-subs" class="text-xs font-semibold text-sky-600 hover:underline">عرض الكل</button>
         </div>
         <div id="dash-attention-list" class="divide-y divide-slate-100"></div>
+      </div>
+
+
       </div>
 
     </section>
@@ -1246,7 +1284,7 @@
   </nav>
 
   <!-- MODAL: Add / Edit Subscriber -->
-  <div id="modal-subscriber" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+  <div id="modal-subscriber" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900" id="modal-sub-title">إضافة مشترك جديد</h3>
@@ -1305,7 +1343,7 @@
 
   <!-- MODAL: Record Payment / Multi-month Distribution / Charge -->
   <!-- MODAL: Payment / Renewal / Free Credit (Modern One UI / Fintech Card) -->
-  <div id="modal-payment" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+  <div id="modal-payment" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[92vh] overflow-hidden flex flex-col">
       <!-- Gradient Hero Header -->
       <div class="relative shrink-0 overflow-hidden p-4 pb-4 text-white" style="background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 58%,#6366f1 100%)">
@@ -1481,7 +1519,7 @@
   </div>
 
   <!-- MODAL: Invoice Preview / Print / Share -->
-  <div id="modal-invoice" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+  <div id="modal-invoice" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between no-print">
         <h3 class="text-base font-bold text-slate-900">معاينة الفاتورة</h3>
@@ -1648,7 +1686,7 @@
       <div class="overflow-y-auto p-4 space-y-4">
         <div id="sub-detail-live"></div>
         <div id="sub-detail-progress"></div>
-        <div id="sub-detail-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+        <div id="sub-detail-stats" class="space-y-2 text-xs"></div>
         <div id="sub-detail-actions" class="grid grid-cols-2 gap-2"></div>
         <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm space-y-2.5">
           <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
@@ -2530,6 +2568,60 @@
     </div>
   </div>
 
+
+  <!-- MODAL: WhatsApp Business Cloud API Integration -->
+  <div id="modal-wa-cloud-api" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#064e3b,#059669,#22c55e)">
+        <div>
+          <h3 class="text-base font-extrabold">💬 ربط واتساب الأعمال (Cloud API)</h3>
+          <div class="text-[10.5px] text-emerald-100 mt-0.5">إرسال التذكيرات وإشعارات الباك اب عبر واجهة Meta الرسمية</div>
+        </div>
+        <button data-close-modal="modal-wa-cloud-api" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-xs">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2.5">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="font-extrabold text-slate-900">تفعيل الربط الرسمي بـ Cloud API</span>
+            <input id="chk-wa-api-enabled" type="checkbox" class="w-5 h-5 accent-emerald-600 shrink-0" />
+          </label>
+          <div>
+            <label class="block text-[10.5px] font-bold text-slate-600 mb-1">Phone Number ID</label>
+            <input id="wa-api-phone-id" type="text" dir="ltr" placeholder="مثال: 109876543210987" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10.5px] font-bold text-slate-600 mb-1">Permanent Access Token (من Meta Developers)</label>
+            <input id="wa-api-token" type="password" dir="ltr" placeholder="EAAG..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">اسم القالب (Template)</label>
+              <input id="wa-api-template" type="text" dir="ltr" value="hello_world" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">رقم التجربة (مع الرمز الدولي)</label>
+              <input id="wa-api-test-to" type="text" dir="ltr" placeholder="9639xxxxxxxx" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-save-wa-api" class="py-2.5 rounded-xl bg-slate-900 text-white font-extrabold">حفظ الإعدادات</button>
+            <button type="button" id="btn-test-wa-api" class="py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">إرسال رسالة تجربة</button>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1.5 text-[11px] text-emerald-950 leading-relaxed">
+          <div class="font-extrabold">📋 خطوات الربط السريع (4 خطوات فقط):</div>
+          <ol class="list-decimal pr-4 space-y-1">
+            <li>ادخل إلى <b>developers.facebook.com</b> وأنشئ تطبيقاً من نوع <b>Business</b>.</li>
+            <li>فعّل منتج <b>WhatsApp</b> من لوحة التطبيق وأضف رقم هاتف العمل الخاص بالشبكة.</li>
+            <li>انسخ <b>Phone Number ID</b> وأنشئ <b>Permanent Token</b> من إعدادات System Users في Meta Business.</li>
+            <li>الصقهما بالأعلى واضغط <b>حفظ الإعدادات</b> ثم <b>إرسال رسالة تجربة</b> للتأكد.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'alolowi_net_pro_v1';
 
@@ -2767,9 +2859,12 @@
       setTimeout(() => { el.remove(); }, 2800);
     }
 
+    let _modalTopZ = 55;
     function openModal(id) {
       const m = document.getElementById(id);
       if (m) {
+        _modalTopZ += 1;
+        m.style.zIndex = String(_modalTopZ);
         m.classList.remove('hidden');
         m.classList.add('flex');
       }
@@ -2839,8 +2934,15 @@
       document.querySelectorAll('.nav-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.tab === tab);
       });
-      renderAll();
-      if (window.lucide) lucide.createIcons();
+      try {
+        renderAll();
+      } catch (err) {
+        console.error('renderAll error on tab', tab, err);
+      }
+      if (window.lucide) {
+        try { lucide.createIcons(); } catch (e) {}
+      }
+      try { window.scrollTo(0, 0); } catch (e) {}
     }
 
     // Render Header
@@ -4022,37 +4124,45 @@
       `;
 
       document.getElementById('sub-detail-stats').innerHTML = `
-        <div class="bg-white border border-emerald-200/80 rounded-2xl p-3 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold text-emerald-700">إجمالي المدفوع</span>
-            <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></span>
+        <div class="bg-white border border-emerald-200/80 rounded-2xl px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900">إجمالي المدفوع</div>
+              <div class="text-[10px] font-bold text-emerald-600">${paidCount} فاتورة خالصة</div>
+            </div>
           </div>
-          <div class="text-base font-black text-emerald-700 mt-1.5">${escHtml(fmtMoney(totalPaid))}</div>
-          <div class="text-[10px] text-emerald-600/90 mt-0.5">${paidCount} فاتورة خالصة</div>
+          <div class="text-base font-black text-emerald-700 tabular-nums shrink-0">${escHtml(fmtMoney(totalPaid))}</div>
         </div>
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-3 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold text-slate-500">إجمالي الفواتير</span>
-            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="receipt" class="w-3.5 h-3.5"></i></span>
+        <div class="bg-white border border-slate-200/80 rounded-2xl px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"><i data-lucide="receipt" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900">إجمالي الفواتير</div>
+              <div class="text-[10px] font-bold text-slate-500">${invs.length} فاتورة (${unpaidCount} مستحقة)</div>
+            </div>
           </div>
-          <div class="text-base font-black text-slate-900 mt-1.5">${escHtml(fmtMoney(totalBilled))}</div>
-          <div class="text-[10px] text-slate-500 mt-0.5">${invs.length} فاتورة (${unpaidCount} مستحقة)</div>
+          <div class="text-base font-black text-slate-900 tabular-nums shrink-0">${escHtml(fmtMoney(totalBilled))}</div>
         </div>
-        <div class="bg-white border ${bal < 0 ? 'border-rose-200/90' : bal > 0 ? 'border-sky-200/90' : 'border-emerald-200/90'} rounded-2xl p-3 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold text-slate-600">الرصيد الصافي</span>
-            <span class="w-6 h-6 rounded-lg ${bal < 0 ? 'bg-rose-50 text-rose-600' : bal > 0 ? 'bg-sky-50 text-sky-600' : 'bg-emerald-50 text-emerald-600'} flex items-center justify-center"><i data-lucide="wallet" class="w-3.5 h-3.5"></i></span>
+        <div class="bg-white border ${bal < 0 ? 'border-rose-200/80' : bal > 0 ? 'border-sky-200/80' : 'border-emerald-200/80'} rounded-2xl px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl ${bal < 0 ? 'bg-rose-50 text-rose-600' : bal > 0 ? 'bg-sky-50 text-sky-600' : 'bg-emerald-50 text-emerald-600'} flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900">الرصيد الصافي</div>
+              <div class="text-[10px] font-bold text-slate-500">${logs.length} حركة مسجّلة</div>
+            </div>
           </div>
-          <div class="text-sm font-black ${bal < 0 ? 'text-rose-700' : bal > 0 ? 'text-sky-700' : 'text-emerald-700'} mt-1.5 whitespace-nowrap">${bal < 0 ? 'عليه ' + escHtml(fmtMoney(Math.abs(bal))) : bal > 0 ? 'له ' + escHtml(fmtMoney(bal)) : 'خالص ✓'}</div>
-          <div class="text-[10px] text-slate-500 mt-0.5">${logs.length} حركة مسجلة</div>
+          <div class="text-base font-black tabular-nums shrink-0 ${bal < 0 ? 'text-rose-600' : bal > 0 ? 'text-sky-700' : 'text-emerald-700'}">${bal < 0 ? `عليه ${escHtml(fmtMoney(Math.abs(bal)))}` : bal > 0 ? `له ${escHtml(fmtMoney(bal))}` : 'خالص'}</div>
         </div>
-        <div class="bg-white border border-amber-200/80 rounded-2xl p-3 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold text-amber-700">آخر دفعة</span>
-            <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="clock" class="w-3.5 h-3.5"></i></span>
+        <div class="bg-white border border-amber-200/80 rounded-2xl px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900">آخر دفعة</div>
+              <div class="text-[10px] font-bold text-amber-700 truncate">${lastPay ? escHtml(String(lastPay.datetime || '').split(' ')[0] || '—') : 'لا توجد دفعة مسجّلة'}</div>
+            </div>
           </div>
-          <div class="text-base font-black text-amber-900 mt-1.5">${lastPay ? escHtml(fmtMoney(lastPay.amount)) : '—'}</div>
-          <div class="text-[10px] text-amber-700/90 mt-0.5 truncate" dir="ltr">${lastPay ? escHtml(lastPay.datetime.split(' ')[0]) : 'لا يوجد'}</div>
+          <div class="text-base font-black text-amber-700 tabular-nums shrink-0">${lastPay ? escHtml(fmtMoney(lastPay.amount)) : '—'}</div>
         </div>
       `;
 
@@ -8533,6 +8643,116 @@ ${jsonStr}
       bind('btn-apply-daily-sched-direct', mtApplyDailyBackupSchedulerDirect);
       bind('btn-apply-auto-sus-direct', mtApplyAutoSuspendSchedulerDirect);
       bind('btn-apply-tg-direct', mtApplyTelegramAlertsDirect);
+    });
+
+  
+    // ================= 4-CIRCLE ACCORDIONS + WHATSAPP BUSINESS CLOUD API =================
+    const WA_API_KEY = 'alolowi_wa_cloud_api_v1';
+
+    function loadWaCloudCfg() {
+      try { return JSON.parse(localStorage.getItem(WA_API_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function saveWaCloudCfg(cfg) {
+      try { localStorage.setItem(WA_API_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+
+    async function sendWaCloudTemplate(toPhone, templateName, langCode = 'en_US') {
+      const cfg = loadWaCloudCfg();
+      if (!cfg.phoneNumberId || !cfg.token) {
+        showToast('أدخل Phone Number ID و Access Token أولاً', 'error');
+        return false;
+      }
+      const cleanTo = String(toPhone || '').replace(/[^\d]/g, '');
+      if (!cleanTo) { showToast('أدخل رقم المستلم مع الرمز الدولي', 'error'); return false; }
+      try {
+        const res = await fetch(`https://graph.facebook.com/v20.0/${encodeURIComponent(cfg.phoneNumberId)}/messages`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${cfg.token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            messaging_product: 'whatsapp',
+            to: cleanTo,
+            type: 'template',
+            template: { name: templateName || cfg.template || 'hello_world', language: { code: langCode } }
+          })
+        });
+        if (res.ok) { showToast('تم إرسال رسالة واتساب الأعمال بنجاح ✅'); return true; }
+        const err = await res.json().catch(() => ({}));
+        showToast(`خطأ Meta: ${(err.error && err.error.message) || ('HTTP ' + res.status)}`, 'error');
+      } catch (e) {
+        showToast('تعذّر الاتصال بواجهة WhatsApp Cloud API', 'error');
+      }
+      return false;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // 4-circle collapsible dashboard launcher
+      document.querySelectorAll('[data-dash-panel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.dashPanel;
+          const targetEl = document.getElementById(targetId);
+          if (!targetEl) return;
+          const willOpen = targetEl.classList.contains('hidden');
+          document.querySelectorAll('.dash-acc-panel').forEach(p => p.classList.add('hidden'));
+          document.querySelectorAll('[data-dash-panel] span:first-child').forEach(sp => sp.classList.remove('ring-4', 'ring-blue-400', 'scale-105'));
+          if (willOpen) {
+            targetEl.classList.remove('hidden');
+            const circle = btn.querySelector('span:first-child');
+            if (circle) circle.classList.add('ring-4', 'ring-blue-400', 'scale-105');
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      });
+
+      // Open WhatsApp Business Cloud API Modal
+      const openWaBtn = document.getElementById('btn-open-wa-cloud-api');
+      if (openWaBtn) {
+        openWaBtn.addEventListener('click', () => {
+          const cfg = loadWaCloudCfg();
+          const en = document.getElementById('chk-wa-api-enabled');
+          const pid = document.getElementById('wa-api-phone-id');
+          const tok = document.getElementById('wa-api-token');
+          const tpl = document.getElementById('wa-api-template');
+          const to = document.getElementById('wa-api-test-to');
+          if (en) en.checked = !!cfg.enabled;
+          if (pid) pid.value = cfg.phoneNumberId || '';
+          if (tok) tok.value = cfg.token || '';
+          if (tpl) tpl.value = cfg.template || 'hello_world';
+          if (to) to.value = cfg.testTo || '';
+          openModal('modal-wa-cloud-api');
+        });
+      }
+
+      const saveWaBtn = document.getElementById('btn-save-wa-api');
+      if (saveWaBtn) {
+        saveWaBtn.addEventListener('click', () => {
+          saveWaCloudCfg({
+            enabled: !!document.getElementById('chk-wa-api-enabled')?.checked,
+            phoneNumberId: (document.getElementById('wa-api-phone-id')?.value || '').trim(),
+            token: (document.getElementById('wa-api-token')?.value || '').trim(),
+            template: (document.getElementById('wa-api-template')?.value || '').trim() || 'hello_world',
+            testTo: (document.getElementById('wa-api-test-to')?.value || '').trim()
+          });
+          showToast('تم حفظ إعدادات واتساب الأعمال ✅');
+        });
+      }
+
+      const testWaBtn = document.getElementById('btn-test-wa-api');
+      if (testWaBtn) {
+        testWaBtn.addEventListener('click', () => {
+          const cfg = {
+            enabled: !!document.getElementById('chk-wa-api-enabled')?.checked,
+            phoneNumberId: (document.getElementById('wa-api-phone-id')?.value || '').trim(),
+            token: (document.getElementById('wa-api-token')?.value || '').trim(),
+            template: (document.getElementById('wa-api-template')?.value || '').trim() || 'hello_world',
+            testTo: (document.getElementById('wa-api-test-to')?.value || '').trim()
+          };
+          saveWaCloudCfg(cfg);
+          sendWaCloudTemplate(cfg.testTo, cfg.template, cfg.template === 'hello_world' ? 'en_US' : 'ar');
+        });
+      }
     });
 
   </script>
