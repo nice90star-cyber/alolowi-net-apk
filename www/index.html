@@ -2574,48 +2574,106 @@
     <div class="bg-slate-50 w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[28px] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
       <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#064e3b,#059669,#22c55e)">
         <div>
-          <h3 class="text-base font-extrabold">💬 ربط واتساب الأعمال (Cloud API)</h3>
-          <div class="text-[10.5px] text-emerald-100 mt-0.5">إرسال التذكيرات وإشعارات الباك اب عبر واجهة Meta الرسمية</div>
+          <h3 class="text-base font-extrabold">💬 ربط واتساب الأعمال</h3>
+          <div class="text-[10.5px] text-emerald-100 mt-0.5">ربط سريع عبر QR (بدون قيود Meta) أو عبر Cloud API الرسمي</div>
         </div>
         <button data-close-modal="modal-wa-cloud-api" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white">✕</button>
       </div>
       <div class="p-4 space-y-3 overflow-y-auto text-xs">
+        <!-- Provider Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1 rounded-2xl">
+          <button type="button" data-wa-tab="greenapi" class="wa-provider-tab py-2 rounded-xl text-[11px] font-extrabold bg-emerald-600 text-white shadow-sm transition">Green-API</button>
+          <button type="button" data-wa-tab="ultramsg" class="wa-provider-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-700 hover:bg-white/70 transition">UltraMsg</button>
+          <button type="button" data-wa-tab="meta" class="wa-provider-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-700 hover:bg-white/70 transition">Meta الرسمي</button>
+        </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2.5">
           <label class="flex items-center justify-between gap-2 cursor-pointer">
-            <span class="font-extrabold text-slate-900">تفعيل الربط الرسمي بـ Cloud API</span>
+            <span class="font-extrabold text-slate-900">تفعيل الإرسال الآلي عبر واتساب</span>
             <input id="chk-wa-api-enabled" type="checkbox" class="w-5 h-5 accent-emerald-600 shrink-0" />
           </label>
-          <div>
-            <label class="block text-[10.5px] font-bold text-slate-600 mb-1">Phone Number ID</label>
-            <input id="wa-api-phone-id" type="text" dir="ltr" placeholder="مثال: 109876543210987" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
+
+          <!-- Panel: Green-API (QR) -->
+          <div id="wa-panel-greenapi" class="wa-provider-panel space-y-2">
+            <div>
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">idInstance (معرّف الجلسة)</label>
+              <input id="wa-green-instance" type="text" dir="ltr" placeholder="مثال: 7103123456" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">apiTokenInstance (المفتاح)</label>
+              <input id="wa-green-token" type="password" dir="ltr" placeholder="a1b2c3d4e5f6..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
+            </div>
           </div>
-          <div>
-            <label class="block text-[10.5px] font-bold text-slate-600 mb-1">Permanent Access Token (من Meta Developers)</label>
-            <input id="wa-api-token" type="password" dir="ltr" placeholder="EAAG..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
+
+          <!-- Panel: UltraMsg (QR) -->
+          <div id="wa-panel-ultramsg" class="wa-provider-panel hidden space-y-2">
+            <div>
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">Instance ID</label>
+              <input id="wa-ultra-instance" type="text" dir="ltr" placeholder="مثال: instance12345" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">Token</label>
+              <input id="wa-ultra-token" type="password" dir="ltr" placeholder="abc123xyz..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
+            </div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
+
+          <!-- Panel: Meta Cloud API -->
+          <div id="wa-panel-meta" class="wa-provider-panel hidden space-y-2">
+            <div>
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">Phone Number ID</label>
+              <input id="wa-api-phone-id" type="text" dir="ltr" placeholder="مثال: 109876543210987" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">Permanent Access Token (من Meta Developers)</label>
+              <input id="wa-api-token" type="password" dir="ltr" placeholder="EAAG..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
+            </div>
             <div>
               <label class="block text-[10.5px] font-bold text-slate-600 mb-1">اسم القالب (Template)</label>
               <input id="wa-api-template" type="text" dir="ltr" value="hello_world" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
             </div>
-            <div>
+          </div>
+
+          <!-- Shared Settings -->
+          <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-100">
+            <div class="col-span-2">
               <label class="block text-[10.5px] font-bold text-slate-600 mb-1">رقم التجربة (مع الرمز الدولي)</label>
               <input id="wa-api-test-to" type="text" dir="ltr" placeholder="9639xxxxxxxx" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs" />
             </div>
+            <div>
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">فاصل أمان (ث)</label>
+              <input id="wa-api-delay-sec" type="number" min="2" max="60" value="5" dir="ltr" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs text-center" />
+            </div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
             <button type="button" id="btn-save-wa-api" class="py-2.5 rounded-xl bg-slate-900 text-white font-extrabold">حفظ الإعدادات</button>
             <button type="button" id="btn-test-wa-api" class="py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">إرسال رسالة تجربة</button>
           </div>
+          <div id="wa-api-status" class="hidden text-[11px] font-bold rounded-xl px-3 py-2 text-center"></div>
         </div>
 
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1.5 text-[11px] text-emerald-950 leading-relaxed">
-          <div class="font-extrabold">📋 خطوات الربط السريع (4 خطوات فقط):</div>
+        <!-- Guide: Green-API / UltraMsg (QR) -->
+        <div id="wa-guide-qr" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1.5 text-[11px] text-emerald-950 leading-relaxed">
+          <div class="font-extrabold">📋 خطوات ربط رقمك عبر QR (تعمل دون قيود Meta):</div>
+          <ol class="list-decimal pr-4 space-y-1">
+            <li>أنشئ حساباً في <b>green-api.com</b> (فيه خطة مجانية للمطورين) أو <b>ultramsg.com</b>.</li>
+            <li>افتح الجلسة في الموقع ليظهر لك <b>رمز QR</b>.</li>
+            <li>من هاتفك: <b>واتساب الأعمال</b> ← <b>الأجهزة المرتبطة</b> ← <b>ربط جهاز</b> ← امسح الرمز.</li>
+            <li>انسخ <b>Instance ID</b> و<b>Token</b> وضعهما بالأعلى ثم اضغط <b>حفظ الإعدادات</b> و<b>إرسال رسالة تجربة</b>.</li>
+          </ol>
+          <div class="text-[10.5px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 mt-1">
+            ⚠️ نصيحة أمان: اترك فاصل الأمان <b>5 ثوانٍ أو أكثر</b> بين الرسائل لتفادي تقييد الرقم.
+          </div>
+        </div>
+
+        <!-- Guide: Meta Official -->
+        <div id="wa-guide-meta" class="hidden bg-slate-100 border border-slate-200 rounded-2xl p-3 space-y-1.5 text-[11px] text-slate-800 leading-relaxed">
+          <div class="font-extrabold">📋 خطوات الربط الرسمي بـ Meta Cloud API:</div>
           <ol class="list-decimal pr-4 space-y-1">
             <li>ادخل إلى <b>developers.facebook.com</b> وأنشئ تطبيقاً من نوع <b>Business</b>.</li>
-            <li>فعّل منتج <b>WhatsApp</b> من لوحة التطبيق وأضف رقم هاتف العمل الخاص بالشبكة.</li>
-            <li>انسخ <b>Phone Number ID</b> وأنشئ <b>Permanent Token</b> من إعدادات System Users في Meta Business.</li>
-            <li>الصقهما بالأعلى واضغط <b>حفظ الإعدادات</b> ثم <b>إرسال رسالة تجربة</b> للتأكد.</li>
+            <li>فعّل منتج <b>WhatsApp</b> وأضف رقم هاتف العمل.</li>
+            <li>انسخ <b>Phone Number ID</b> وأنشئ <b>Permanent Token</b> من إعدادات System Users.</li>
+            <li>الصقهما بالأعلى واضغط <b>حفظ</b> ثم <b>إرسال رسالة تجربة</b>.</li>
           </ol>
         </div>
       </div>
@@ -8646,25 +8704,136 @@ ${jsonStr}
     });
 
   
-    // ================= 4-CIRCLE ACCORDIONS + WHATSAPP BUSINESS CLOUD API =================
+    // ================= 4-CIRCLE ACCORDIONS + WHATSAPP BUSINESS (QR: GREEN-API / ULTRAMSG + META) =================
     const WA_API_KEY = 'alolowi_wa_cloud_api_v1';
 
     function loadWaCloudCfg() {
-      try { return JSON.parse(localStorage.getItem(WA_API_KEY) || '{}'); } catch (e) { return {}; }
+      try {
+        const d = JSON.parse(localStorage.getItem(WA_API_KEY) || '{}');
+        if (!d.provider) d.provider = 'greenapi';
+        if (!d.delaySec) d.delaySec = 5;
+        return d;
+      } catch (e) { return { provider: 'greenapi', delaySec: 5 }; }
     }
     function saveWaCloudCfg(cfg) {
       try { localStorage.setItem(WA_API_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+
+    function setWaProviderTab(provider) {
+      const p = ['greenapi', 'ultramsg', 'meta'].includes(provider) ? provider : 'greenapi';
+      document.querySelectorAll('.wa-provider-tab').forEach(btn => {
+        const active = btn.dataset.waTab === p;
+        btn.classList.toggle('bg-emerald-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-700', !active);
+      });
+      document.querySelectorAll('.wa-provider-panel').forEach(el => {
+        el.classList.toggle('hidden', el.id !== `wa-panel-${p}`);
+      });
+      const gQr = document.getElementById('wa-guide-qr');
+      const gMeta = document.getElementById('wa-guide-meta');
+      if (gQr) gQr.classList.toggle('hidden', p === 'meta');
+      if (gMeta) gMeta.classList.toggle('hidden', p !== 'meta');
+    }
+
+    function getWaProviderFromUI() {
+      const activeBtn = document.querySelector('.wa-provider-tab.bg-emerald-600');
+      return (activeBtn && activeBtn.dataset.waTab) || 'greenapi';
+    }
+
+    function showWaApiStatus(msg, ok = true) {
+      const el = document.getElementById('wa-api-status');
+      if (!el) return;
+      el.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-rose-50', 'text-rose-700', 'bg-amber-50', 'text-amber-800');
+      if (ok === true) el.classList.add('bg-emerald-50', 'text-emerald-800');
+      else if (ok === false) el.classList.add('bg-rose-50', 'text-rose-700');
+      else el.classList.add('bg-amber-50', 'text-amber-800');
+      el.textContent = msg;
+    }
+
+    async function sendWaAutoMessage(toPhone, textBody) {
+      const cfg = loadWaCloudCfg();
+      const cleanTo = String(toPhone || '').replace(/[^\d]/g, '');
+      if (!cleanTo) { showToast('أدخل رقم المستلم مع الرمز الدولي', 'error'); showWaApiStatus('أدخل رقم المستلم مع الرمز الدولي (مثال: 9639xxxxxxxx)', false); return false; }
+      const message = String(textBody || 'رسالة تجريبية من تطبيق العليوي نت ✅');
+
+      if (cfg.provider === 'greenapi') {
+        if (!cfg.greenInstance || !cfg.greenToken) {
+          showToast('أدخل idInstance و apiTokenInstance أولاً', 'error');
+          showWaApiStatus('أدخل idInstance و apiTokenInstance أولاً', false);
+          return false;
+        }
+        try {
+          showWaApiStatus('جارٍ الإرسال عبر Green-API...', null);
+          const url = `https://api.green-api.com/waInstance${encodeURIComponent(cfg.greenInstance)}/sendMessage/${encodeURIComponent(cfg.greenToken)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chatId: `${cleanTo}@c.us`, message })
+          });
+          if (res.ok) {
+            showToast('تم إرسال الرسالة عبر Green-API ✅');
+            showWaApiStatus('تم الإرسال بنجاح عبر Green-API ✅', true);
+            return true;
+          }
+          const err = await res.json().catch(() => ({}));
+          const em = (err.message || err.error || ('HTTP ' + res.status));
+          showToast(`خطأ Green-API: ${em}`, 'error');
+          showWaApiStatus(`خطأ Green-API: ${em}`, false);
+        } catch (e) {
+          showToast('تعذّر الاتصال بخادم Green-API', 'error');
+          showWaApiStatus('تعذّر الاتصال بخادم Green-API (تحقق من الإنترنت)', false);
+        }
+        return false;
+      }
+
+      if (cfg.provider === 'ultramsg') {
+        if (!cfg.ultraInstance || !cfg.ultraToken) {
+          showToast('أدخل Instance ID و Token أولاً', 'error');
+          showWaApiStatus('أدخل Instance ID و Token أولاً', false);
+          return false;
+        }
+        try {
+          showWaApiStatus('جارٍ الإرسال عبر UltraMsg...', null);
+          const url = `https://api.ultramsg.com/${encodeURIComponent(cfg.ultraInstance)}/messages/chat`;
+          const body = new URLSearchParams({ token: cfg.ultraToken, to: `+${cleanTo}`, body: message });
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && (data.sent === 'true' || data.sent === true || data.id)) {
+            showToast('تم إرسال الرسالة عبر UltraMsg ✅');
+            showWaApiStatus('تم الإرسال بنجاح عبر UltraMsg ✅', true);
+            return true;
+          }
+          const em = (data.error && (data.error.message || JSON.stringify(data.error))) || ('HTTP ' + res.status);
+          showToast(`خطأ UltraMsg: ${em}`, 'error');
+          showWaApiStatus(`خطأ UltraMsg: ${em}`, false);
+        } catch (e) {
+          showToast('تعذّر الاتصال بخادم UltraMsg', 'error');
+          showWaApiStatus('تعذّر الاتصال بخادم UltraMsg (تحقق من الإنترنت)', false);
+        }
+        return false;
+      }
+
+      // Meta Cloud API fallback
+      return sendWaCloudTemplate(cleanTo, cfg.template, cfg.template === 'hello_world' ? 'en_US' : 'ar');
     }
 
     async function sendWaCloudTemplate(toPhone, templateName, langCode = 'en_US') {
       const cfg = loadWaCloudCfg();
       if (!cfg.phoneNumberId || !cfg.token) {
         showToast('أدخل Phone Number ID و Access Token أولاً', 'error');
+        showWaApiStatus('أدخل Phone Number ID و Access Token أولاً', false);
         return false;
       }
       const cleanTo = String(toPhone || '').replace(/[^\d]/g, '');
       if (!cleanTo) { showToast('أدخل رقم المستلم مع الرمز الدولي', 'error'); return false; }
       try {
+        showWaApiStatus('جارٍ الإرسال عبر Meta Cloud API...', null);
         const res = await fetch(`https://graph.facebook.com/v20.0/${encodeURIComponent(cfg.phoneNumberId)}/messages`, {
           method: 'POST',
           headers: {
@@ -8678,13 +8847,38 @@ ${jsonStr}
             template: { name: templateName || cfg.template || 'hello_world', language: { code: langCode } }
           })
         });
-        if (res.ok) { showToast('تم إرسال رسالة واتساب الأعمال بنجاح ✅'); return true; }
+        if (res.ok) {
+          showToast('تم إرسال رسالة واتساب الأعمال بنجاح ✅');
+          showWaApiStatus('تم الإرسال بنجاح عبر Meta ✅', true);
+          return true;
+        }
         const err = await res.json().catch(() => ({}));
-        showToast(`خطأ Meta: ${(err.error && err.error.message) || ('HTTP ' + res.status)}`, 'error');
+        const em = (err.error && err.error.message) || ('HTTP ' + res.status);
+        showToast(`خطأ Meta: ${em}`, 'error');
+        showWaApiStatus(`خطأ Meta: ${em}`, false);
       } catch (e) {
         showToast('تعذّر الاتصال بواجهة WhatsApp Cloud API', 'error');
+        showWaApiStatus('تعذّر الاتصال بواجهة Meta Cloud API', false);
       }
       return false;
+    }
+
+    window.sendWhatsAppMessageAuto = sendWaAutoMessage;
+
+    function readWaCfgFromUI() {
+      return {
+        provider: getWaProviderFromUI(),
+        enabled: !!document.getElementById('chk-wa-api-enabled')?.checked,
+        greenInstance: (document.getElementById('wa-green-instance')?.value || '').trim(),
+        greenToken: (document.getElementById('wa-green-token')?.value || '').trim(),
+        ultraInstance: (document.getElementById('wa-ultra-instance')?.value || '').trim(),
+        ultraToken: (document.getElementById('wa-ultra-token')?.value || '').trim(),
+        phoneNumberId: (document.getElementById('wa-api-phone-id')?.value || '').trim(),
+        token: (document.getElementById('wa-api-token')?.value || '').trim(),
+        template: (document.getElementById('wa-api-template')?.value || '').trim() || 'hello_world',
+        testTo: (document.getElementById('wa-api-test-to')?.value || '').trim(),
+        delaySec: Math.max(2, Math.min(60, parseInt(document.getElementById('wa-api-delay-sec')?.value || '5', 10) || 5))
+      };
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -8706,21 +8900,35 @@ ${jsonStr}
         });
       });
 
-      // Open WhatsApp Business Cloud API Modal
+      // Provider tabs inside WhatsApp Business modal
+      document.querySelectorAll('.wa-provider-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setWaProviderTab(btn.dataset.waTab);
+          const st = document.getElementById('wa-api-status');
+          if (st) st.classList.add('hidden');
+        });
+      });
+
+      // Open WhatsApp Business Modal
       const openWaBtn = document.getElementById('btn-open-wa-cloud-api');
       if (openWaBtn) {
         openWaBtn.addEventListener('click', () => {
           const cfg = loadWaCloudCfg();
+          setWaProviderTab(cfg.provider || 'greenapi');
+          const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
           const en = document.getElementById('chk-wa-api-enabled');
-          const pid = document.getElementById('wa-api-phone-id');
-          const tok = document.getElementById('wa-api-token');
-          const tpl = document.getElementById('wa-api-template');
-          const to = document.getElementById('wa-api-test-to');
           if (en) en.checked = !!cfg.enabled;
-          if (pid) pid.value = cfg.phoneNumberId || '';
-          if (tok) tok.value = cfg.token || '';
-          if (tpl) tpl.value = cfg.template || 'hello_world';
-          if (to) to.value = cfg.testTo || '';
+          setVal('wa-green-instance', cfg.greenInstance);
+          setVal('wa-green-token', cfg.greenToken);
+          setVal('wa-ultra-instance', cfg.ultraInstance);
+          setVal('wa-ultra-token', cfg.ultraToken);
+          setVal('wa-api-phone-id', cfg.phoneNumberId);
+          setVal('wa-api-token', cfg.token);
+          setVal('wa-api-template', cfg.template || 'hello_world');
+          setVal('wa-api-test-to', cfg.testTo);
+          setVal('wa-api-delay-sec', String(cfg.delaySec || 5));
+          const st = document.getElementById('wa-api-status');
+          if (st) st.classList.add('hidden');
           openModal('modal-wa-cloud-api');
         });
       }
@@ -8728,29 +8936,19 @@ ${jsonStr}
       const saveWaBtn = document.getElementById('btn-save-wa-api');
       if (saveWaBtn) {
         saveWaBtn.addEventListener('click', () => {
-          saveWaCloudCfg({
-            enabled: !!document.getElementById('chk-wa-api-enabled')?.checked,
-            phoneNumberId: (document.getElementById('wa-api-phone-id')?.value || '').trim(),
-            token: (document.getElementById('wa-api-token')?.value || '').trim(),
-            template: (document.getElementById('wa-api-template')?.value || '').trim() || 'hello_world',
-            testTo: (document.getElementById('wa-api-test-to')?.value || '').trim()
-          });
+          saveWaCloudCfg(readWaCfgFromUI());
           showToast('تم حفظ إعدادات واتساب الأعمال ✅');
+          showWaApiStatus('تم حفظ الإعدادات بنجاح ✅', true);
         });
       }
 
       const testWaBtn = document.getElementById('btn-test-wa-api');
       if (testWaBtn) {
         testWaBtn.addEventListener('click', () => {
-          const cfg = {
-            enabled: !!document.getElementById('chk-wa-api-enabled')?.checked,
-            phoneNumberId: (document.getElementById('wa-api-phone-id')?.value || '').trim(),
-            token: (document.getElementById('wa-api-token')?.value || '').trim(),
-            template: (document.getElementById('wa-api-template')?.value || '').trim() || 'hello_world',
-            testTo: (document.getElementById('wa-api-test-to')?.value || '').trim()
-          };
+          const cfg = readWaCfgFromUI();
           saveWaCloudCfg(cfg);
-          sendWaCloudTemplate(cfg.testTo, cfg.template, cfg.template === 'hello_world' ? 'en_US' : 'ar');
+          const brand = (typeof state !== 'undefined' && state.settings && state.settings.brandName) ? state.settings.brandName : 'العليوي نت';
+          sendWaAutoMessage(cfg.testTo, `رسالة تجريبية ناجحة من تطبيق ${brand} ✅`);
         });
       }
     });
